@@ -91,7 +91,7 @@ export const AppTopbar = ({
     const initials = getInitials(displayName, displayEmail);
 
     return (
-        <div className="sticky top-0 z-30 w-full border-b border-slate-800 bg-slate-900 px-4 py-3 sm:px-5 sm:py-3.5 shadow-lg shadow-slate-900/10 shrink-0">
+        <div className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-900 px-3 min-[375px]:px-4 py-3 sm:px-5 sm:py-3.5 shadow-lg shadow-slate-900/10 shrink-0">
             <div className="flex items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                     {/* Mobile Menu Toggle Button */}
@@ -115,10 +115,10 @@ export const AppTopbar = ({
                         <img
                             src="/halalverify-logo.png"
                             alt="HALALVERIFY logo"
-                            className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover border border-slate-700 group-hover:scale-105 transition shrink-0"
+                            className="h-7 w-7 min-[375px]:h-8 min-[375px]:w-8 sm:h-9 sm:w-9 rounded-full object-cover border border-slate-700 group-hover:scale-105 transition shrink-0"
                         />
                         <div className="min-w-0">
-                            <h1 className="text-sm sm:text-xl font-black tracking-[0.12em] sm:tracking-[0.18em] text-white group-hover:text-emerald-400 transition truncate">HALALVERIFY</h1>
+                            <h1 className="text-xs min-[375px]:text-sm sm:text-xl font-black tracking-[0.06em] min-[375px]:tracking-[0.12em] sm:tracking-[0.18em] text-white group-hover:text-emerald-400 transition truncate">HALALVERIFY</h1>
                         </div>
                     </button>
                 </div>

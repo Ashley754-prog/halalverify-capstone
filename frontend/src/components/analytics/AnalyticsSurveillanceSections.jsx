@@ -108,7 +108,7 @@ export default function AnalyticsSurveillanceSections({
                                         <th className="py-2.5 px-3 w-24">Code</th>
                                         <th className="py-2.5 px-3">Additive Name</th>
                                         <th className="py-2.5 px-3 w-32">Classification</th>
-                                        <th className="py-2.5 px-3 hidden sm:table-cell">Source Profile</th>
+                                        <th className="py-2.5 px-3 hidden xl:table-cell">Source Profile</th>
                                         <th className="py-2.5 px-3 text-right w-24">Detections</th>
                                     </tr>
                                 </thead>
@@ -137,7 +137,7 @@ export default function AnalyticsSurveillanceSections({
                                                     <span className="font-medium text-slate-900 block truncate max-w-xs sm:max-w-none">
                                                         {add.name}
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400 sm:hidden block truncate">
+                                                    <span className="text-[10px] text-slate-400 xl:hidden block truncate">
                                                         {add.source_description}
                                                     </span>
                                                 </td>
@@ -155,7 +155,7 @@ export default function AnalyticsSurveillanceSections({
                                                         {add.status || 'Doubtful'}
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 px-3 hidden sm:table-cell text-slate-500 text-[11px]">
+                                                <td className="py-2.5 px-3 hidden xl:table-cell text-slate-500 text-[11px]">
                                                     <span className="line-clamp-1">
                                                         {add.source_description || 'Origin under inspection'}
                                                     </span>

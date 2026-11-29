@@ -199,8 +199,8 @@ export const ScanDetailModal = ({ scan, onClose }) => {
         >
             <div className="space-y-4 text-slate-800">
                 {/* 1. Dynamic Verdict Hero Banner */}
-                <div className={`rounded-2xl border p-4 ${bannerBg}`}>
-                    <div className="flex items-start justify-between gap-3">
+                <div className={`rounded-2xl border p-3.5 sm:p-4 ${bannerBg}`}>
+                    <div className="flex flex-col min-[375px]:flex-row items-start justify-between gap-2.5 sm:gap-3">
                         <div className="flex items-start gap-3 min-w-0">
                             {bannerIcon}
                             <div className="min-w-0">

@@ -626,7 +626,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
         <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6 flex-1 flex flex-col h-full bg-slate-50">
             {/* Actions & Filters Bar */}
             <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 shadow-sm space-y-3 sm:space-y-4">
-                <div className="flex flex-row gap-2 sm:gap-3 items-center">
+                <div className="flex flex-wrap lg:flex-nowrap gap-2 sm:gap-3 items-center">
                     {/* Search Box */}
                     <SearchBar
                         value={searchQuery}
@@ -639,7 +639,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                             }
                         }}
                         placeholder="Search product name, brand, or certificate #..."
-                        className="flex-1 min-w-0"
+                        className="w-full lg:w-auto lg:flex-1 min-w-0"
                     />
 
                     {isAdmin && (
@@ -689,7 +689,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                 </div>
 
                 {/* Filter Row */}
-                <div className="flex flex-wrap sm:flex-nowrap gap-2 sm:gap-2.5 items-center pt-2 border-t border-slate-100 text-xs">
+                <div className="flex flex-wrap lg:flex-nowrap gap-2 sm:gap-2.5 items-center pt-2 border-t border-slate-100 text-xs">
                     <div className="flex items-center gap-1 text-slate-500 font-medium shrink-0">
                         <Filter size={13} className="sm:w-3.5 sm:h-3.5" /> Filter:
                     </div>
@@ -706,7 +706,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                             loadData(1, searchQuery, selectedCategory, val, selectedCertifier);
                         }}
                         aria-label="Filter by halal status"
-                        className="h-8.5 sm:h-9 min-w-0 flex-1 sm:flex-initial rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:text-xs text-slate-700 font-medium focus:outline-none focus:border-emerald-500 whitespace-nowrap shrink-0"
+                        className="h-8.5 sm:h-9 min-w-[148px] flex-1 sm:flex-initial rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:text-xs text-slate-700 font-medium focus:outline-none focus:border-emerald-500 whitespace-nowrap shrink-0"
                     >
                         {STATUS_FILTER_OPTIONS.filter((opt) => {
                             if (!isAdmin && opt.value === 'Expired') return false;

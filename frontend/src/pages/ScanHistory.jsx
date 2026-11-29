@@ -258,9 +258,9 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                         />
                     )}
 
-                    {/* Mobile View: Modern Card Feed (Screens < 768px) */}
+                    {/* Mobile & Tablet View: Modern Card Feed (Screens < 1024px) */}
                     {!loading && filtered.length > 0 && (
-                        <div className="block md:hidden space-y-3">
+                        <div className="block lg:hidden space-y-3">
                             {paginatedScans.map((item) => (
                                 <ScanMobileCard
                                     key={item.id}

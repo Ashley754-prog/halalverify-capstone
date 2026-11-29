@@ -712,18 +712,18 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
     return (
         <div className="p-2 sm:p-4 md:p-5 flex-1 flex flex-col min-h-0 bg-slate-50 gap-1.5 sm:gap-2.5 overflow-hidden">
             {/* Compact Filter & Search Toolbar with Integrated Module Title */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-2 sm:p-2.5 shadow-xs flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap items-stretch md:items-center justify-between gap-1.5 sm:gap-2 shrink-0">
-                {/* Search Bar - Row 1 on mobile, right side on desktop */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-2 sm:p-2.5 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+                {/* Search Bar - Row 1 below lg, right side on lg+ */}
                 <SearchBar
                     value={searchQuery}
                     onChange={setSearchQuery}
                     placeholder="Search name, cuisine, street..."
-                    className="order-1 md:order-2 w-full md:w-52 lg:w-56 shrink-0"
+                    className="order-1 lg:order-2 w-full lg:w-56 xl:w-64 shrink-0"
                     size="sm"
                 />
 
-                {/* Filter Controls - Row 2 on mobile (single horizontal row), left side on desktop */}
-                <div className="order-2 md:order-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1">
+                {/* Filter Controls - Row 2 below lg (single horizontal row), left side on lg+ */}
+                <div className="order-2 lg:order-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1">
                     <div className="hidden sm:flex items-center gap-1.5 pr-2.5 mr-0.5 border-r border-slate-200 shrink-0">
                         <MapPin size={16} className="text-emerald-600" />
                         <span className="font-black text-slate-800 text-sm tracking-tight">Halal Map</span>

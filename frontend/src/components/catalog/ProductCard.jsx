@@ -289,21 +289,21 @@ export default function ProductCard({
             </div>
 
             {/* Slot 5: Clean Footer */}
-            <div className="relative z-10 pointer-events-none pt-2 sm:pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] sm:text-xs gap-2 shrink-0">
+            <div className="relative z-10 pointer-events-none pt-2 sm:pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] sm:text-xs gap-1.5 shrink-0">
                 <span className="font-semibold text-emerald-700 flex items-center gap-1 whitespace-nowrap">
                     View details &rarr;
                 </span>
 
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                     <button
                         type="button"
                         onClick={() => onReport(product)}
-                        className="pointer-events-auto min-h-[32px] text-[11px] font-semibold text-slate-500 hover:text-amber-700 flex items-center gap-1 transition px-2 py-1 rounded-lg hover:bg-amber-50 active:scale-95"
+                        className="pointer-events-auto min-h-[32px] text-[11px] font-semibold text-slate-500 hover:text-amber-700 flex items-center gap-1 transition px-1.5 sm:px-2 py-1 rounded-lg hover:bg-amber-50 active:scale-95"
                         title="Flag issue or report non-compliance"
                         aria-label={`Flag issue with ${product.name}`}
                     >
                         <Flag size={12} className="shrink-0 text-slate-400 hover:text-amber-600" />
-                        <span>Flag</span>
+                        <span className={isAdmin ? 'hidden xl:inline' : ''}>Flag</span>
                     </button>
 
                     {isAdmin ? (

@@ -1017,7 +1017,7 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                 >
                     <ShieldCheck size={14} className={`shrink-0 ${registryMode === 'additives' ? 'text-emerald-600' : 'text-slate-400'}`} />
                     <span className="whitespace-nowrap"><span className="hidden sm:inline">Food </span>Additives</span>
-                    <span className={`text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
+                    <span className={`hidden min-[360px]:inline-flex text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
                         registryMode === 'additives' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-600'
                     }`}>
                         {additives.length}
@@ -1035,7 +1035,7 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                 >
                     <Award size={14} className={`shrink-0 ${registryMode === 'hcb' ? 'text-emerald-600' : 'text-slate-400'}`} />
                     <span className="whitespace-nowrap"><span className="hidden lg:inline">Certifiers (</span>HCB<span className="hidden lg:inline">)</span></span>
-                    <span className={`text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
+                    <span className={`hidden min-[360px]:inline-flex text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
                         registryMode === 'hcb' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-600'
                     }`}>
                         {hcbs.length}
@@ -1056,7 +1056,7 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                         <span className="sm:hidden">Venues</span>
                         <span className="hidden sm:inline">Audited Venues</span>
                     </span>
-                    <span className={`text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
+                    <span className={`hidden min-[360px]:inline-flex text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
                         registryMode === 'establishments' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-600'
                     }`}>
                         {activeEstablishmentsCount}

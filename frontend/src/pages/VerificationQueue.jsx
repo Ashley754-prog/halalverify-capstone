@@ -864,9 +864,9 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                 <div
                     role="tablist"
                     aria-label="Verification Queue Categories"
-                    className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-nowrap"
+                    className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-0.5 min-w-0"
                 >
-                    <div className="hidden sm:flex items-center gap-1.5 pr-2.5 mr-0.5 border-r border-slate-200 shrink-0">
+                    <div className="hidden lg:flex items-center gap-1.5 pr-2.5 mr-0.5 border-r border-slate-200 shrink-0">
                         <ShieldCheck size={16} className="text-emerald-600" />
                         <span className="font-black text-slate-800 text-sm tracking-tight">Audit Queue</span>
                     </div>
@@ -878,13 +878,13 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                         aria-selected={activeTab === 'establishments'}
                         aria-controls="panel-establishments"
                         onClick={() => setActiveTab('establishments')}
-                        className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none ${
+                        className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none ${
                             activeTab === 'establishments'
                                 ? 'bg-emerald-700 text-white shadow-xs'
                                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 bg-slate-50/80'
                         }`}
                     >
-                        <Store size={14} />
+                        <Store size={14} className="shrink-0" />
                         <span>Establishments</span>
                         <span
                             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
@@ -902,14 +902,14 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                         aria-selected={activeTab === 'products'}
                         aria-controls="panel-products"
                         onClick={() => setActiveTab('products')}
-                        className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none ${
+                        className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none ${
                             activeTab === 'products'
                                 ? 'bg-emerald-700 text-white shadow-xs'
                                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 bg-slate-50/80'
                         }`}
                     >
-                        <Package size={14} />
-                        <span><span className="hidden sm:inline">Community </span>Products</span>
+                        <Package size={14} className="shrink-0" />
+                        <span><span className="hidden lg:inline">Community </span>Products</span>
                         <span
                             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                                 activeTab === 'products' ? 'bg-white text-emerald-800' : 'bg-slate-200 text-slate-700'
@@ -926,14 +926,14 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                         aria-selected={activeTab === 'reports'}
                         aria-controls="panel-reports"
                         onClick={() => setActiveTab('reports')}
-                        className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none ${
+                        className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none ${
                             activeTab === 'reports'
                                 ? 'bg-amber-600 text-white shadow-xs'
                                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 bg-slate-50/80'
                         }`}
                     >
-                        <Flag size={14} />
-                        <span><span className="hidden sm:inline">User Flags & </span>Reports</span>
+                        <Flag size={14} className="shrink-0" />
+                        <span><span className="hidden lg:inline">User Flags &amp; </span>Reports</span>
                         <span
                             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                                 activeTab === 'reports' ? 'bg-white text-amber-800' : 'bg-slate-200 text-slate-700'

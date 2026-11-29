@@ -41,13 +41,13 @@ export const KpiCard = ({
             {/* Metric Value & Label */}
             <div className="min-w-0 flex-1">
                 <p
-                    className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight line-clamp-2 sm:truncate"
+                    className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight line-clamp-2"
                     title={title}
                 >
                     {title}
                 </p>
                 <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <p className="text-lg sm:text-2xl font-black text-slate-900 truncate">
+                    <p className="text-lg sm:text-xl xl:text-2xl font-black text-slate-900 whitespace-nowrap">
                         {value}
                     </p>
                     {trend && (
@@ -57,7 +57,7 @@ export const KpiCard = ({
                     )}
                 </div>
                 {subtitle && (
-                    <p className="text-[10px] sm:text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-[10px] sm:text-xs text-slate-400 line-clamp-2 leading-tight mt-0.5">
                         {subtitle}
                     </p>
                 )}

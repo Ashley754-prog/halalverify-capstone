@@ -319,7 +319,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                   Foreign Recognized
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-10 sm:pt-12 flex-1">
+              <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-y-12 gap-x-2.5 sm:gap-3.5 pt-10 sm:pt-12 flex-1">
                 {[
                   {
                     name: 'JAKIM',

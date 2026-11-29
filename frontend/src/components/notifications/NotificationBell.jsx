@@ -416,7 +416,7 @@ export default function NotificationBell({ onViewChange }) {
                     </div>
 
                     {/* Content List */}
-                    <div className="max-h-[calc(100dvh-200px)] sm:max-h-[380px] overflow-y-auto divide-y divide-slate-100">
+                    <div className="max-h-[calc(100dvh-230px)] sm:max-h-[380px] overflow-y-auto divide-y divide-slate-100">
                         {isLoading && notifications.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-10 text-slate-400">
                                 <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-2" />

@@ -4,18 +4,18 @@ import { getFlaggedItems, getConfidencePct, formatDate, hasRecognizedLogo } from
 
 export const ScanDesktopTable = ({ items, onSelectItem }) => {
     return (
-        <div className="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm">
                     <thead>
                         <tr className="bg-slate-50/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[100px]">Scan ID</th>
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[240px]">Product / Certificate</th>
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[100px]">Mode</th>
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[130px]">Verdict</th>
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[120px]">Confidence</th>
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[140px]">Date & Time</th>
-                            <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[80px] text-right">Action</th>
+                            <th className="hidden xl:table-cell px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[90px]">Scan ID</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[170px]">Product / Certificate</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[95px]">Mode</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[115px]">Verdict</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[110px]">Confidence</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[125px]">Date & Time</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[80px] text-right">Action</th>
                         </tr>
                     </thead>
 
@@ -33,11 +33,11 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                                     onClick={() => onSelectItem(item)}
                                     className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
                                 >
-                                    <td className="px-5 py-3.5 font-mono text-xs text-slate-500 whitespace-nowrap">
+                                    <td className="hidden xl:table-cell px-3.5 xl:px-5 py-3.5 font-mono text-xs text-slate-500 whitespace-nowrap">
                                         #{String(item.id).slice(0, 8)}
                                     </td>
 
-                                    <td className="px-5 py-3.5">
+                                    <td className="px-3.5 xl:px-5 py-3.5">
                                         <p className="font-semibold text-slate-800 text-xs sm:text-sm group-hover:text-emerald-700 transition">
                                             {item.image_name || (item.mode === 'label' ? 'Product Label Scan' : 'Certificate Scan')}
                                         </p>
@@ -73,7 +73,7 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                                         ) : null}
                                     </td>
 
-                                    <td className="px-5 py-3.5 whitespace-nowrap">
+                                    <td className="px-3.5 xl:px-5 py-3.5 whitespace-nowrap">
                                         <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg ${
                                             item.mode === 'label'
                                                 ? 'bg-blue-50 text-blue-700'
@@ -84,14 +84,14 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                                         </span>
                                     </td>
 
-                                    <td className="px-5 py-3.5 whitespace-nowrap">
+                                    <td className="px-3.5 xl:px-5 py-3.5 whitespace-nowrap">
                                         <VerdictBadge verdict={item.verdict} mode={item.mode} />
                                     </td>
 
-                                    <td className="px-5 py-3.5 whitespace-nowrap">
+                                    <td className="px-3.5 xl:px-5 py-3.5 whitespace-nowrap">
                                         {hasLogo && confPct > 0 ? (
                                             <div className="flex items-center gap-2">
-                                                <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                <div className="w-14 xl:w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                                                     <div
                                                         className="h-full rounded-full bg-emerald-500"
                                                         style={{ width: `${confPct}%` }}
@@ -108,14 +108,14 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                                         )}
                                     </td>
 
-                                    <td className="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap">
+                                    <td className="px-3.5 xl:px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap">
                                         <span className="inline-flex items-center gap-1.5">
                                             <Clock size={12} />
                                             {formatDate(item.created_at)}
                                         </span>
                                     </td>
 
-                                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                    <td className="px-3.5 xl:px-5 py-3.5 text-right whitespace-nowrap">
                                         <button
                                             type="button"
                                             onClick={(e) => {
