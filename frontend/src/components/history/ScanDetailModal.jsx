@@ -234,7 +234,7 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                 </div>
 
                 {/* 2. Metadata Grid */}
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                         <span className="font-semibold text-slate-400 block mb-1">Scan Mode</span>
                         <span className="font-bold text-slate-800 flex items-center gap-1.5 truncate">

@@ -27,12 +27,12 @@ export const KpiCard = ({
     return (
         <div
             onClick={onClick}
-            className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-2.5 sm:gap-3.5 min-w-0 transition-all ${
+            className={`bg-white p-2.5 min-[375px]:p-3 sm:p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-2 min-[375px]:gap-2.5 sm:gap-3.5 min-w-0 transition-all ${
                 onClick ? 'cursor-pointer hover:border-slate-300 hover:shadow-sm active:scale-[0.99]' : ''
             } ${className}`}
         >
             {/* Compact Icon Badge */}
-            <div className={`p-2.5 sm:p-3 rounded-xl border shrink-0 ${colorMap[color] || 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+            <div className={`p-2 min-[375px]:p-2.5 sm:p-3 rounded-xl border shrink-0 ${colorMap[color] || 'bg-slate-50 text-slate-600 border-slate-200'}`}>
                 {React.isValidElement(icon)
                     ? React.cloneElement(icon, { size: 18, className: 'shrink-0' })
                     : icon}
@@ -41,7 +41,7 @@ export const KpiCard = ({
             {/* Metric Value & Label */}
             <div className="min-w-0 flex-1">
                 <p
-                    className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight line-clamp-2"
+                    className="text-[9.5px] min-[375px]:text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-normal min-[375px]:tracking-wide leading-tight line-clamp-2 break-words"
                     title={title}
                 >
                     {title}

@@ -123,8 +123,8 @@ export default function Analytics({ onViewChange }) {
 
             {/* Control Toolbar */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-2 sm:p-2.5 shadow-2xs flex flex-col lg:flex-row lg:flex-wrap xl:flex-nowrap items-stretch lg:items-center justify-between gap-2.5 shrink-0 print:hidden">
-                <div className="flex items-center justify-between gap-2 shrink-0">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200/60 shrink-0 whitespace-nowrap">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+                    <div className="inline-flex items-center gap-1.5 px-2 min-[375px]:px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200/60 shrink-0 whitespace-nowrap">
                         <span className={`inline-flex rounded-full h-2 w-2 ${error ? 'bg-rose-500' : 'bg-emerald-500'}`} />
                         <span className="font-mono text-[10px]">
                             {error ? 'Sync Issue' : lastSync ? `Synced ${lastSync}` : 'Live Data'}
@@ -152,7 +152,7 @@ export default function Analytics({ onViewChange }) {
                         <button
                             type="button"
                             onClick={() => onViewChange?.('verification-queue')}
-                            className="px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1 transition shadow-2xs whitespace-nowrap"
+                            className="px-2 min-[375px]:px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] min-[375px]:text-xs font-semibold inline-flex items-center gap-1 transition shadow-2xs whitespace-nowrap"
                         >
                             <span>Audit Queue</span>
                             <ChevronRight size={13} />

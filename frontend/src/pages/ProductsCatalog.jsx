@@ -733,7 +733,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                             loadData(1, searchQuery, selectedCategory, selectedStatus, val);
                         }}
                         aria-label="Filter by certifier"
-                        className="h-8.5 sm:h-9 min-w-0 flex-1 sm:flex-initial rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:text-xs text-slate-700 font-medium focus:outline-none focus:border-emerald-500 max-w-[210px] truncate whitespace-nowrap"
+                        className="h-8.5 sm:h-9 min-w-[140px] flex-1 sm:flex-initial rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:text-xs text-slate-700 font-medium focus:outline-none focus:border-emerald-500 sm:max-w-[210px] truncate whitespace-nowrap"
                         title="Filter by certifying body or registry origin"
                     >
                         {CERTIFIER_ORIGINS.map((c) => (

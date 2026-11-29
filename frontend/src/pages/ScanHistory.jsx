@@ -258,9 +258,9 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                         />
                     )}
 
-                    {/* Mobile & Tablet View: Modern Card Feed (Screens < 1024px) */}
+                    {/* Mobile & Tablet View: Modern Card Feed (Screens < 1280px) */}
                     {!loading && filtered.length > 0 && (
-                        <div className="block lg:hidden space-y-3">
+                        <div className="block xl:hidden space-y-3">
                             {paginatedScans.map((item) => (
                                 <ScanMobileCard
                                     key={item.id}
@@ -271,7 +271,7 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                         </div>
                     )}
 
-                    {/* Desktop View: High-Density Responsive Table (Screens >= 768px) */}
+                    {/* Desktop View: High-Density Responsive Table (Screens >= 1280px) */}
                     {!loading && filtered.length > 0 && (
                         <ScanDesktopTable
                             items={paginatedScans}

@@ -4,7 +4,7 @@ import { getFlaggedItems, getConfidencePct, formatDate, hasRecognizedLogo } from
 
 export const ScanDesktopTable = ({ items, onSelectItem }) => {
     return (
-        <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="hidden xl:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm">
                     <thead>

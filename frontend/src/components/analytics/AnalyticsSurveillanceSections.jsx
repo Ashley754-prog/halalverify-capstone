@@ -82,8 +82,8 @@ export default function AnalyticsSurveillanceSections({
             )}
 
             {/* Middle Section: Top 5 Additives Surveillance Table & Scan Verdict Breakdown */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 bg-white rounded-lg border border-slate-200 shadow-2xs overflow-hidden flex flex-col justify-between">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                <div className="xl:col-span-2 bg-white rounded-lg border border-slate-200 shadow-2xs overflow-hidden flex flex-col justify-between">
                     <div>
                         <div className="p-3.5 sm:p-4 border-b border-slate-200/90 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
                             <div>
@@ -104,12 +104,12 @@ export default function AnalyticsSurveillanceSections({
                             <table className="w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-[10px] font-semibold uppercase tracking-wider">
-                                        <th className="py-2.5 px-3 text-center w-12">#</th>
-                                        <th className="py-2.5 px-3 w-24">Code</th>
-                                        <th className="py-2.5 px-3">Additive Name</th>
-                                        <th className="py-2.5 px-3 w-32">Classification</th>
-                                        <th className="py-2.5 px-3 hidden xl:table-cell">Source Profile</th>
-                                        <th className="py-2.5 px-3 text-right w-24">Detections</th>
+                                        <th className="py-2.5 px-2.5 sm:px-3 text-center w-10">#</th>
+                                        <th className="py-2.5 px-2.5 sm:px-3 w-20">Code</th>
+                                        <th className="py-2.5 px-2.5 sm:px-3">Additive Name</th>
+                                        <th className="py-2.5 px-2.5 sm:px-3 w-28">Classification</th>
+                                        <th className="py-2.5 px-2.5 sm:px-3 hidden xl:table-cell">Source Profile</th>
+                                        <th className="py-2.5 px-2.5 sm:px-3 text-right w-20">Detections</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -125,23 +125,23 @@ export default function AnalyticsSurveillanceSections({
                                         const isHalal = rawStatus === 'halal';
                                         return (
                                             <tr key={add.code} className="hover:bg-slate-50/70 transition-colors">
-                                                <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-400">
+                                                <td className="py-2.5 px-2.5 sm:px-3 text-center font-mono text-[11px] text-slate-400">
                                                     {idx + 1}
                                                 </td>
-                                                <td className="py-2.5 px-3">
+                                                <td className="py-2.5 px-2.5 sm:px-3">
                                                     <span className="font-mono font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 text-[11px]">
                                                         {add.code}
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 px-3">
-                                                    <span className="font-medium text-slate-900 block truncate max-w-xs sm:max-w-none">
+                                                <td className="py-2.5 px-2.5 sm:px-3">
+                                                    <span className="font-medium text-slate-900 block whitespace-normal leading-snug">
                                                         {add.name}
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400 xl:hidden block truncate">
+                                                    <span className="text-[10px] text-slate-400 xl:hidden block whitespace-normal line-clamp-1">
                                                         {add.source_description}
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 px-3">
+                                                <td className="py-2.5 px-2.5 sm:px-3">
                                                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${
                                                         isHaram
                                                             ? 'bg-red-50 text-red-700 border-red-200'
@@ -155,12 +155,12 @@ export default function AnalyticsSurveillanceSections({
                                                         {add.status || 'Doubtful'}
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 px-3 hidden xl:table-cell text-slate-500 text-[11px]">
+                                                <td className="py-2.5 px-2.5 sm:px-3 hidden xl:table-cell text-slate-500 text-[11px]">
                                                     <span className="line-clamp-1">
                                                         {add.source_description || 'Origin under inspection'}
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 px-3 text-right">
+                                                <td className="py-2.5 px-2.5 sm:px-3 text-right">
                                                     <span className="font-mono font-bold text-slate-900 text-[11px]">
                                                         {add.detection_count || 0}
                                                     </span>

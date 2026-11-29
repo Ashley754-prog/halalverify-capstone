@@ -91,9 +91,9 @@ export const AppTopbar = ({
     const initials = getInitials(displayName, displayEmail);
 
     return (
-        <div className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-900 px-3 min-[375px]:px-4 py-3 sm:px-5 sm:py-3.5 shadow-lg shadow-slate-900/10 shrink-0">
-            <div className="flex items-center justify-between gap-3 sm:gap-4">
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-900 px-2 min-[375px]:px-4 py-3 sm:px-5 sm:py-3.5 shadow-lg shadow-slate-900/10 shrink-0">
+            <div className="flex items-center justify-between gap-1.5 min-[375px]:gap-3 sm:gap-4">
+                <div className="flex items-center gap-1.5 min-[375px]:gap-2 sm:gap-3 min-w-0">
                     {/* Mobile Menu Toggle Button */}
                     <button
                         type="button"
@@ -107,7 +107,7 @@ export const AppTopbar = ({
                     <button
                         type="button"
                         onClick={onLogoClick}
-                        className={`flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                        className={`flex items-center gap-1.5 min-[375px]:gap-2 sm:gap-2.5 cursor-pointer group min-w-0 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                             isSidebarOpen ? 'md:hidden' : ''
                         }`}
                         title="Return to Home Landing Page"
@@ -118,13 +118,13 @@ export const AppTopbar = ({
                             className="h-7 w-7 min-[375px]:h-8 min-[375px]:w-8 sm:h-9 sm:w-9 rounded-full object-cover border border-slate-700 group-hover:scale-105 transition shrink-0"
                         />
                         <div className="min-w-0">
-                            <h1 className="text-xs min-[375px]:text-sm sm:text-xl font-black tracking-[0.06em] min-[375px]:tracking-[0.12em] sm:tracking-[0.18em] text-white group-hover:text-emerald-400 transition truncate">HALALVERIFY</h1>
+                            <h1 className="text-[11px] min-[375px]:text-sm sm:text-xl font-black tracking-[0.04em] min-[375px]:tracking-[0.12em] sm:tracking-[0.18em] text-white group-hover:text-emerald-400 transition truncate">HALALVERIFY</h1>
                         </div>
                     </button>
                 </div>
 
                 {/* Right side: User Profile Dropdown or Sign In button */}
-                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <div className="flex items-center gap-1 min-[375px]:gap-2 sm:gap-2.5 shrink-0">
                     {userRole ? (
                         <>
                             <NotificationBell onViewChange={onViewChange} />
@@ -134,14 +134,14 @@ export const AppTopbar = ({
                                 onClick={() => setIsDropdownOpen((prev) => !prev)}
                                 aria-expanded={isDropdownOpen}
                                 aria-label="User account menu"
-                                className={`flex items-center gap-2 sm:gap-2.5 py-1 px-1.5 sm:px-2 rounded-full transition-all border cursor-pointer ${
+                                className={`flex items-center gap-1 min-[375px]:gap-2 sm:gap-2.5 py-1 px-1 min-[375px]:px-1.5 sm:px-2 rounded-full transition-all border cursor-pointer ${
                                     isDropdownOpen
                                         ? 'bg-slate-800 border-emerald-500/60 shadow-md ring-2 ring-emerald-500/20'
                                         : 'bg-slate-800/90 hover:bg-slate-800 border-slate-700 hover:border-slate-600'
                                 }`}
                             >
                                 {/* Avatar Circle with Initials */}
-                                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold text-xs flex items-center justify-center shadow-inner shrink-0">
+                                <div className="h-7 w-7 min-[375px]:h-8 min-[375px]:w-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold text-xs flex items-center justify-center shadow-inner shrink-0">
                                     {initials}
                                 </div>
 

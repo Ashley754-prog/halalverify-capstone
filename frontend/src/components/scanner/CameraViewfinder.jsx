@@ -161,6 +161,7 @@ export const CameraViewfinder = ({
     };
 
     const badgeData = getResultBadgeData();
+    const showCameraFallback = !selectedImage && (Boolean(cameraError) || !isCapturing || cameraSlowStart);
 
     return (
         <div className="flex-1 flex flex-col min-h-0">
@@ -256,13 +257,13 @@ export const CameraViewfinder = ({
                 )}
 
                 {/* 3B. Friendly Fallback View when Camera is Paused, Unavailable/Denied, or Timed Out (>3s) */}
-                {!selectedImage && (Boolean(cameraError) || !isCapturing || cameraSlowStart) && (
+                {showCameraFallback && (
                     <div
-                        className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10 bg-slate-950/90"
+                        className="absolute inset-0 flex flex-col items-center justify-center pt-14 pb-5 px-4 sm:px-6 overflow-y-auto text-center z-10 bg-slate-950/90"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 mb-4 shadow-xl">
-                            <Camera size={30} />
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 mb-3 sm:mb-4 shadow-xl shrink-0">
+                            <Camera className="w-6 h-6 sm:w-[30px] sm:h-[30px]" />
                         </div>
                         <h3 className="text-base font-bold text-white mb-1">
                             {cameraError
@@ -271,7 +272,7 @@ export const CameraViewfinder = ({
                                 ? 'Still Waiting for Camera'
                                 : 'Camera Paused'}
                         </h3>
-                        <p className="text-xs text-slate-300 max-w-xs mb-5 leading-relaxed">
+                        <p className="text-xs text-slate-300 max-w-xs mb-4 sm:mb-5 leading-relaxed">
                             {cameraError
                                 ? 'Allow camera permission in your browser settings, or upload a clear photo of the product label from your gallery.'
                                 : cameraSlowStart
@@ -417,104 +418,110 @@ export const CameraViewfinder = ({
                                     </button>
                                 )}
 
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleCamera();
-                                    }}
-                                    className="p-2 rounded-full bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white backdrop-blur-md transition shadow-sm active:rotate-180 duration-300"
-                                    title="Switch front/rear camera"
-                                    aria-label="Switch front/rear camera"
-                                >
-                                    <SwitchCamera size={16} />
-                                </button>
+                                {!showCameraFallback && (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleCamera();
+                                        }}
+                                        className="p-2 rounded-full bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white backdrop-blur-md transition shadow-sm active:rotate-180 duration-300"
+                                        title="Switch front/rear camera"
+                                        aria-label="Switch front/rear camera"
+                                    >
+                                        <SwitchCamera size={16} />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     )}
                 </div>
 
                 {/* 6. Bottom Shutter & Controls */}
-                <div className="relative z-20 flex flex-col items-center gap-2 p-4 pt-1 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent">
-                    {/* Result Quick-Access Pill */}
-                    {badgeData && onOpenResultsSheet && (
-                        <div className="w-full flex justify-center pb-1 animate-in fade-in slide-in-from-bottom-2 duration-200">
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onOpenResultsSheet();
-                                }}
-                                className={`px-4 py-2 rounded-full font-bold text-xs shadow-lg flex items-center gap-2 active:scale-95 transition-all border backdrop-blur-md cursor-pointer ${badgeData.themeClasses}`}
-                            >
-                                {badgeData.icon}
-                                <span>{badgeData.statusLabel} · View Details</span>
-                                <ChevronRight size={13} className="opacity-80" />
-                            </button>
-                        </div>
-                    )}
-
-                    <div className="w-full flex items-center justify-around max-w-xs">
-                        {/* Gallery Upload Button */}
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                galleryInputRef.current?.click();
-                            }}
-                            className="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition"
-                            title="Upload from photo library"
-                        >
-                            <div className="w-11 h-11 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center shadow-md hover:border-emerald-500">
-                                <ImageIcon size={19} className="text-slate-300" />
+                {(!showCameraFallback || (badgeData && onOpenResultsSheet)) && (
+                    <div className="relative z-20 flex flex-col items-center gap-2 p-4 pt-1 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent">
+                        {/* Result Quick-Access Pill */}
+                        {badgeData && onOpenResultsSheet && (
+                            <div className="w-full flex justify-center pb-1 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onOpenResultsSheet();
+                                    }}
+                                    className={`px-4 py-2 rounded-full font-bold text-xs shadow-lg flex items-center gap-2 active:scale-95 transition-all border backdrop-blur-md cursor-pointer ${badgeData.themeClasses}`}
+                                >
+                                    {badgeData.icon}
+                                    <span>{badgeData.statusLabel} · View Details</span>
+                                    <ChevronRight size={13} className="opacity-80" />
+                                </button>
                             </div>
-                            <span className="text-[10px] font-medium text-slate-400">Gallery</span>
-                        </button>
+                        )}
 
-                        {/* Primary Shutter Button */}
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                if (isCapturing) {
-                                    onCapture();
-                                } else {
-                                    onReset();
-                                }
-                            }}
-                            className="relative p-1 rounded-full active:scale-95 transition focus:outline-none"
-                            title={isCapturing ? 'Capture photo' : 'Restart camera'}
-                        >
-                            <div className="w-16 h-16 rounded-full border-4 border-emerald-500/70 flex items-center justify-center p-1 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
-                                <div className="w-13 h-13 rounded-full bg-white hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center transition shadow-inner">
-                                    <div className="w-11 h-11 rounded-full border border-slate-200 flex items-center justify-center">
-                                        <Camera size={19} className="text-slate-800" />
+                        {!showCameraFallback && (
+                            <div className="w-full flex items-center justify-around max-w-xs">
+                                {/* Gallery Upload Button */}
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        galleryInputRef.current?.click();
+                                    }}
+                                    className="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition"
+                                    title="Upload from photo library"
+                                >
+                                    <div className="w-11 h-11 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center shadow-md hover:border-emerald-500">
+                                        <ImageIcon size={19} className="text-slate-300" />
                                     </div>
-                                </div>
-                            </div>
-                        </button>
+                                    <span className="text-[10px] font-medium text-slate-400">Gallery</span>
+                                </button>
 
-                        {/* Zoom Pill Toggle */}
-                        {isCapturing ? (
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    applyZoom(zoom === 1 ? 2 : 1);
-                                }}
-                                className="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition"
-                                title="Toggle 1x or 2x zoom"
-                            >
-                                <div className="w-11 h-11 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center shadow-md font-bold text-xs text-emerald-400">
-                                    {zoom}x
-                                </div>
-                                <span className="text-[10px] font-medium text-slate-400">Zoom</span>
-                            </button>
-                        ) : (
-                            <div className="w-11 h-11" />
+                                {/* Primary Shutter Button */}
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (isCapturing) {
+                                            onCapture();
+                                        } else {
+                                            onReset();
+                                        }
+                                    }}
+                                    className="relative p-1 rounded-full active:scale-95 transition focus:outline-none"
+                                    title={isCapturing ? 'Capture photo' : 'Restart camera'}
+                                >
+                                    <div className="w-16 h-16 rounded-full border-4 border-emerald-500/70 flex items-center justify-center p-1 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                                        <div className="w-13 h-13 rounded-full bg-white hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center transition shadow-inner">
+                                            <div className="w-11 h-11 rounded-full border border-slate-200 flex items-center justify-center">
+                                                <Camera size={19} className="text-slate-800" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </button>
+
+                                {/* Zoom Pill Toggle */}
+                                {isCapturing ? (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            applyZoom(zoom === 1 ? 2 : 1);
+                                        }}
+                                        className="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition"
+                                        title="Toggle 1x or 2x zoom"
+                                    >
+                                        <div className="w-11 h-11 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center shadow-md font-bold text-xs text-emerald-400">
+                                            {zoom}x
+                                        </div>
+                                        <span className="text-[10px] font-medium text-slate-400">Zoom</span>
+                                    </button>
+                                ) : (
+                                    <div className="w-11 h-11" />
+                                )}
+                            </div>
                         )}
                     </div>
-                </div>
+                )}
 
                 {/* Hidden File Picker */}
                 <input

@@ -58,7 +58,7 @@ export const ScanFilterBar = ({
             </div>
 
             {/* Verdict Quick Filter Pills */}
-            <div className="flex items-center gap-1.5 pt-1 border-t border-slate-100 overflow-x-auto no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
                 <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1 shrink-0 mr-1">
                     <Filter size={11} /> Status:
                 </span>
