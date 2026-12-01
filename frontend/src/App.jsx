@@ -1,58 +1,27 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import Login from "./auth/Login.jsx";
+import CreateAccount from "./auth/CreateAccount.jsx";
+import ForgotPassword from "./auth/ForgotPassword.jsx";
+import ResetPassword from "./auth/ResetPassword.jsx";
+import MfaChallengeScreen from "./auth/MfaChallengeScreen.jsx";
 import Sidebar from './components/layouts/Sidebar.jsx';
 import { AppTopbar } from './components/layouts/Topbar.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Scanner from './pages/Scanner.jsx';
+import Registry from './pages/Registry.jsx';
+import ScanHistory from './pages/ScanHistory.jsx';
+import ReportIssue from './pages/ReportIssue.jsx';
+import Analytics from './pages/Analytics.jsx';
+import Settings from './pages/Settings.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import ProductsCatalog from './pages/ProductsCatalog.jsx';
+import EstablishmentsMap from './pages/EstablishmentsMap.jsx';
+import VerificationQueue from './pages/VerificationQueue.jsx';
+import LandingPage from './pages/LandingPage.jsx';
 import { supabase } from './lib/supabaseClient';
 import { AUTH_VIEWS, ensureUserProfile, getMfaStatus, signOut } from './lib/auth';
 import { API_BASE_URL } from './utils/api';
-
-const Login = lazy(() => import('./auth/Login.jsx'));
-const CreateAccount = lazy(() => import('./auth/CreateAccount.jsx'));
-const ForgotPassword = lazy(() => import('./auth/ForgotPassword.jsx'));
-const ResetPassword = lazy(() => import('./auth/ResetPassword.jsx'));
-const MfaChallengeScreen = lazy(() => import('./auth/MfaChallengeScreen.jsx'));
-const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
-const Scanner = lazy(() => import('./pages/Scanner.jsx'));
-const Registry = lazy(() => import('./pages/Registry.jsx'));
-const ScanHistory = lazy(() => import('./pages/ScanHistory.jsx'));
-const ReportIssue = lazy(() => import('./pages/ReportIssue.jsx'));
-const Analytics = lazy(() => import('./pages/Analytics.jsx'));
-const Settings = lazy(() => import('./pages/Settings.jsx'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
-const ProductsCatalog = lazy(() => import('./pages/ProductsCatalog.jsx'));
-const EstablishmentsMap = lazy(() => import('./pages/EstablishmentsMap.jsx'));
-const VerificationQueue = lazy(() => import('./pages/VerificationQueue.jsx'));
-const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
-
-const PUBLIC_NON_BLOCKING_VIEWS = new Set([
-  'landing',
-  'products',
-  'map',
-  'registry',
-  'scanner',
-  'login',
-  'create-account',
-  'forgot-password',
-]);
-
-const RouteFallback = ({ dark = false }) => (
-  <div
-    className={`flex flex-1 min-h-[60vh] items-center justify-center px-4 ${
-      dark ? 'min-h-screen bg-[#0e1625]' : 'bg-slate-50'
-    }`}
-  >
-    <div
-      className={`flex items-center gap-2.5 rounded-2xl border px-5 py-3 text-xs sm:text-sm font-semibold shadow-xs ${
-        dark
-          ? 'border-slate-700 bg-slate-900 text-slate-200'
-          : 'border-slate-200 bg-white text-slate-600'
-      }`}
-    >
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-      <span>Loading view...</span>
-    </div>
-  </div>
-);
 
 const VALID_VIEWS = new Set([
   'landing',
@@ -497,7 +466,7 @@ export default function App() {
     }
   };
 
-  if (authLoading && !PUBLIC_NON_BLOCKING_VIEWS.has(currentView)) {
+  if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0e1625] px-4">
         <div className="rounded-2xl border border-slate-700 bg-slate-900 px-6 py-4 text-sm font-semibold text-slate-200">
@@ -508,54 +477,32 @@ export default function App() {
   }
 
   if (currentView === 'landing') {
-    return (
-      <Suspense fallback={<RouteFallback />}>
-        <LandingPage onViewChange={handleViewChange} userRole={userRole} />
-      </Suspense>
-    );
+    return <LandingPage onViewChange={handleViewChange} userRole={userRole} />;
   }
 
   if (mfaRequired && currentView !== 'reset-password') {
-    return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <MfaChallengeScreen onVerified={handleMfaVerified} onSignOut={handleSignOut} />
-      </Suspense>
-    );
+    return <MfaChallengeScreen onVerified={handleMfaVerified} onSignOut={handleSignOut} />;
   }
 
   if (currentView === 'login') {
-    return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <Login onLogin={handleLogin} onViewChange={handleViewChange} layout="login" />
-      </Suspense>
-    );
+    return <Login onLogin={handleLogin} onViewChange={handleViewChange} layout="login" />;
   }
 
   if (currentView === 'create-account') {
-    return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <CreateAccount onViewChange={handleViewChange} layout="create" />
-      </Suspense>
-    );
+    return <CreateAccount onViewChange={handleViewChange} layout="create" />;
   }
 
   if (currentView === 'forgot-password') {
-    return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <ForgotPassword onViewChange={handleViewChange} />
-      </Suspense>
-    );
+    return <ForgotPassword onViewChange={handleViewChange} />;
   }
 
   if (currentView === 'reset-password') {
     return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <ResetPassword
-          onViewChange={handleViewChange}
-          userRole={userRole}
-          isRecoveryFlow={viewParams?.isRecoveryFlow !== undefined ? viewParams.isRecoveryFlow : isRecoveryFlow}
-        />
-      </Suspense>
+      <ResetPassword
+        onViewChange={handleViewChange}
+        userRole={userRole}
+        isRecoveryFlow={viewParams?.isRecoveryFlow !== undefined ? viewParams.isRecoveryFlow : isRecoveryFlow}
+      />
     );
   }
 
@@ -584,9 +531,7 @@ export default function App() {
           <AlertTriangle size={14} /> You are offline. Scanning and database lookups are unavailable until the connection returns.
         </div>
       )}
-      <Suspense fallback={<RouteFallback />}>
-        {renderContent()}
-      </Suspense>
+      {renderContent()}
     </Sidebar>
   );
 }
