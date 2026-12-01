@@ -727,7 +727,7 @@ export default function LandingPage({ onViewChange, userRole }) {
       className="h-full max-h-[100dvh] overflow-y-auto overflow-x-hidden scroll-smooth bg-[#F4F8F5] text-[#17251F] selection:bg-emerald-500 selection:text-white w-full max-w-full"
     >
       {/* Top Navigation Bar */}
-      <header className="fixed top-3 left-1/2 z-50 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 rounded-2xl border border-[#DCE7E0]/80 bg-white/90 shadow-lg shadow-[#17251F]/10 backdrop-blur-md transition-all">
+      <header className="fixed top-3 left-1/2 z-50 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 rounded-2xl border border-[#DCE7E0]/90 bg-white/96 shadow-lg shadow-[#17251F]/10">
         <div className="max-w-7xl mx-auto flex items-center justify-between h-16 sm:h-20 px-4 sm:px-6 lg:px-8 gap-4">
           {/* Brand Logo */}
           <div
@@ -868,11 +868,11 @@ export default function LandingPage({ onViewChange, userRole }) {
         {isMobileMenuOpen && (
           <>
             <div
-              className="fixed inset-0 top-16 sm:top-20 bg-slate-950/25 z-40 lg:hidden backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 top-16 sm:top-20 bg-slate-950/35 z-40 lg:hidden transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-50 lg:hidden border-t border-[#DCE7E0] bg-white/98 backdrop-blur-xl animate-in slide-in-from-top-3 duration-200 shadow-2xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
+            <div className="relative z-50 lg:hidden border-t border-[#DCE7E0] bg-white animate-in slide-in-from-top-3 duration-200 shadow-xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
               <div className="px-4 py-3.5 space-y-3">
                 {/* Group 1: EXPLORE */}
                 <div className="space-y-1">
@@ -1036,11 +1036,11 @@ export default function LandingPage({ onViewChange, userRole }) {
           '--hero-food-image': "url('/hero-background/hero-food-bg.png')",
         }}
       >
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-emerald-600/10 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[380px] bg-[radial-gradient(ellipse_at_center,rgba(5,150,105,0.12)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl sm:max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF3ED] border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold mb-5 sm:mb-6 backdrop-blur-sm shadow-inner">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF3ED] border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold mb-5 sm:mb-6 shadow-inner">
               <Sparkles size={14} className="text-emerald-700 shrink-0" />
               <span>AI Food Label &amp; Ingredient Scanner</span>
             </div>
@@ -1068,7 +1068,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                   onChange={(e) => handleSearch(e.target.value)}
                   aria-label="Search products, brands, or verified establishments"
                   placeholder="Search products, brands, or Halal venues..."
-                  className="w-full rounded-xl sm:rounded-2xl border border-[#DCE7E0] bg-white py-3 pl-4 pr-20 sm:py-3.5 sm:pl-4 sm:pr-24 text-sm sm:text-base text-[#17251F] placeholder:text-[#52645B]/70 outline-none transition duration-200 hover:border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 shadow-xl backdrop-blur-xl"
+                  className="w-full rounded-xl sm:rounded-2xl border border-[#DCE7E0] bg-white py-3 pl-4 pr-20 sm:py-3.5 sm:pl-4 sm:pr-24 text-sm sm:text-base text-[#17251F] placeholder:text-[#52645B]/70 outline-none transition duration-200 hover:border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 shadow-xl"
                 />
                 <button
                   type="button"
@@ -1094,7 +1094,7 @@ export default function LandingPage({ onViewChange, userRole }) {
               {searchQuery.trim() && searchResults && (
                 <div className="mt-3">
                   {searchResults.totalCount > 0 ? (
-                    <div className="rounded-2xl border border-[#DCE7E0] bg-white p-4 shadow-2xl space-y-2.5 backdrop-blur-xl max-h-80 overflow-y-auto">
+                    <div className="rounded-2xl border border-[#DCE7E0] bg-white p-4 shadow-2xl space-y-2.5 max-h-80 overflow-y-auto">
                       <div className="flex items-center justify-between text-xs text-[#52645B] border-b border-[#DCE7E0] pb-2">
                         <span>Found {searchResults.totalCount} matching record(s)</span>
                         <button
@@ -1145,7 +1145,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                       ))}
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-2xl text-center backdrop-blur-xl space-y-3">
+                    <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-2xl text-center space-y-3">
                       <div className="w-12 h-12 rounded-full bg-[#EAF3ED] border border-emerald-200 flex items-center justify-center text-emerald-700 mx-auto">
                         <Camera size={22} />
                       </div>
@@ -1510,7 +1510,7 @@ export default function LandingPage({ onViewChange, userRole }) {
         <section className="relative bg-[#EAF3ED] px-4 pt-8 pb-12 sm:pt-16 sm:pb-16">
           {/* Interactive Feature Mockup Preview */}
           <div className="max-w-4xl mx-auto">
-            <div className="relative rounded-xl sm:rounded-3xl border border-slate-700/80 bg-slate-900/90 p-2 sm:p-6 shadow-2xl shadow-emerald-950/40 backdrop-blur-xl">
+            <div className="relative rounded-xl sm:rounded-3xl border border-slate-700/80 bg-slate-900/95 p-2 sm:p-6 shadow-2xl shadow-emerald-950/40">
               <div className="flex items-center justify-between border-b border-slate-800 pb-2 sm:pb-4 mb-3 sm:mb-5">
                 <div className="flex min-w-0 items-center gap-1 sm:gap-2">
                   <div className="h-2 w-2 shrink-0 rounded-full bg-red-500/80 sm:h-3 sm:w-3" />
