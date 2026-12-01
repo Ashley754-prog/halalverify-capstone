@@ -355,14 +355,14 @@ export default function EstablishmentsRegistryTab({
                                             onError={(event) => event.currentTarget.classList.add('hidden')}
                                             className="absolute inset-0 h-full w-full object-cover group-hover/photo:scale-105 transition duration-300"
                                         />
-                                        <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs backdrop-blur-md border ${statusConfig.badgeBg}`}>
+                                        <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs border ${statusConfig.badgeBg}`}>
                                             {statusConfig.label}
                                         </span>
                                     </a>
                                 ) : (
                                     <div className="relative -mx-3.5 -mt-3.5 flex aspect-[16/9] items-center justify-center overflow-hidden rounded-t-2xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 text-emerald-700/40 sm:-mx-4 sm:-mt-4">
                                         <Store size={32} strokeWidth={1.5} aria-hidden="true" />
-                                        <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs backdrop-blur-md border ${statusConfig.badgeBg}`}>
+                                        <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs border ${statusConfig.badgeBg}`}>
                                             {statusConfig.label}
                                         </span>
                                     </div>

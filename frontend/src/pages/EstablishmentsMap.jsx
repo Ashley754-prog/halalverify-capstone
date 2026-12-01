@@ -889,7 +889,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                     <div ref={mapContainerRef} className="w-full h-full min-h-0 flex-1 z-0" />
 
                     {/* Top-left Pins toggle */}
-                    <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-[1000] bg-white/95 backdrop-blur-sm rounded-xl border border-slate-300 p-1.5 sm:p-2 shadow-md flex items-center text-[11px] sm:text-xs">
+                    <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-[1000] bg-white/95 rounded-xl border border-slate-300 p-1.5 sm:p-2 shadow-md flex items-center text-[11px] sm:text-xs">
                         <label className="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
                             <input
                                 type="checkbox"
@@ -905,7 +905,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                     {/* Compact Bottom-Left Map Pin Legend (hidden when preview card is docked to prevent overlap) */}
                     {showMarkers && !activePreviewEst && (
                         <div
-                            className="flex absolute bottom-7 left-2.5 sm:bottom-3 sm:left-3 z-[999] bg-white/95 backdrop-blur-sm rounded-xl border border-slate-200 px-2.5 py-1.5 shadow-md flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] font-semibold text-slate-700 pointer-events-none max-w-[calc(100%-1.25rem)]"
+                            className="flex absolute bottom-7 left-2.5 sm:bottom-3 sm:left-3 z-[999] bg-white/95 rounded-xl border border-slate-200 px-2.5 py-1.5 shadow-md flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] font-semibold text-slate-700 pointer-events-none max-w-[calc(100%-1.25rem)]"
                         >
                             <span className="inline-flex items-center gap-1">
                                 <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shrink-0" />
@@ -928,7 +928,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
 
                     {/* Docked Establishment Preview Card */}
                     {activePreviewEst && (
-                        <div className="absolute bottom-2 left-2 right-2 sm:left-auto sm:right-3 sm:bottom-3 sm:max-w-sm sm:w-96 z-[1000] bg-white/98 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-2xl p-2.5 sm:p-3.5 flex flex-col gap-2 transition-all animate-in fade-in slide-in-from-bottom-2 duration-200">
+                        <div className="absolute bottom-2 left-2 right-2 sm:left-auto sm:right-3 sm:bottom-3 sm:max-w-sm sm:w-96 z-[1000] bg-white rounded-2xl border border-slate-200/90 shadow-2xl p-2.5 sm:p-3.5 flex flex-col gap-2 transition-all animate-in fade-in slide-in-from-bottom-2 duration-200">
                             {/* Card Header: Status Badge, Cert & Close Button */}
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5 flex-wrap">

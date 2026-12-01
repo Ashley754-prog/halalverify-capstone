@@ -103,7 +103,7 @@ export default function ConfirmDeleteModal({
 
     return (
         <div
-            className="fixed inset-0 z-[10001] flex items-center justify-center p-4 sm:p-6 bg-slate-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+            className="fixed inset-0 z-[10001] flex items-center justify-center p-4 sm:p-6 bg-slate-950/65 transition-opacity animate-in fade-in duration-150"
             onClick={(e) => {
                 if (e.target === e.currentTarget && !isDeleting) {
                     onClose?.();

@@ -123,7 +123,7 @@ export default function NotificationBell({ onViewChange }) {
             if (!document.hidden) {
                 fetchNotifications();
             }
-        }, 30000);
+        }, 60000);
 
         let delayedTimer = null;
         const handleImmediateRefresh = () => {
@@ -368,7 +368,7 @@ export default function NotificationBell({ onViewChange }) {
             {/* Mobile Backdrop Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 sm:hidden animate-in fade-in duration-200"
+                    className="fixed inset-0 bg-slate-950/55 z-40 sm:hidden animate-in fade-in duration-200"
                     onClick={() => setIsOpen(false)}
                     aria-hidden="true"
                 />

@@ -117,7 +117,7 @@ export const LabelResultsSheet = ({
         <div className="absolute inset-0 z-40 flex flex-col justify-end lg:static lg:inset-auto lg:z-auto lg:h-full lg:max-h-full">
             {/* Clickable Backdrop to collapse (Mobile only) */}
             <div
-                className="absolute inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity lg:hidden"
+                className="absolute inset-0 bg-slate-950/75 transition-opacity lg:hidden"
                 onClick={onClose}
                 aria-label="Collapse inspection sheet"
             />

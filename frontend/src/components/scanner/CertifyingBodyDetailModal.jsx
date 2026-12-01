@@ -42,7 +42,7 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 animate-in fade-in duration-200"
             onClick={onClose}
             role="dialog"
             aria-modal="true"

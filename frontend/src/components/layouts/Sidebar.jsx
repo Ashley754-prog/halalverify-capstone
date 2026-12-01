@@ -45,7 +45,11 @@ export const Sidebar = ({ children, currentView, onViewChange, userRole, onSignO
         };
 
         fetchPendingCount();
-        const interval = setInterval(fetchPendingCount, 25000);
+        const interval = setInterval(() => {
+            if (!document.hidden) {
+                fetchPendingCount();
+            }
+        }, 60000);
         const handleQueueChanged = () => fetchPendingCount();
         window.addEventListener('verification-queue-changed', handleQueueChanged);
 
@@ -70,7 +74,7 @@ export const Sidebar = ({ children, currentView, onViewChange, userRole, onSignO
             {/* Mobile Backdrop Overlay */}
             {isOpen && (
                 <div 
-                    className="fixed inset-0 bg-slate-950/70 z-[9998] md:hidden backdrop-blur-sm transition-opacity"
+                    className="fixed inset-0 bg-slate-950/70 z-[9998] md:hidden transition-opacity"
                     onClick={toggleSidebar}
                     aria-hidden="true"
                 />

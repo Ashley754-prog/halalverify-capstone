@@ -724,7 +724,7 @@ export default function LandingPage({ onViewChange, userRole }) {
   return (
     <div
       ref={landingScrollRef}
-      className="h-full max-h-[100dvh] overflow-y-auto overflow-x-hidden scroll-smooth bg-[#F4F8F5] text-[#17251F] selection:bg-emerald-500 selection:text-white w-full max-w-full"
+      className="h-full max-h-[100dvh] overflow-y-auto overflow-x-hidden bg-[#F4F8F5] text-[#17251F] selection:bg-emerald-500 selection:text-white w-full max-w-full"
     >
       {/* Top Navigation Bar */}
       <header className="fixed top-3 left-1/2 z-50 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 rounded-2xl border border-[#DCE7E0]/90 bg-white/96 shadow-lg shadow-[#17251F]/10">

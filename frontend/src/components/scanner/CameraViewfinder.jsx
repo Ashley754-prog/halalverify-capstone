@@ -167,7 +167,7 @@ export const CameraViewfinder = ({
         <div className="flex-1 flex flex-col min-h-0">
             {/* Simple & Clean Mode Switcher */}
             <div className="flex items-center justify-center mb-2 px-1 shrink-0">
-                <div className="inline-flex p-1 bg-slate-900/90 border border-slate-800 rounded-xl backdrop-blur-md shadow-inner">
+                <div className="inline-flex p-1 bg-slate-900/95 border border-slate-800 rounded-xl shadow-inner">
                     <button
                         type="button"
                         onClick={() => {
@@ -320,7 +320,7 @@ export const CameraViewfinder = ({
                 <div className="relative z-20 p-3 bg-gradient-to-b from-slate-950/80 via-slate-950/30 to-transparent">
                     {fusionState?.active ? (
                         /* Multi-Part / Continuing Capture Banner with Flash & Rotate Controls */
-                        <div className="w-full p-2.5 rounded-xl bg-slate-900/95 border border-emerald-500/50 backdrop-blur-md shadow-lg flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-2">
+                        <div className="w-full p-2.5 rounded-xl bg-slate-900/95 border border-emerald-500/50 shadow-lg flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-2">
                             <div className="flex items-center gap-2 min-w-0">
                                 <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                                     <Layers size={15} className="animate-pulse" />
@@ -346,7 +346,7 @@ export const CameraViewfinder = ({
                                             e.stopPropagation();
                                             toggleTorch();
                                         }}
-                                        className={`p-1.5 rounded-lg border backdrop-blur-md transition shadow-xs active:scale-95 cursor-pointer ${
+                                        className={`p-1.5 rounded-lg border transition shadow-xs active:scale-95 cursor-pointer ${
                                             torchOn
                                                 ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.5)]'
                                                 : 'bg-slate-800/90 border-slate-700 text-slate-300 hover:text-white'
@@ -363,7 +363,7 @@ export const CameraViewfinder = ({
                                         e.stopPropagation();
                                         toggleCamera();
                                     }}
-                                    className="p-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-white backdrop-blur-md transition shadow-xs active:rotate-180 duration-300 cursor-pointer"
+                                    className="p-1.5 rounded-lg bg-slate-800/95 border border-slate-700 text-slate-300 hover:text-white transition shadow-xs active:rotate-180 duration-300 cursor-pointer"
                                     title="Switch front/rear camera"
                                     aria-label="Switch front/rear camera"
                                 >
@@ -387,7 +387,7 @@ export const CameraViewfinder = ({
                     ) : (
                         /* Standard Guidance Pill, Flashlight & Camera Flip */
                         <div className="flex items-center justify-between gap-2">
-                            <div className="px-3 py-1 rounded-full bg-slate-950/70 border border-slate-800 backdrop-blur-md text-[11px] text-slate-300 font-medium flex items-center gap-1.5 shadow-sm min-w-0">
+                            <div className="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 font-medium flex items-center gap-1.5 shadow-sm min-w-0">
                                 <span className={`w-2 h-2 rounded-full shrink-0 ${isCapturing ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
                                 <span className="truncate">
                                     {selectedImage && !isCapturing
@@ -406,7 +406,7 @@ export const CameraViewfinder = ({
                                             e.stopPropagation();
                                             toggleTorch();
                                         }}
-                                        className={`p-2 rounded-full border backdrop-blur-md transition shadow-sm active:scale-95 ${
+                                        className={`p-2 rounded-full border transition shadow-sm active:scale-95 ${
                                             torchOn
                                                 ? 'bg-amber-500/90 border-amber-300 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
                                                 : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:text-white'
@@ -425,7 +425,7 @@ export const CameraViewfinder = ({
                                             e.stopPropagation();
                                             toggleCamera();
                                         }}
-                                        className="p-2 rounded-full bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white backdrop-blur-md transition shadow-sm active:rotate-180 duration-300"
+                                        className="p-2 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-white transition shadow-sm active:rotate-180 duration-300"
                                         title="Switch front/rear camera"
                                         aria-label="Switch front/rear camera"
                                     >
@@ -449,7 +449,7 @@ export const CameraViewfinder = ({
                                         e.stopPropagation();
                                         onOpenResultsSheet();
                                     }}
-                                    className={`px-4 py-2 rounded-full font-bold text-xs shadow-lg flex items-center gap-2 active:scale-95 transition-all border backdrop-blur-md cursor-pointer ${badgeData.themeClasses}`}
+                                    className={`px-4 py-2 rounded-full font-bold text-xs shadow-lg flex items-center gap-2 active:scale-95 transition-all border cursor-pointer ${badgeData.themeClasses}`}
                                 >
                                     {badgeData.icon}
                                     <span>{badgeData.statusLabel} · View Details</span>
