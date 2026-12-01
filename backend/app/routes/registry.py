@@ -16,6 +16,8 @@ from app.supabase_client import supabase
 from app.utils.db_helpers import (
     ensure_deleted,
     ensure_updated,
+    is_past_manila_date as _is_past_manila_date,
+    manila_today as _manila_today,
     model_dump_without_none,
     normalize_additive_code,
     sanitize_postgrest_search,
@@ -94,20 +96,6 @@ EXCLUDED_PUBLIC_PRODUCT_STATUSES = {
 def _is_admin_user(user: Optional[dict]) -> bool:
     """Resolve an optional bearer token to an admin profile without raising."""
     return is_admin_user(user)
-
-
-def _manila_today() -> datetime.date:
-    manila_tz = datetime.timezone(datetime.timedelta(hours=8))
-    return datetime.datetime.now(manila_tz).date()
-
-
-def _is_past_manila_date(value) -> bool:
-    if not value:
-        return False
-    try:
-        return datetime.date.fromisoformat(str(value).strip()[:10]) < _manila_today()
-    except ValueError:
-        return False
 
 
 def _attach_establishment_products(rows: list, *, is_admin: bool) -> list:

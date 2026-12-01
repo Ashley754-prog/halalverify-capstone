@@ -234,12 +234,6 @@ export const cleanAmenities = (list) =>
     .map((a) => String(a || '').trim())
     .filter((a) => a && !REMOVED_AMENITY_KEYS.some((k) => a.toLowerCase().includes(k)));
 
-export const hasAmenity = (amenities, id) => {
-  const def = ESTABLISHMENT_AMENITIES.find((a) => a.id === id);
-  if (!def) return false;
-  return cleanAmenities(amenities).some((a) => def.match.some((m) => a.toLowerCase().includes(m)));
-};
-
 export const getAmenityShortLabel = (amenity) => {
   const lower = String(amenity || '').toLowerCase();
   const def = ESTABLISHMENT_AMENITIES.find((a) => a.match.some((m) => lower.includes(m)));

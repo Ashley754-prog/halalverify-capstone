@@ -15,44 +15,14 @@ import {
 } from 'lucide-react';
 import { simplifyHalalText, simplifyStatus } from '../../utils/textFormatters';
 import { CertifyingBodyDetailModal } from './CertifyingBodyDetailModal';
-import { getHcbProfile } from '../../data/hcbDirectory';
-
-const CERTIFIER_LOGO_MAP = [
-    { keys: ['idcp', 'philippines2', 'da\'wah', 'dawah'], src: '/logos/IDCP.png' },
-    { keys: ['hdip', 'philippines3', 'halal development institute'], src: '/logos/HDIP.png' },
-    { keys: ['ncmf', 'national_halal_logo', 'philippines1', 'national halal seal', 'dti'], src: '/logos/NCMF.png' },
-    { keys: ['hiccip'], src: '/logos/HICCIP.png' },
-    { keys: ['prime'], src: '/logos/PRIME.png' },
-    { keys: ['minha', 'mindanao halal authority'], src: '/logos/MinHA.png' },
-    { keys: ['philcosed'], src: '/logos/Philcosed.png' },
-    { keys: ['ahip'], src: '/logos/AHIP.png' },
-    { keys: ['bpcc'], src: '/logos/BPCC.png' },
-    { keys: ['busc'], src: '/logos/BUSC.png' },
-    { keys: ['fiqhi'], src: '/logos/FIQHI.png' },
-    { keys: ['maslaha'], src: '/logos/MASLAHA.png' },
-    { keys: ['mmhcb'], src: '/logos/MMHCB.png' },
-    { keys: ['pucoi'], src: '/logos/PUCOI.png' },
-    { keys: ['uczp', 'ulama council of zamboanga'], src: '/logos/UCZP.png' },
-    { keys: ['jakim', 'malaysia', 'halal malaysia'], src: '/logos/JAKIM.png' },
-    { keys: ['muis', 'singapore', 'singapura'], src: '/logos/MUIS.png' },
-    { keys: ['cicot', 'thailand', 'central islamic'], src: '/logos/CICOT.svg' },
-    { keys: ['bpjph', 'mui', 'indonesia', 'halal indonesia'], src: '/logos/BPJPH.png' },
-    { keys: ['invalid', 'counterfeit', 'unrecognized'], src: '/logos/Invalid_Logo.png' },
-];
+import { getHcbProfile, resolveCertifierLogoSrc } from '../../data/hcbDirectory';
 
 const resolveReferenceLogoSrc = (scanResult) => {
     if (!scanResult?.logoDetected || scanResult.isAmbiguousHcb) return null;
-    const rawClass = (scanResult.detectedLogos?.[0]?.class_name || '').toLowerCase();
-    const rawLabel = (scanResult.detectedLogos?.[0]?.label || '').toLowerCase();
-    const bodyText = (scanResult.logoBody || '').toLowerCase();
-    const combined = `${rawClass} ${rawLabel} ${bodyText}`;
-
-    for (const item of CERTIFIER_LOGO_MAP) {
-        if (item.keys.some((k) => combined.includes(k))) {
-            return item.src;
-        }
-    }
-    return null;
+    const rawClass = scanResult.detectedLogos?.[0]?.class_name || '';
+    const rawLabel = scanResult.detectedLogos?.[0]?.label || '';
+    const bodyText = scanResult.logoBody || '';
+    return resolveCertifierLogoSrc(`${rawClass} ${rawLabel} ${bodyText}`);
 };
 
 const formatCertifierHeading = (bodyText = '') => {

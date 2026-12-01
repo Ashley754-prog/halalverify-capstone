@@ -1,3 +1,4 @@
+import datetime
 import re
 from typing import Optional
 from pydantic import BaseModel
@@ -118,4 +119,21 @@ def normalize_additive_code(code: str) -> str:
     if match:
         return f"E{match.group(1).upper()}"
     return cleaned.upper()
+
+
+def manila_today() -> datetime.date:
+    """Return the current calendar date in Asia/Manila (UTC+8)."""
+    manila_tz = datetime.timezone(datetime.timedelta(hours=8))
+    return datetime.datetime.now(manila_tz).date()
+
+
+def is_past_manila_date(value) -> bool:
+    """Return True if an ISO date string (YYYY-MM-DD...) is strictly before today in Asia/Manila."""
+    if not value:
+        return False
+    try:
+        return datetime.date.fromisoformat(str(value).strip()[:10]) < manila_today()
+    except ValueError:
+        return False
+
 

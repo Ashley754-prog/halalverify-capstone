@@ -20,24 +20,12 @@ import ProductFormModal from '../components/catalog/ProductFormModal';
 import ProductDeleteModal from '../components/catalog/ProductDeleteModal';
 import { supabase } from '../lib/supabaseClient';
 import { API_BASE_URL, authFetch } from '../utils/api';
-import { getTodayIsoDate } from '../data/constants';
+import { getTodayIsoDate, PRODUCT_CATEGORIES as SHARED_PRODUCT_CATEGORIES } from '../data/constants';
 import { SEED_ESTABLISHMENTS } from '../data/seedEstablishments';
 
 const PRODUCT_CATEGORIES = [
     'All Categories',
-    'Food & Beverage',
-    'Spices & Seasonings',
-    'Bakery & Biscuits',
-    'Cooking Oils & Fats',
-    'Condiments & Sauces',
-    'Dairy & Milk',
-    'Beverages',
-    'Dressings & Mayonnaise',
-    'Canned Fish & Meat',
-    'Snacks & Chips',
-    'Instant Noodles & Pasta',
-    'Personal Care & Household',
-    'Fresh & Farm Produce',
+    ...SHARED_PRODUCT_CATEGORIES.filter((c) => c !== 'Restaurant & Catering Menu'),
 ];
 
 const QUICK_CATEGORIES = [

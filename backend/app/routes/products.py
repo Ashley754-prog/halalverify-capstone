@@ -16,6 +16,8 @@ from app.notification_service import notify_admins, notify_user
 from app.utils.db_helpers import (
     ensure_deleted,
     ensure_updated,
+    is_past_manila_date as _is_past_manila_date,
+    manila_today as _manila_today,
     model_dump_without_none,
     sanitize_postgrest_search,
     strip_private_fields,
@@ -54,20 +56,6 @@ EXCLUDED_UNVERIFIED_STATUSES = [
 EXCLUDED_UNVERIFIED_STATUSES_LOWER = {s.lower() for s in EXCLUDED_UNVERIFIED_STATUSES}
 APPROVED_PRODUCT_STATUSES_LOWER = {"halal", "verified", "for renewal", "for_renewal", "pork-free declared", "vegetarian / vegan", "community_listed"}
 CERTIFIED_PRODUCT_STATUSES_LOWER = {"halal", "verified", "approved", "for renewal", "for_renewal"}
-
-
-def _manila_today() -> datetime.date:
-    manila_tz = datetime.timezone(datetime.timedelta(hours=8))
-    return datetime.datetime.now(manila_tz).date()
-
-
-def _is_past_manila_date(value) -> bool:
-    if not value:
-        return False
-    try:
-        return datetime.date.fromisoformat(str(value).strip()[:10]) < _manila_today()
-    except ValueError:
-        return False
 
 
 # ---------------------------------------------------------------------------
