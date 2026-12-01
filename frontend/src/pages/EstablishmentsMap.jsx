@@ -16,6 +16,7 @@ import AuthPromptModal from '../components/submissions/AuthPromptModal';
 import ReportIssueModal from '../components/reports/ReportIssueModal';
 import EstablishmentDetailModal from '../components/map/EstablishmentDetailModal';
 import SearchBar from '../components/ui/SearchBar';
+import ScrollablePillBar from '../components/ui/ScrollablePillBar';
 import { getStatusConfig, ZAMBOANGA_DISTRICTS, resolveZamboangaDistrict, resolveEstablishmentCoordinates, cleanAmenities, isDateExpired } from '../data/constants';
 import EstablishmentsSidebarList from '../components/map/EstablishmentsSidebarList';
 import { API_BASE_URL, authFetch } from '../utils/api';
@@ -779,13 +780,12 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
             </div>
 
             {/* Quick One-Tap Filter Pills Row */}
-            <div className="relative shrink-0">
-                <div
-                    role="region"
-                    aria-label="Venue and amenity filters"
-                    tabIndex={0}
-                    className="flex flex-nowrap items-center gap-1.5 overflow-x-auto overscroll-x-contain touch-pan-x scroll-smooth no-scrollbar py-0.5 pr-7 select-none"
-                >
+            <ScrollablePillBar
+                fadeTone="slate"
+                ariaLabel="Venue and amenity filters"
+                className="shrink-0"
+                contentClassName="pr-2"
+            >
                     {VENUE_STATUS_PILLS.map((pill) => {
                         const isActive = pill.key === 'all'
                             ? selectedStatus === 'all' && selectedAmenity === 'all'
@@ -841,9 +841,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                             </button>
                         );
                     })}
-                </div>
-                <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-slate-50 to-transparent" />
-            </div>
+            </ScrollablePillBar>
 
             {/* Segmented View Tabs for Mobile & Tablet */}
             <div className="flex lg:hidden bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1 shrink-0 shadow-inner">

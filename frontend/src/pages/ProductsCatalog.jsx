@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Toast from '../components/ui/Toast';
 import SearchBar from '../components/ui/SearchBar';
+import ScrollablePillBar from '../components/ui/ScrollablePillBar';
 import Pagination from '../components/ui/Pagination';
 import EmptyState from '../components/ui/EmptyState';
 import ContributionModal from '../components/submissions/ContributionModal';
@@ -668,7 +669,12 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                 </div>
 
                 {/* Fast 1-Tap Category Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 select-none -mx-1 px-1">
+                <ScrollablePillBar
+                    fadeTone="white"
+                    ariaLabel="Product categories"
+                    className="-mx-1"
+                    contentClassName="px-1"
+                >
                     {QUICK_CATEGORIES.map((cat) => {
                         const isSelected = selectedCategory === cat.value;
                         return (
@@ -676,7 +682,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                                 key={cat.value}
                                 type="button"
                                 onClick={() => handleCategorySelect(cat.value)}
-                                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                                     isSelected
                                         ? 'bg-emerald-600 text-white shadow-xs'
                                         : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'
@@ -686,7 +692,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                             </button>
                         );
                     })}
-                </div>
+                </ScrollablePillBar>
 
                 {/* Filter Row */}
                 <div className="flex flex-wrap lg:flex-nowrap gap-2 sm:gap-2.5 items-center pt-2 border-t border-slate-100 text-xs">
