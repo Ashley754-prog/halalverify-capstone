@@ -11,8 +11,6 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from app.certificate_service import (
     extract_certificate_number,
-    extract_certifying_body,
-    extract_establishment_name,
     extract_expiration_date,
     fuzzy_match_score,
 )

@@ -8,7 +8,6 @@ logger = logging.getLogger(__name__)
 
 from app.logo_service import detect_halal_logo
 from app.ocr_service import (
-    extract_text_from_image,
     extract_text_with_metadata,
     find_e_numbers,
     normalize_text,
