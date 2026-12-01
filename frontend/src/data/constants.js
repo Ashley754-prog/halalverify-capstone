@@ -282,13 +282,6 @@ export const PRODUCT_HALAL_TIERS = [
     badge: 'Pork-Free',
     color: 'sky',
   },
-  {
-    id: 'vegetarian_vegan',
-    label: 'Vegetarian / Vegan Product',
-    description: 'Plant-based recipe screened free of animal-derived emulsifiers.',
-    badge: 'Plant-Based',
-    color: 'teal',
-  },
 ];
 
 export const getStatusConfig = (statusOrEst, rawNotes = '') => {

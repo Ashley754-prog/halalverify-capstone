@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   BadgeCheck,
   CheckCircle2,
-  Leaf,
 } from 'lucide-react';
 import { PRODUCT_CATEGORIES, PRODUCT_HALAL_TIERS } from '../../data/constants';
 
@@ -53,13 +52,6 @@ export default function ProductContributionForm({
                 badgeBg: isSelected ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-sky-50 text-sky-700 border-sky-200',
                 activeBorder: 'border-sky-600 bg-sky-50/70 ring-1 ring-sky-500/20 shadow-xs',
                 dotBorder: 'border-sky-600 bg-sky-600',
-              },
-              vegetarian_vegan: {
-                icon: Leaf,
-                iconActive: 'bg-teal-600 text-white',
-                badgeBg: isSelected ? 'bg-teal-100 text-teal-800 border-teal-300' : 'bg-teal-50 text-teal-700 border-teal-200',
-                activeBorder: 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-500/20 shadow-xs',
-                dotBorder: 'border-teal-600 bg-teal-600',
               },
             }[tier.id] || {
               icon: BadgeCheck,

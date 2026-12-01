@@ -49,7 +49,6 @@ const PRODUCT_STATUSES = [
     'All Statuses',
     'Halal',
     'Pork-Free Declared',
-    'Vegetarian / Vegan',
     'Expired',
     'Doubtful',
 ];
