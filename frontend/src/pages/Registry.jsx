@@ -72,6 +72,9 @@ const emptyHcbForm = {
     accreditation_details: '',
 };
 
+const REGISTRY_CACHE_TTL_MS = 5 * 60 * 1000;
+let registryCache = { additives: null, establishments: null, hcbs: null, fetchedAt: 0 };
+
 export const Registry = ({ userRole, onViewChange, initialMode = 'additives', initialStatusFilter = '' }) => {
     const [registryMode, setRegistryMode] = useState(initialMode || 'additives');
 
@@ -89,12 +92,12 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
     const [additiveOriginFilter, setAdditiveOriginFilter] = useState('all');
     const [hcbCategoryFilter, setHcbCategoryFilter] = useState('all');
 
-    // Data lists
-    const [additives, setAdditives] = useState([]);
-    const [establishments, setEstablishments] = useState([]);
-    const [hcbs, setHcbs] = useState([]);
+    // Data lists (hydrated immediately from in-memory cache when revisiting)
+    const [additives, setAdditives] = useState(() => registryCache.additives || []);
+    const [establishments, setEstablishments] = useState(() => registryCache.establishments || []);
+    const [hcbs, setHcbs] = useState(() => registryCache.hcbs || []);
 
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => !registryCache.additives);
     const [error, setError] = useState('');
     const [activeModal, setActiveModal] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -131,24 +134,75 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
         }
     };
 
+    // Keep in-memory cache synchronized after Admin add/edit/delete mutations
     useEffect(() => {
+        if (additives.length > 0 || establishments.length > 0 || hcbs.length > 0) {
+            registryCache = {
+                additives,
+                establishments,
+                hcbs,
+                fetchedAt: registryCache.fetchedAt || Date.now(),
+            };
+        }
+    }, [additives, establishments, hcbs]);
+
+    useEffect(() => {
+        let active = true;
+
         const fetchRegistryData = async () => {
+            const hasFreshCache =
+                Array.isArray(registryCache.additives) &&
+                Array.isArray(registryCache.establishments) &&
+                Array.isArray(registryCache.hcbs) &&
+                Date.now() - registryCache.fetchedAt < REGISTRY_CACHE_TTL_MS;
+
+            if (hasFreshCache) {
+                setAdditives(registryCache.additives);
+                setEstablishments(registryCache.establishments);
+                setHcbs(registryCache.hcbs);
+                setLoading(false);
+                return;
+            }
+
             try {
-                setLoading(true);
+                if (!registryCache.additives) {
+                    setLoading(true);
+                }
                 setError('');
 
-                // 1. Direct Supabase Query (Instant ~150ms, zero cold start)
+                // 1. Direct Supabase Queries — resolve each tab progressively so UI renders as soon as the first table arrives
                 try {
-                    const [sbAdd, sbEst, sbHcb] = await Promise.all([
-                        supabase.from('additives').select('*').order('code'),
-                        supabase.from('establishments').select('*, certifying_bodies(*)').order('name'),
-                        supabase.from('certifying_bodies').select('*').order('name'),
-                    ]);
+                    const addPromise = supabase.from('additives').select('*').order('code').then((res) => {
+                        if (active && !res.error && res.data) {
+                            setAdditives(res.data);
+                            if (initialMode === 'additives') setLoading(false);
+                        }
+                        return res;
+                    });
+                    const hcbPromise = supabase.from('certifying_bodies').select('*').order('name').then((res) => {
+                        if (active && !res.error && res.data) {
+                            setHcbs(res.data);
+                            if (initialMode === 'hcb') setLoading(false);
+                        }
+                        return res;
+                    });
+                    const estPromise = supabase.from('establishments').select('*, certifying_bodies(id, name, code, acronym)').order('name').then((res) => {
+                        if (active && !res.error && res.data) {
+                            setEstablishments(res.data);
+                            if (initialMode === 'establishments') setLoading(false);
+                        }
+                        return res;
+                    });
+
+                    const [sbAdd, sbEst, sbHcb] = await Promise.all([addPromise, estPromise, hcbPromise]);
 
                     if (!sbAdd.error && !sbEst.error) {
-                        setAdditives(sbAdd.data || []);
-                        setEstablishments(sbEst.data || []);
-                        setHcbs(sbHcb.data || []);
+                        registryCache = {
+                            additives: sbAdd.data || [],
+                            establishments: sbEst.data || [],
+                            hcbs: sbHcb.data || [],
+                            fetchedAt: Date.now(),
+                        };
                         return;
                     }
                 } catch (sbErr) {
@@ -168,9 +222,20 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                         const establishmentsJson = await establishmentsResponse.json();
                         const hcbsJson = hcbsResponse.ok ? await hcbsResponse.json() : { data: [] };
 
-                        setAdditives(additivesJson.data || []);
-                        setEstablishments(establishmentsJson.data || []);
-                        setHcbs(hcbsJson.data || []);
+                        if (active) {
+                            const addRows = additivesJson.data || [];
+                            const estRows = establishmentsJson.data || [];
+                            const hcbRows = hcbsJson.data || [];
+                            registryCache = {
+                                additives: addRows,
+                                establishments: estRows,
+                                hcbs: hcbRows,
+                                fetchedAt: Date.now(),
+                            };
+                            setAdditives(addRows);
+                            setEstablishments(estRows);
+                            setHcbs(hcbRows);
+                        }
                         return;
                     }
                 } catch (apiErr) {
@@ -180,14 +245,21 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                 throw new Error('Failed to load core registry data from both database and API');
             } catch (err) {
                 console.error(err);
-                setError('Could not load registry data. Please check if the backend is running.');
+                if (active) {
+                    setError('Could not load registry data. Please check if the backend is running.');
+                }
             } finally {
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchRegistryData();
-    }, []);
+        return () => {
+            active = false;
+        };
+    }, [initialMode]);
 
     const openModal = (modalType, item = null) => {
         setSelectedItem(item);

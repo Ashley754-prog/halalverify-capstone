@@ -17,12 +17,19 @@ import ScanDetailModal from '../components/history/ScanDetailModal';
 import Pagination from '../components/ui/Pagination';
 import EmptyState from '../components/ui/EmptyState';
 
+const SCAN_LIST_COLUMNS =
+    'id, mode, verdict, confidence, image_name, detected_logo, extracted_text, created_at, user_id';
+const SCAN_LIST_WITH_FLAGS =
+    `${SCAN_LIST_COLUMNS}, scan_flagged_items(id, ingredient, matched_text, match_type, status, reason, additive_id)`;
+const SCAN_CACHE_TTL_MS = 60 * 1000;
+let scanHistoryCache = { key: null, data: null, fetchedAt: 0 };
+
 export const ScanHistory = ({ userRole, onViewChange }) => {
     const [modeFilter, setModeFilter] = useState('all');
     const [verdictFilter, setVerdictFilter] = useState('all');
     const [search, setSearch] = useState('');
-    const [scanHistory, setScanHistory] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [scanHistory, setScanHistory] = useState(() => scanHistoryCache.data || []);
+    const [loading, setLoading] = useState(() => !scanHistoryCache.data);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState('');
     const [selectedScan, setSelectedScan] = useState(null);
@@ -36,14 +43,31 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
         setCurrentPage(1);
     }, [modeFilter, verdictFilter, search]);
 
-    const fetchScanHistory = useCallback(async (showFullLoading = false) => {
-        try {
-            if (showFullLoading) {
-                setLoading(true);
-            } else {
-                setRefreshing(true);
-            }
+    const handleSelectScan = useCallback(async (item) => {
+        setSelectedScan(item);
+        if (!item?.id || item.raw_result) return;
 
+        try {
+            const { data, error: detailErr } = await supabase
+                .from('scan_history')
+                .select('raw_result')
+                .eq('id', item.id)
+                .maybeSingle();
+
+            if (!detailErr && data?.raw_result !== undefined) {
+                const enriched = { ...item, raw_result: data.raw_result };
+                setSelectedScan((prev) => (prev?.id === item.id ? enriched : prev));
+                setScanHistory((prev) =>
+                    prev.map((row) => (row.id === item.id ? { ...row, raw_result: data.raw_result } : row))
+                );
+            }
+        } catch (err) {
+            console.warn('Lazy scan detail fetch warning:', err);
+        }
+    }, []);
+
+    const fetchScanHistory = useCallback(async (showFullLoading = false, forceRefresh = false) => {
+        try {
             setError('');
 
             const { data: { session } } = await supabase.auth.getSession();
@@ -59,30 +83,51 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
             }
 
             setIsGuest(false);
+            const cacheKey = isAdmin ? 'admin' : currentUserId;
+            const hasFreshCache =
+                !forceRefresh &&
+                scanHistoryCache.key === cacheKey &&
+                Array.isArray(scanHistoryCache.data) &&
+                Date.now() - scanHistoryCache.fetchedAt < SCAN_CACHE_TTL_MS;
 
-            // 1. Direct Supabase Query (Fast ~100ms response scoped to user or admin)
+            if (hasFreshCache) {
+                setScanHistory(scanHistoryCache.data);
+                setLoading(false);
+                setRefreshing(false);
+                return;
+            }
+
+            if (showFullLoading && scanHistoryCache.key !== cacheKey) {
+                setLoading(true);
+            } else {
+                setRefreshing(true);
+            }
+
+            // 1. Lightweight Direct Supabase Query (excludes heavy raw_result / base64 images)
             try {
                 const buildQuery = (columns) => {
                     let q = supabase
                         .from('scan_history')
                         .select(columns)
-                        .order('created_at', { ascending: false });
+                        .order('created_at', { ascending: false })
+                        .limit(100);
                     if (!isAdmin && currentUserId) {
                         q = q.eq('user_id', currentUserId);
                     }
                     return q;
                 };
 
-                let { data: sbData, error: sbErr } = await buildQuery('*, scan_flagged_items(*)');
+                let { data: sbData, error: sbErr } = await buildQuery(SCAN_LIST_WITH_FLAGS);
 
                 // The joined table may be locked by database permissions. Retry without the join
                 // so the history list still loads instead of failing completely.
                 if (sbErr) {
                     console.warn('Scan history join failed, retrying without flagged items:', sbErr.message);
-                    ({ data: sbData, error: sbErr } = await buildQuery('*'));
+                    ({ data: sbData, error: sbErr } = await buildQuery(SCAN_LIST_COLUMNS));
                 }
 
                 if (!sbErr && sbData) {
+                    scanHistoryCache = { key: cacheKey, data: sbData, fetchedAt: Date.now() };
                     setScanHistory(sbData);
                     return;
                 }
@@ -101,7 +146,9 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
             }
 
             const json = await response.json();
-            setScanHistory(json.data || []);
+            const rows = json.data || [];
+            scanHistoryCache = { key: cacheKey, data: rows, fetchedAt: Date.now() };
+            setScanHistory(rows);
         } catch (err) {
             console.error(err);
             setError('Could not load scan history. Please check if your database or backend is accessible.');
@@ -112,22 +159,17 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
     }, [isAdmin]);
 
     useEffect(() => {
-        fetchScanHistory(true);
-
-        const intervalId = window.setInterval(() => {
-            fetchScanHistory(false);
-        }, 12000);
+        fetchScanHistory(true, false);
 
         const handleVisibilityChange = () => {
-            if (!document.hidden) {
-                fetchScanHistory(false);
+            if (!document.hidden && Date.now() - scanHistoryCache.fetchedAt >= SCAN_CACHE_TTL_MS) {
+                fetchScanHistory(false, false);
             }
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
-            window.clearInterval(intervalId);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, [fetchScanHistory]);
@@ -226,7 +268,7 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                         search={search}
                         setSearch={setSearch}
                         refreshing={refreshing}
-                        onRefresh={() => fetchScanHistory(false)}
+                        onRefresh={() => fetchScanHistory(false, true)}
                         isAdmin={isAdmin}
                     />
 
@@ -265,7 +307,7 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                                 <ScanMobileCard
                                     key={item.id}
                                     item={item}
-                                    onClick={setSelectedScan}
+                                    onClick={handleSelectScan}
                                 />
                             ))}
                         </div>
@@ -275,7 +317,7 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                     {!loading && filtered.length > 0 && (
                         <ScanDesktopTable
                             items={paginatedScans}
-                            onSelectItem={setSelectedScan}
+                            onSelectItem={handleSelectScan}
                             onClearFilters={handleClearFilters}
                         />
                     )}
