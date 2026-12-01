@@ -81,10 +81,13 @@ export default function ProductImage({ product, className = '' }) {
                     </>
                 )
             ) : (
-                <div className="flex flex-col items-center gap-2 px-4 text-center">
+                <div className="flex flex-col items-center gap-1.5 px-4 text-center">
                     {categoryIcon}
-                    <span className="text-[10px] font-semibold text-slate-500">
-                        No image available for this product.
+                    <span className="text-[11px] font-semibold text-slate-600 line-clamp-1">
+                        {product?.category || 'Halal Product'}
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-400">
+                        Registry Record
                     </span>
                 </div>
             )}

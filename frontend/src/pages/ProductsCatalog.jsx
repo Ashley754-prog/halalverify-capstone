@@ -304,8 +304,9 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                     }
                 }
 
-                // Prioritize active Halal products with future expiry dates on Page 1
+                // Prioritize photographed products, then active Halal products with future expiry dates on Page 1
                 pBuilder = pBuilder
+                    .order('image_url', { ascending: false, nullsFirst: false })
                     .order('expiry_date', { ascending: false, nullsFirst: false })
                     .order('name', { ascending: true })
                     .range(from, to);
