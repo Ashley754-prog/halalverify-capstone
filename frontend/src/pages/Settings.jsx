@@ -1,14 +1,9 @@
 import { useState } from 'react';
 import {
-    BookOpen,
-    Users,
-    Award,
-    Trash2,
     Camera,
     CheckCircle2,
     AlertCircle,
     RefreshCw,
-    HardDrive,
 } from 'lucide-react';
 import { PROPONENTS, JURISDICTION } from '../data/constants';
 import Toast from '../components/ui/Toast';
@@ -114,8 +109,7 @@ export const Settings = () => {
 
             {/* Section 1: Device & Storage Preferences */}
             <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
-                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-2">
-                    <HardDrive size={16} />
+                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">
                     Device Diagnostics &amp; Local Storage
                 </h3>
 
@@ -123,10 +117,7 @@ export const Settings = () => {
                     {/* Clear Local Cache */}
                     <div className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
                         <div>
-                            <div className="flex items-center gap-2">
-                                <Trash2 size={16} className="text-slate-600" />
-                                <h4 className="text-sm font-bold text-slate-800">Clear Local App Cache</h4>
-                            </div>
+                            <h4 className="text-sm font-bold text-slate-800">Clear Local App Cache</h4>
                             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
                                 Purges cached packaging images, offline service-worker assets, and temporary form drafts while preserving your login session.
                             </p>
@@ -147,10 +138,7 @@ export const Settings = () => {
                     {/* Camera Diagnostics */}
                     <div className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
                         <div>
-                            <div className="flex items-center gap-2">
-                                <Camera size={16} className="text-slate-600" />
-                                <h4 className="text-sm font-bold text-slate-800">Camera Hardware Diagnostic</h4>
-                            </div>
+                            <h4 className="text-sm font-bold text-slate-800">Camera Hardware Diagnostic</h4>
                             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
                                 Tests whether your browser and operating system permit optical label and certificate scanning.
                             </p>
@@ -179,24 +167,18 @@ export const Settings = () => {
             </div>
 
             {/* Section 2: Architecture Overview */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs flex items-start gap-4">
-                <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
-                    <BookOpen size={24} />
-                </div>
-                <div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-800">Cloud Database &amp; Model Architecture</h3>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        Product and establishment searches connect to the Supabase PostgreSQL cloud database holding our curated registry of verified food products, local establishments, accredited Halal certifying bodies, and screened additives.
-                        Optical barcode reading, ingredient parsing, and Halal logo localization run through the high-performance YOLOv8-Nano and RapidOCR (ONNX Runtime) microservice.
-                    </p>
-                </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+                <h3 className="text-sm sm:text-base font-bold text-slate-800">Cloud Database &amp; Model Architecture</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                    Product and establishment searches connect to the Supabase PostgreSQL cloud database holding our curated registry of verified food products, local establishments, accredited Halal certifying bodies, and screened additives.
+                    Optical barcode reading, ingredient parsing, and Halal logo localization run through the high-performance YOLOv8-Nano and RapidOCR (ONNX Runtime) microservice.
+                </p>
             </div>
 
             {/* Section 3: About / Capstone Info */}
             <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-6">
                 <div>
-                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700 mb-3 sm:mb-4 border-b border-slate-100 pb-2.5 sm:pb-3 flex items-center gap-2">
-                        <Users size={16} />
+                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700 mb-3 sm:mb-4 border-b border-slate-100 pb-2.5 sm:pb-3">
                         About The Developers
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
@@ -210,8 +192,7 @@ export const Settings = () => {
                 </div>
 
                 <div className="border-t border-slate-100 pt-5">
-                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700 mb-3 flex items-center gap-2">
-                        <Award size={16} />
+                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700 mb-3">
                         Academic &amp; Judicial Framework
                     </h3>
                     <div className="text-xs sm:text-sm text-slate-600 space-y-2 sm:space-y-3 leading-relaxed">

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Camera, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import Toast from '../components/ui/Toast';
 import { analyzeImage, simulateFallback, API_BASE_URL, authFetch } from '../utils/api';
 import { validateUploadFile } from '../utils/security';
@@ -304,9 +304,8 @@ export const Scanner = ({ isOnline, onViewChange }) => {
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                         <div className="min-w-0 flex-1">
-                            <h2 className="text-sm sm:text-lg font-bold text-black tracking-tight flex items-center gap-2">
-                                <Camera size={16} className="text-emerald-400 shrink-0 sm:h-[18px] sm:w-[18px]" />
-                                <span>Optical AI Scanner</span>
+                            <h2 className="text-sm sm:text-lg font-bold text-black tracking-tight">
+                                Optical AI Scanner
                             </h2>
                             <p className="hidden sm:block text-[11px] sm:text-xs text-slate-600 mt-0.5 truncate">
                                 Dual-engine halal logo detection and chemical additive verification

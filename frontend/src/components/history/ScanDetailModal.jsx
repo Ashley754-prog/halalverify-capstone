@@ -4,16 +4,12 @@ import {
     AlertTriangle,
     XCircle,
     ScanSearch,
-    FileText,
-    Clock,
     ShieldCheck,
     Copy,
     Check,
     ChevronDown,
     ChevronRight,
     Info,
-    Layers,
-    Sparkles,
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { simplifyStatus, simplifyHalalText } from '../../utils/textFormatters';
@@ -237,17 +233,15 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                 <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                         <span className="font-semibold text-slate-400 block mb-1">Scan Mode</span>
-                        <span className="font-bold text-slate-800 flex items-center gap-1.5 truncate">
-                            {scan.mode === 'label' ? <ScanSearch size={14} className="text-blue-600 shrink-0" /> : <FileText size={14} className="text-emerald-600 shrink-0" />}
-                            <span className="truncate">{scan.mode === 'label' ? 'Product Label' : 'Certificate Scan'}</span>
+                        <span className="font-bold text-slate-800 block truncate">
+                            {scan.mode === 'label' ? 'Product Label' : 'Certificate Scan'}
                         </span>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                         <span className="font-semibold text-slate-400 block mb-1">Scan Timestamp</span>
-                        <span className="font-semibold text-slate-800 flex items-center gap-1.5 truncate">
-                            <Clock size={14} className="text-slate-500 shrink-0" />
-                            <span className="truncate">{formatFullDate(scan.created_at)}</span>
+                        <span className="font-semibold text-slate-800 block truncate">
+                            {formatFullDate(scan.created_at)}
                         </span>
                     </div>
                 </div>
@@ -312,9 +306,8 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                 {/* 4. Actionable Guidance / Recommendations (if returned by scanner) */}
                 {recommendations.length > 0 && (
                     <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2">
-                        <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                            <Info size={14} className="text-emerald-600" />
-                            <span>Recommended Consumer Guidance</span>
+                        <h4 className="text-xs font-bold text-slate-800">
+                            Recommended Consumer Guidance
                         </h4>
                         <ul className="space-y-1.5 pl-1">
                             {recommendations.map((rec, i) => (
@@ -330,9 +323,8 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                 {/* 5. Multi-Panel Photo Previews (if multi-angle scan) */}
                 {capturedImages.length > 0 && (
                     <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2">
-                        <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <Layers size={13} className="text-emerald-600" />
-                            <span>Fused Packaging Captures ({capturedImages.length})</span>
+                        <span className="text-xs font-bold text-slate-700 block">
+                            Fused Packaging Captures ({capturedImages.length})
                         </span>
                         <div className="flex items-center gap-2 overflow-x-auto pb-1">
                             {capturedImages.map((imgSrc, idx) => (
@@ -419,10 +411,7 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                         onClick={() => setShowTechnicalDetails((prev) => !prev)}
                         className="w-full flex items-center justify-between p-3 bg-slate-50/90 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer select-none"
                     >
-                        <span className="flex items-center gap-2">
-                            <Sparkles size={15} className="text-emerald-600 shrink-0" />
-                            <span>How This Product Was Scanned</span>
-                        </span>
+                        <span>How This Product Was Scanned</span>
                         <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
                             <span>{showTechnicalDetails ? 'Hide' : 'View Details'}</span>
                             {showTechnicalDetails ? <ChevronDown size={14} /> : <ChevronRight size={14} />}

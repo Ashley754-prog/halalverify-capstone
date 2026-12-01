@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-    ShieldCheck,
-    Smartphone,
     Copy,
     Check,
     Loader2,
@@ -136,8 +134,7 @@ export const TwoFactorSettingsCard = ({ role = 'user' }) => {
         <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div className="space-y-0.5">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-                        <Smartphone size={18} className="text-emerald-600" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-800">
                         Two-Factor Authentication (2FA)
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -147,13 +144,12 @@ export const TwoFactorSettingsCard = ({ role = 'user' }) => {
 
                 {!loading && (
                     <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-center shrink-0 ${
+                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-center shrink-0 ${
                             isEnabled
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-slate-100 text-slate-600 border-slate-200'
                         }`}
                     >
-                        <ShieldCheck size={14} />
                         {isEnabled ? 'Enabled' : 'Off'}
                     </span>
                 )}
@@ -327,7 +323,7 @@ export const TwoFactorSettingsCard = ({ role = 'user' }) => {
                             onClick={handleStartEnrollment}
                             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-55 text-white text-xs sm:text-sm font-bold transition active:scale-[0.98] cursor-pointer shrink-0"
                         >
-                            {busy ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />}
+                            {busy && <Loader2 size={15} className="animate-spin" />}
                             <span>Enable 2FA</span>
                         </button>
                     </div>

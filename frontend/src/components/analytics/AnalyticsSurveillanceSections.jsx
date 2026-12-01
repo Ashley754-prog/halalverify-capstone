@@ -1,12 +1,7 @@
 import {
-    ShieldAlert,
     AlertTriangle,
-    Store,
     ChevronRight,
-    AlertOctagon,
-    PieChart,
     ExternalLink,
-    Activity,
 } from 'lucide-react';
 
 export default function AnalyticsSurveillanceSections({
@@ -34,12 +29,9 @@ export default function AnalyticsSurveillanceSections({
             {timeline.length > 0 && (
                 <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs print-break-avoid">
                     <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                            <Activity size={15} className="text-slate-500" />
-                            <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                                Scan Velocity &amp; Pipeline Load
-                            </h3>
-                        </div>
+                        <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+                            Scan Velocity &amp; Pipeline Load
+                        </h3>
                         <span className="text-[11px] text-slate-400 font-mono">
                             Recent evaluation volume by date
                         </span>
@@ -87,9 +79,8 @@ export default function AnalyticsSurveillanceSections({
                     <div>
                         <div className="p-3.5 sm:p-4 border-b border-slate-200/90 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
                             <div>
-                                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                                    <AlertOctagon size={15} className="text-red-600" />
-                                    <span>High-Risk &amp; Questionable Additive Surveillance</span>
+                                <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
+                                    High-Risk &amp; Questionable Additive Surveillance
                                 </h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">
                                     Ranked by trigger frequency in Philippine market packaging (PNS/BAFS 101:2018).
@@ -192,9 +183,8 @@ export default function AnalyticsSurveillanceSections({
                 <div className="bg-white rounded-lg border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4 flex flex-col justify-between print-break-avoid">
                     <div>
                         <div className="pb-3 border-b border-slate-100">
-                            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                                <PieChart size={15} className="text-emerald-700" />
-                                <span>Scan Verdict Distribution</span>
+                            <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
+                                Scan Verdict Distribution
                             </h3>
                             <p className="text-[11px] text-slate-500 mt-0.5">
                                 Breakdown of {totalScans.toLocaleString()} evaluated consumer products.
@@ -319,9 +309,8 @@ export default function AnalyticsSurveillanceSections({
                     <div>
                         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                             <div>
-                                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                                    <ShieldAlert size={15} className="text-amber-600" />
-                                    <span>Community Reports &amp; Grievance Categories</span>
+                                <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
+                                    Community Reports &amp; Grievance Categories
                                 </h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">
                                     {reports.total_reports} total flags submitted by registered consumers
@@ -374,9 +363,8 @@ export default function AnalyticsSurveillanceSections({
                     <div>
                         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                             <div>
-                                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                                    <Store size={15} className="text-emerald-700" />
-                                    <span>Zamboanga Establishment Registry Standing</span>
+                                <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
+                                    Zamboanga Establishment Registry Standing
                                 </h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">
                                     Official directory standing across UCZP, IDCP, BUSC &amp; BPCC vetted venues
