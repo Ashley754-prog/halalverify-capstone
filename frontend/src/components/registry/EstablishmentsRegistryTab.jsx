@@ -196,28 +196,28 @@ export default function EstablishmentsRegistryTab({
     return (
         <div className="bg-white p-3 sm:p-6 rounded-2xl shadow-sm border border-slate-200 w-full">
             {/* Header Toolbar: Ordinance Standard and Controls */}
-            <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2.5 sm:gap-3 mb-3 sm:mb-6 shrink-0">
+            <div className="flex flex-col gap-3 mb-4 sm:mb-6 shrink-0">
                 <div>
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-lg flex items-center gap-1.5 sm:gap-2">
-                        <Database className="text-emerald-600 shrink-0" size={18} /> Zamboanga Ordinance No. 489 Registers
+                    <h3 className="font-bold text-slate-900 text-sm sm:text-lg">
+                        Zamboanga Ordinance No. 489 Registers
                     </h3>
                     <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
                         Active certificates, business clearances, and inspection audits in Zamboanga City.
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1 sm:gap-2 w-full lg:flex lg:items-center lg:gap-2 lg:w-auto">
+                <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap lg:flex-nowrap sm:items-center sm:gap-2 w-full">
                     <SearchBar
                         value={localSearch}
                         onChange={setLocalSearch}
                         placeholder="Search name, street, cuisine..."
-                        className="col-span-2 min-w-0 lg:w-64"
+                        className="col-span-2 min-w-0 sm:flex-1"
                         size="sm"
                     />
                     <select
                         value={standardFilter}
                         onChange={(e) => setStandardFilter(e.target.value)}
-                        className="h-8.5 sm:h-9 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-1 sm:px-2.5 text-[10px] sm:text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer w-full lg:w-auto"
+                        className="h-9 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-3 text-[11px] sm:text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer w-full sm:w-auto shrink-0 whitespace-nowrap"
                         aria-label="Filter by verification standard"
                     >
                         <option value="all">All Standards ({activeEstablishmentsCount})</option>
@@ -229,7 +229,7 @@ export default function EstablishmentsRegistryTab({
                     <select
                         value={districtFilter}
                         onChange={(e) => setDistrictFilter(e.target.value)}
-                        className="h-8.5 sm:h-9 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-1 sm:px-2.5 text-[10px] sm:text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer w-full lg:w-auto"
+                        className="h-9 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-3 text-[11px] sm:text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer w-full sm:w-auto shrink-0 whitespace-nowrap"
                         aria-label="Filter by Zamboanga District"
                     >
                         {ZAMBOANGA_DISTRICTS.map((d) => (
@@ -242,7 +242,7 @@ export default function EstablishmentsRegistryTab({
                     <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        className="col-span-2 h-8.5 min-w-0 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-1 text-[10px] font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none sm:h-9 sm:px-2.5 sm:text-xs lg:col-span-1 lg:w-auto"
+                        className="col-span-2 h-9 min-w-0 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none sm:w-auto shrink-0 whitespace-nowrap"
                         aria-label="Filter by registry status"
                     >
                         <option value="all_active">Operational / Published</option>
@@ -490,44 +490,40 @@ export default function EstablishmentsRegistryTab({
                                     const visibleAmenities = displayAmenities.slice(0, 2);
                                     const overflowCount = displayAmenities.length - 2;
 
-                                    return (
-                                        <div className="flex items-center justify-between gap-1.5 pt-1 text-[11px] min-h-[28px]">
-                                            <div className="flex flex-wrap items-center gap-1 min-w-0 flex-1">
-                                                {visibleAmenities.length > 0 ? (
-                                                    <>
-                                                        {visibleAmenities.map((label) => (
-                                                            <span
-                                                                key={label}
-                                                                className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md truncate"
-                                                            >
-                                                                {label}
-                                                            </span>
-                                                        ))}
-                                                        {overflowCount > 0 && (
-                                                            <span
-                                                                title={displayAmenities.slice(2).join(', ')}
-                                                                className="inline-flex items-center text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md cursor-help shrink-0"
-                                                            >
-                                                                +{overflowCount}
-                                                            </span>
-                                                        )}
-                                                    </>
-                                                ) : (
-                                                    <span className="text-[10px] text-slate-400 italic">No amenities</span>
-                                                )}
-                                            </div>
+                                    if (visibleAmenities.length === 0 && dishesCount === 0) {
+                                        return null;
+                                    }
 
-                                            <div className="shrink-0">
-                                                {dishesCount > 0 ? (
+                                    return (
+                                        <div className="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
+                                            {visibleAmenities.length > 0 ? (
+                                                <div className="flex flex-wrap items-center gap-1 min-w-0 flex-1">
+                                                    {visibleAmenities.map((label) => (
+                                                        <span
+                                                            key={label}
+                                                            className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md truncate"
+                                                        >
+                                                            {label}
+                                                        </span>
+                                                    ))}
+                                                    {overflowCount > 0 && (
+                                                        <span
+                                                            title={displayAmenities.slice(2).join(', ')}
+                                                            className="inline-flex items-center text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md cursor-help shrink-0"
+                                                        >
+                                                            +{overflowCount}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            ) : <span />}
+
+                                            {dishesCount > 0 && (
+                                                <div className="shrink-0">
                                                     <span className="inline-flex items-center text-[10px] font-bold text-amber-950 bg-amber-50 border border-amber-200/90 px-2 py-0.5 rounded-md shadow-2xs">
                                                         {dishesCount} {dishesCount === 1 ? 'dish' : 'dishes'}
                                                     </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center text-[10px] font-medium text-slate-400 bg-slate-50 border border-slate-200/60 px-1.5 py-0.5 rounded-md">
-                                                        No menu
-                                                    </span>
-                                                )}
-                                            </div>
+                                                </div>
+                                            )}
                                         </div>
                                     );
                                 })()}

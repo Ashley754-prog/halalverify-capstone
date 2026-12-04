@@ -1,4 +1,4 @@
-import { LogIn, ShieldAlert, Sparkles } from 'lucide-react';
+import { Info, LogIn, ShieldAlert } from 'lucide-react';
 import Modal from '../ui/Modal';
 
 export default function AuthPromptModal({
@@ -20,8 +20,8 @@ export default function AuthPromptModal({
       size="md"
     >
       <div className="text-center py-2 space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mx-auto shadow-sm">
-          <ShieldAlert size={28} />
+        <div className="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 mx-auto">
+          <ShieldAlert size={22} />
         </div>
 
         <div className="space-y-2">
@@ -33,8 +33,8 @@ export default function AuthPromptModal({
           </p>
         </div>
 
-        <div className="rounded-xl bg-emerald-950/5 border border-emerald-600/20 p-3 text-left flex items-start gap-3 text-xs text-emerald-900">
-          <Sparkles size={18} className="shrink-0 text-emerald-600 mt-0.5" />
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-left flex items-start gap-2.5 text-xs text-slate-700">
+          <Info size={16} className="shrink-0 text-emerald-700 mt-0.5" />
           <span>
             Contributing takes under a minute! Every submission is audited by local certifying administrators and credited to your account.
           </span>
@@ -44,7 +44,7 @@ export default function AuthPromptModal({
           <button
             type="button"
             onClick={handleLogin}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-700/20 transition transform hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xs transition cursor-pointer"
           >
             <LogIn size={18} />
             <span>Log In or Create Account</span>

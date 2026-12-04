@@ -9,7 +9,6 @@ import {
     MapPin,
     BookOpen,
     Award,
-    Cpu,
     ChevronDown,
     ChevronUp,
 } from 'lucide-react';
@@ -184,8 +183,8 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        AI Vision Cloud Online
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        AI Vision Cloud Ready
                     </span>
                 </div>
             </div>
@@ -205,11 +204,11 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                         className="group flex flex-col justify-between bg-emerald-800 hover:bg-emerald-900 border border-emerald-900 p-5 rounded-2xl text-white text-left shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                     >
                         <div>
-                            <div className="w-10 h-10 rounded-xl bg-emerald-700 border border-emerald-600/60 flex items-center justify-center mb-3.5 transition-colors group-hover:bg-emerald-700/90">
-                                <Camera size={20} className="text-white" aria-hidden="true" />
+                            <div className="flex items-center gap-2">
+                                <Camera size={18} className="text-emerald-200 shrink-0" aria-hidden="true" />
+                                <h3 className="font-bold text-base text-white">Instant AI Scanner</h3>
                             </div>
-                            <h3 className="font-bold text-base text-white">Instant AI Scanner</h3>
-                            <p className="text-xs text-emerald-50/90 mt-1.5 leading-relaxed">
+                            <p className="text-xs text-emerald-50/90 mt-2 leading-relaxed">
                                 Scan packaged food labels, ingredient lists, and Halal certification marks.
                             </p>
                         </div>
@@ -248,11 +247,11 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                             className="group flex flex-col justify-between bg-white hover:bg-slate-50/80 border border-slate-300/90 hover:border-emerald-600/60 p-5 rounded-2xl text-left shadow-2xs hover:shadow-sm transition-all cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                         >
                             <div>
-                                <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-emerald-800 flex items-center justify-center mb-3.5 transition-colors group-hover:bg-emerald-50 group-hover:border-emerald-200">
-                                    <Icon size={20} aria-hidden="true" />
+                                <div className="flex items-center gap-2">
+                                    <Icon size={18} className="text-emerald-700 shrink-0" aria-hidden="true" />
+                                    <h3 className="font-bold text-base text-slate-900">{title}</h3>
                                 </div>
-                                <h3 className="font-bold text-base text-slate-900">{title}</h3>
-                                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
                                     {description}
                                 </p>
                             </div>
@@ -270,12 +269,12 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                     {isAdmin ? 'System Metrics & Registry Ledgers' : 'Verified Halal Data Ledgers'}
                 </h3>
                 <div className={`grid gap-3 sm:gap-4 ${isAdmin ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
-                    <KpiCard title="Verified Products" value={totals ? (totals.products ?? 0) : '...'} icon={<Package />} color="emerald" />
-                    <KpiCard title="Dining Venues" value={totals ? totals.establishments : '...'} icon={<Store />} color="blue" />
-                    <KpiCard title="Flagged Additives" value={totals ? totals.flagged_additives : '...'} icon={<ShieldAlert />} color="red" />
-                    <KpiCard title="Accredited HCBs" value={totals ? (totals.certifiers ?? 0) : '...'} icon={<Award />} color="teal" />
+                    <KpiCard title="Verified Products" value={totals ? Number(totals.products ?? 0).toLocaleString() : '...'} icon={<Package />} color="emerald" />
+                    <KpiCard title="Dining Venues" value={totals ? Number(totals.establishments ?? 0).toLocaleString() : '...'} icon={<Store />} color="blue" />
+                    <KpiCard title="Flagged Additives" value={totals ? Number(totals.flagged_additives ?? 0).toLocaleString() : '...'} icon={<ShieldAlert />} color="red" />
+                    <KpiCard title="Accredited HCBs" value={totals ? Number(totals.certifiers ?? 0).toLocaleString() : '...'} icon={<Award />} color="teal" />
                     {isAdmin && (
-                        <KpiCard title="Open Reports" value={totals ? totals.open_reports : '...'} icon={<Flag />} color="yellow" />
+                        <KpiCard title="Open Reports" value={totals ? Number(totals.open_reports ?? 0).toLocaleString() : '...'} icon={<Flag />} color="yellow" />
                     )}
                 </div>
             </div>
@@ -283,14 +282,12 @@ export const Dashboard = ({ userRole, onViewChange }) => {
             {!isAdmin && (
                 <section aria-labelledby="recently-verified-heading" className="space-y-3">
                     <div>
-                        <div>
-                            <h3 id="recently-verified-heading" className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                                Recently Verified
-                            </h3>
-                            <p className="mt-1 text-xs text-slate-500">
-                                A quick look at verified products and dining venues in the directory.
-                            </p>
-                        </div>
+                        <h3 id="recently-verified-heading" className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Recently Verified
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500">
+                            A quick look at verified products and dining venues in the directory.
+                        </p>
                     </div>
 
                     {recentLoading ? (
@@ -335,10 +332,7 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                                     {items.length > 0 ? (
                                         <ul className="divide-y divide-slate-100">
                                             {items.map((item) => (
-                                                <li key={item.id} className="flex min-w-0 items-start gap-3 py-3 first:pt-0 last:pb-0">
-                                                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${kind === 'product' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}>
-                                                        {kind === 'product' ? <Package size={16} /> : <Store size={16} />}
-                                                    </span>
+                                                <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                                                     <div className="min-w-0 flex-1">
                                                         <p className="truncate text-sm font-semibold text-slate-800">{item.name}</p>
                                                         <p className="mt-0.5 truncate text-xs text-slate-500">
@@ -347,7 +341,7 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                                                                 : [item.type, item.address].filter(Boolean).join(' · ') || 'Verified dining venue'}
                                                         </p>
                                                     </div>
-                                                    <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">
+                                                    <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                                                         Verified
                                                     </span>
                                                 </li>
@@ -398,18 +392,13 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                     onClick={() => setShowTechDetails((prev) => !prev)}
                     className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer"
                 >
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                            <Cpu size={18} />
-                        </div>
-                        <div>
-                            <h3 className="text-sm sm:text-base font-bold text-slate-800">
-                                Capstone AI Architecture & Pipeline Specifications
-                            </h3>
-                            <p className="text-xs text-slate-500">
-                                Computer vision pipeline, YOLOv8 logo detection, and Codex Alimentarius lexicon screening.
-                            </p>
-                        </div>
+                    <div>
+                        <h3 className="text-sm sm:text-base font-bold text-slate-800">
+                            Capstone AI Architecture &amp; Pipeline Specifications
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                            Computer vision pipeline, YOLOv8 logo detection, and Codex Alimentarius lexicon screening.
+                        </p>
                     </div>
                     <div className="text-slate-400 hover:text-slate-600 shrink-0">
                         {showTechDetails ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
@@ -451,8 +440,8 @@ export const Dashboard = ({ userRole, onViewChange }) => {
 
                         <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
                             <span className="flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                <span>YOLOv8-Nano logo verification (mAP@50 0.995) &bull; 158+ INS additive database</span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                                <span>YOLOv8-Nano logo verification (95.52% Peak F1, 19 classes) &bull; 158+ INS additive database</span>
                             </span>
                             {isAdmin && (
                                 <button

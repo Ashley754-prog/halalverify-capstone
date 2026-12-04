@@ -1022,7 +1022,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                                                 <span
                                                     key={amenity}
                                                     title={amenity}
-                                                    className="inline-flex items-center text-[9px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded"
+                                                    className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded"
                                                 >
                                                     {label}
                                                 </span>

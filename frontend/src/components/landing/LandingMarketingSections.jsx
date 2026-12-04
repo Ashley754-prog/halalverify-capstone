@@ -251,7 +251,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                   Local &amp; National
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2.5 gap-y-12 sm:gap-x-3.5 sm:gap-y-14 pt-10 sm:pt-12 flex-1">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 sm:grid-cols-4 gap-x-2.5 gap-y-12 sm:gap-x-3.5 sm:gap-y-14 pt-10 sm:pt-12 flex-1">
                 {[
                   {
                     name: 'NCMF',
@@ -282,7 +282,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                     url: 'https://tradelinephilippines.dti.gov.ph/ca/web/tradeline-portal/philippine-halal-export-development',
                   },
                 ].map((body) => (
-                  <div key={body.name} className="group relative flex min-h-[260px] flex-col items-center justify-between text-center rounded-2xl border border-[#DCE7E0] bg-white pt-14 pb-3.5 px-3 sm:pt-16 sm:pb-4 sm:px-3.5 shadow-xs transition hover:border-emerald-600/40 hover:shadow-md">
+                  <div key={body.name} className="group relative flex min-h-[215px] sm:min-h-[260px] flex-col items-center justify-between text-center rounded-2xl border border-[#DCE7E0] bg-white pt-13 pb-3.5 px-3.5 sm:pt-16 sm:pb-4 sm:px-3.5 shadow-xs transition hover:border-emerald-600/40 hover:shadow-md">
                     <div className="absolute -top-10 sm:-top-11 left-1/2 -translate-x-1/2 h-20 w-20 sm:h-22 sm:w-22 rounded-2xl border border-emerald-600/25 bg-white p-2.5 shadow-md flex items-center justify-center shrink-0 transition group-hover:scale-105 group-hover:border-emerald-600/40">
                       <img
                         src={body.logo}
@@ -300,7 +300,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                       href={body.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DCE7E0] bg-white px-2 py-1.5 text-xs font-semibold text-[#17251F] transition hover:border-emerald-600 hover:text-emerald-800 hover:bg-[#F4F8F5]"
+                      className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DCE7E0] bg-white px-2 py-1.5 text-xs font-semibold text-[#17251F] whitespace-nowrap transition hover:border-emerald-600 hover:text-emerald-800 hover:bg-[#F4F8F5]"
                     >
                       Official Website <ExternalLink size={12} className="text-[#52645B]" />
                     </a>
@@ -319,7 +319,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                   Foreign Recognized
                 </span>
               </div>
-              <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-y-12 gap-x-2.5 sm:gap-3.5 pt-10 sm:pt-12 flex-1">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-y-12 gap-x-2.5 sm:gap-3.5 pt-10 sm:pt-12 flex-1">
                 {[
                   {
                     name: 'JAKIM',
@@ -336,7 +336,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                     url: 'https://halal.muis.gov.sg/account/login',
                   },
                 ].map((body) => (
-                  <div key={body.name} className="group relative flex min-h-[260px] flex-col items-center justify-between text-center rounded-2xl border border-[#DCE7E0] bg-white pt-14 pb-3.5 px-3 sm:pt-16 sm:pb-4 sm:px-3.5 shadow-xs transition hover:border-teal-600/40 hover:shadow-md">
+                  <div key={body.name} className="group relative flex min-h-[215px] sm:min-h-[260px] flex-col items-center justify-between text-center rounded-2xl border border-[#DCE7E0] bg-white pt-13 pb-3.5 px-3.5 sm:pt-16 sm:pb-4 sm:px-3.5 shadow-xs transition hover:border-teal-600/40 hover:shadow-md">
                     <div className="absolute -top-10 sm:-top-11 left-1/2 -translate-x-1/2 h-20 w-20 sm:h-22 sm:w-22 rounded-2xl border border-teal-600/25 bg-white p-3 shadow-md flex items-center justify-center shrink-0 transition group-hover:scale-105 group-hover:border-teal-600/40 overflow-hidden">
                       <img
                         src={body.logo}
@@ -353,7 +353,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                       href={body.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DCE7E0] bg-white px-2 py-1.5 text-xs font-semibold text-[#17251F] transition hover:border-teal-600 hover:text-teal-900 hover:bg-[#F4F8F5]"
+                      className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DCE7E0] bg-white px-2 py-1.5 text-xs font-semibold text-[#17251F] whitespace-nowrap transition hover:border-teal-600 hover:text-teal-900 hover:bg-[#F4F8F5]"
                     >
                       Official Website <ExternalLink size={12} className="text-[#52645B]" />
                     </a>

@@ -1184,11 +1184,9 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
             {/* TAB 3: ESTABLISHMENTS LEDGER */}
             {!loading && registryMode === 'establishments' && (
                 <div className="space-y-3 sm:space-y-4 w-full">
-                    <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border border-emerald-200/80 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs shrink-0">
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                                <MapPin size={18} />
-                            </div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                        <div className="flex items-start sm:items-center gap-2.5">
+                            <MapPin size={18} className="text-emerald-700 shrink-0 mt-0.5 sm:mt-0" />
                             <div>
                                 <h4 className="text-xs sm:text-sm font-bold text-slate-800">Looking for nearby dining on the GPS Map?</h4>
                                 <p className="text-[11px] sm:text-xs text-slate-500">This registry records formal regulatory audit documents. For live distances, menus, and directions, open the Establishments Map.</p>

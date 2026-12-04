@@ -72,7 +72,7 @@ export default function EstablishmentsSidebarList({
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-1.5">
                                                 {isSelected && (
-                                                    <span className="h-2 w-2 rounded-full bg-emerald-600 shrink-0 animate-pulse" />
+                                                    <span className="h-2 w-2 rounded-full bg-emerald-600 shrink-0" />
                                                 )}
                                                 <h4 className={`text-xs font-bold leading-tight ${isSelected ? 'text-emerald-950 font-extrabold' : 'text-slate-900'}`}>
                                                     {est.name}
@@ -83,7 +83,7 @@ export default function EstablishmentsSidebarList({
                                             </p>
                                         </div>
                                         <span
-                                            className={`text-[9px] font-bold px-2 py-0.5 rounded-md shrink-0 border mt-0.5 ${statusConfig.badgeBg}`}
+                                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 border mt-0.5 ${statusConfig.badgeBg}`}
                                         >
                                             {statusConfig.label}
                                         </span>
@@ -94,8 +94,8 @@ export default function EstablishmentsSidebarList({
                                         <span className="truncate">{est.address || est.city || 'Zamboanga City'}</span>
                                     </p>
 
-                                    <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1.5 border-t border-slate-200/50">
-                                        <div className="flex flex-wrap items-center gap-1.5">
+                                    <div className="flex items-center justify-between gap-2.5 text-[10px] text-slate-400 pt-1.5 border-t border-slate-200/50">
+                                        <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
                                             {isNearest && (
                                                 <span className="font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded">
                                                     Nearest to You
@@ -136,7 +136,7 @@ export default function EstablishmentsSidebarList({
                                                         <span
                                                             key={amenity}
                                                             title={amenity}
-                                                            className="text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded text-[9px] font-semibold"
+                                                            className="text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded text-[10px] font-semibold"
                                                         >
                                                             {label}
                                                         </span>
@@ -155,7 +155,7 @@ export default function EstablishmentsSidebarList({
                                             )}
                                         </div>
 
-                                        <span className="text-emerald-700 font-semibold flex items-center gap-0.5 hover:underline">
+                                        <span className="text-emerald-700 font-semibold flex items-center gap-0.5 hover:underline shrink-0 whitespace-nowrap">
                                             Inspect <ChevronRight size={12} />
                                         </span>
                                     </div>

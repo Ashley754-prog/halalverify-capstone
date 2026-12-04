@@ -4,7 +4,6 @@ import {
   Package,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
   Clock,
 } from 'lucide-react';
 import Modal from '../ui/Modal';
@@ -461,20 +460,16 @@ export default function ContributionModal({
       {isSuccess ? (
         <div className="pt-0.5 text-center space-y-3">
           {/* Status Icon */}
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/60 text-emerald-600 flex items-center justify-center mx-auto shadow-2xs">
-            {isAutoApproved ? (
-              <Sparkles size={22} className="text-emerald-600" />
-            ) : (
-              <CheckCircle2 size={22} className="text-emerald-600" />
-            )}
+          <div className="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-600 flex items-center justify-center mx-auto">
+            <CheckCircle2 size={22} className="text-emerald-600" />
           </div>
 
           {/* Status Pill & Headings */}
           <div className="space-y-1">
             <div>
               {isAutoApproved ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                   Instant Verified &amp; Published
                 </span>
               ) : (

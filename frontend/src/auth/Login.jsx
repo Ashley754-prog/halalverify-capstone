@@ -118,12 +118,12 @@ export const Login = ({ onLogin, onViewChange, layout = 'login' }) => {
     };
 
     return (
-        <div className="flex h-dvh min-h-0 items-center justify-center overflow-hidden bg-[#0e1625] px-4 py-3 sm:py-6">
-            <div className="grid h-[82dvh] max-h-[48rem] min-h-0 w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl bg-white shadow-2xl transition-all duration-500 md:h-full md:grid-cols-2">
+        <div className="flex min-h-dvh md:h-dvh min-h-0 items-center justify-center overflow-y-auto md:overflow-hidden bg-[#0e1625] px-4 py-4 sm:py-6">
+            <div className="my-auto grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl bg-white shadow-2xl transition-all duration-500 md:h-full md:max-h-[48rem] md:grid-cols-2">
                 {/* Brand Showcase Panel (Visible on Desktop) */}
                 <div className={`hidden md:flex flex-col items-center justify-center bg-linear-to-br from-[#064e3b] via-[#047857] to-[#10b981] p-8 lg:p-10 text-white transition-all duration-500 ease-out ${layout === 'create' ? 'md:order-2' : 'md:order-1'} ${mounted ? 'opacity-100 translate-x-0' : layout === 'create' ? 'opacity-0 translate-x-8' : 'opacity-0 -translate-x-8'}`}>
                     <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-200">System Gateway</p>
-                    <div className="mt-6 flex h-32 w-32 lg:h-36 lg:w-36 items-center justify-center rounded-full backdrop-blur-md">
+                    <div className="mt-6 flex h-32 w-32 lg:h-36 lg:w-36 items-center justify-center rounded-full">
                         <img src="/halalverify-logo.png" alt="HALALVERIFY logo" className="h-32 w-32 lg:h-36 lg:w-36 rounded-full object-cover object-center shadow-xl" />
                     </div>
                     <h2 className="mt-6 text-center text-2xl lg:text-3xl font-black tracking-[0.25em] text-white">HALALVERIFY</h2>
@@ -143,7 +143,7 @@ export const Login = ({ onLogin, onViewChange, layout = 'login' }) => {
                     >
                         <X size={20} aria-hidden="true" />
                     </button>
-                    <form onSubmit={handleSignIn} className={`no-scrollbar flex h-full min-h-0 w-full max-w-md flex-col justify-start overflow-y-auto overscroll-contain py-1 transition-all duration-500 ease-out ${mounted ? 'opacity-100 translate-x-0' : layout === 'create' ? 'opacity-0 -translate-x-8' : 'opacity-0 translate-x-8'}`}>
+                    <form onSubmit={handleSignIn} className={`flex w-full max-w-md flex-col justify-start md:h-full md:min-h-0 md:overflow-y-auto overscroll-contain py-2 md:py-1 transition-all duration-500 ease-out ${mounted ? 'opacity-100 translate-x-0' : layout === 'create' ? 'opacity-0 -translate-x-8' : 'opacity-0 translate-x-8'}`}>
                         {/* Mobile Brand Header */}
                         <div className="md:hidden flex items-center justify-center gap-2 mb-3">
                             <img src="/halalverify-logo.png" alt="HalalVerify Logo" className="h-8 w-8 rounded-full object-cover shadow-xs" />

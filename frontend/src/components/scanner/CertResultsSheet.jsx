@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-    Sparkles,
+    AlertTriangle,
     RefreshCw,
     Flag,
     ChevronDown,
@@ -110,7 +110,6 @@ export const CertResultsSheet = ({
 
                     <div className="w-full flex items-center justify-between px-2 pt-1">
                         <div className="flex items-center gap-2 min-w-0">
-                            <Sparkles size={16} className="text-emerald-400 shrink-0" />
                             <h3 className="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-200 truncate">
                                 Certificate Verification
                             </h3>
@@ -174,7 +173,7 @@ export const CertResultsSheet = ({
                                 <div className="space-y-4 py-2">
                                     <div className="rounded-2xl border border-amber-500/45 bg-amber-950/35 p-5 text-center flex flex-col items-center justify-center gap-3">
                                         <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
-                                            <Sparkles size={26} />
+                                            <AlertTriangle size={26} />
                                         </div>
                                         <div className="space-y-1.5 max-w-sm">
                                             <h4 className="text-base font-bold text-amber-200">
