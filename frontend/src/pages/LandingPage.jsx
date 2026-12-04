@@ -883,52 +883,37 @@ export default function LandingPage({ onViewChange, userRole }) {
                     <a
                       href="#features"
                       onClick={(e) => handleScrollToSection(e, 'features')}
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl transition ${
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition ${
                         activeSection === 'features'
                           ? 'bg-[#EAF3ED] text-emerald-800 font-bold border border-emerald-200'
                           : 'text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] font-medium'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-emerald-700 flex items-center justify-center shrink-0">
-                          <Sparkles size={15} />
-                        </div>
-                        <span className="text-xs sm:text-sm">Features</span>
-                      </div>
+                      <span className="text-sm">Features</span>
                       <ChevronRight size={14} className="text-[#52645B]" />
                     </a>
                     <a
                       href="#how-it-works"
                       onClick={(e) => handleScrollToSection(e, 'how-it-works')}
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl transition ${
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition ${
                         activeSection === 'how-it-works'
                           ? 'bg-[#EAF3ED] text-emerald-800 font-bold border border-emerald-200'
                           : 'text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] font-medium'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-emerald-700 flex items-center justify-center shrink-0">
-                          <CheckCircle2 size={15} />
-                        </div>
-                        <span className="text-xs sm:text-sm">How It Works</span>
-                      </div>
+                      <span className="text-sm">How It Works</span>
                       <ChevronRight size={14} className="text-[#52645B]" />
                     </a>
                     <a
                       href="#certifiers"
                       onClick={(e) => handleScrollToSection(e, 'certifiers')}
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl transition ${
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition ${
                         activeSection === 'certifiers'
                           ? 'bg-[#EAF3ED] text-emerald-800 font-bold border border-emerald-200'
                           : 'text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] font-medium'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-emerald-700 flex items-center justify-center shrink-0">
-                          <ShieldCheck size={15} />
-                        </div>
-                        <span className="text-xs sm:text-sm">Certifiers</span>
-                      </div>
+                      <span className="text-sm">Certifiers</span>
                       <ChevronRight size={14} className="text-[#52645B]" />
                     </a>
                     <button
@@ -937,14 +922,9 @@ export default function LandingPage({ onViewChange, userRole }) {
                         setIsMobileMenuOpen(false);
                         onViewChange('products');
                       }}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] transition text-left cursor-pointer font-medium"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] transition text-left cursor-pointer font-medium"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-emerald-700 flex items-center justify-center shrink-0">
-                          <Package size={15} />
-                        </div>
-                        <span className="text-xs sm:text-sm">Product Catalog</span>
-                      </div>
+                      <span className="text-sm">Product Catalog</span>
                       <ChevronRight size={14} className="text-[#52645B]" />
                     </button>
                     <button
@@ -953,14 +933,9 @@ export default function LandingPage({ onViewChange, userRole }) {
                         setIsMobileMenuOpen(false);
                         onViewChange('map');
                       }}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] transition text-left cursor-pointer font-medium"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#52645B] hover:text-[#17251F] hover:bg-[#F4F8F5] transition text-left cursor-pointer font-medium"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-emerald-700 flex items-center justify-center shrink-0">
-                          <MapPin size={15} />
-                        </div>
-                        <span className="text-xs sm:text-sm">Establishments Map</span>
-                      </div>
+                      <span className="text-sm">Establishments Map</span>
                       <ChevronRight size={14} className="text-[#52645B]" />
                     </button>
                   </nav>
@@ -1023,7 +998,6 @@ export default function LandingPage({ onViewChange, userRole }) {
                       }}
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] text-[#17251F] font-semibold text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer"
                     >
-                      <LogIn size={15} className="text-emerald-700 shrink-0" />
                       <span>Sign In / Register</span>
                     </button>
                   )}
