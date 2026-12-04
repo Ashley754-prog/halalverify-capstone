@@ -977,17 +977,22 @@ export default function LandingPage({ onViewChange, userRole }) {
                       setIsMobileMenuOpen(false);
                       handleOpenContribution('establishment');
                     }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#EAF3ED] border border-emerald-200 text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 transition cursor-pointer active:scale-[0.99] group"
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#EAF3ED] border border-emerald-200 text-left text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 transition cursor-pointer active:scale-[0.99] group"
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                         <Plus size={15} strokeWidth={2.5} />
                       </div>
-                      <span className="text-xs sm:text-sm font-bold text-emerald-900">Submit Establishment / Product</span>
+                      <div className="min-w-0">
+                        <span className="block text-xs sm:text-sm font-bold text-emerald-900 truncate">
+                          Submit Establishment / Product
+                        </span>
+                        <span className="block text-[11px] text-emerald-700/80 truncate">
+                          Add a dining spot or packaged item
+                        </span>
+                      </div>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">
-                      Community
-                    </span>
+                    <ChevronRight size={14} className="text-emerald-700 shrink-0" />
                   </button>
                 </div>
 
