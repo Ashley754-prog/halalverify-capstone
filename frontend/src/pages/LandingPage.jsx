@@ -185,6 +185,34 @@ export default function LandingPage({ onViewChange, userRole }) {
   const [initialContributionTab, setInitialContributionTab] = useState('establishment');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [activeScanStep, setActiveScanStep] = useState(0);
+  const [scanStepPaused, setScanStepPaused] = useState(false);
+  const [prefersReducedMotion] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+
+  useEffect(() => {
+    if (scanStepPaused || prefersReducedMotion) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveScanStep((prev) => (prev + 1) % 3);
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [scanStepPaused, prefersReducedMotion]);
+
+  const getScanStepCardClass = (stepIndex, isVerdictCard = false) => {
+    if (prefersReducedMotion) {
+      return `rounded-xl border p-4 flex flex-col justify-between transition-all duration-500 ${
+        isVerdictCard ? 'border-emerald-200 bg-[#EAF3ED]/70' : 'border-[#DCE7E0] bg-white'
+      }`;
+    }
+    const isActive = activeScanStep === stepIndex;
+    const activeSurface = isVerdictCard ? 'bg-[#EAF3ED]/75' : 'bg-white';
+    return `rounded-xl border p-4 flex flex-col justify-between transition-all duration-500 ${
+      isActive
+        ? `${activeSurface} opacity-100 scale-100 border-emerald-400 ring-1 ring-emerald-500/20 shadow-md shadow-emerald-900/10`
+        : 'bg-white opacity-40 scale-[0.985] border-[#DCE7E0] shadow-none'
+    }`;
+  };
 
   const handleOpenContribution = (tab = 'establishment') => {
     setInitialContributionTab(tab);
@@ -1492,9 +1520,18 @@ export default function LandingPage({ onViewChange, userRole }) {
           </div>
 
           <div className="rounded-2xl border border-[#DCE7E0] bg-[#F4F8F5] p-4 sm:p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+            <div
+              className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left"
+              onMouseLeave={() => setScanStepPaused(false)}
+            >
               {/* Step 1: Capture & OCR */}
-              <div className="rounded-xl border border-[#DCE7E0] bg-white p-4 flex flex-col justify-between">
+              <div
+                onMouseEnter={() => {
+                  setActiveScanStep(0);
+                  setScanStepPaused(true);
+                }}
+                className={getScanStepCardClass(0)}
+              >
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#52645B] mb-2">
                     <span className="font-bold uppercase tracking-wider text-emerald-800">01 &middot; Capture</span>
@@ -1512,7 +1549,13 @@ export default function LandingPage({ onViewChange, userRole }) {
               </div>
 
               {/* Step 2: Screening */}
-              <div className="rounded-xl border border-[#DCE7E0] bg-white p-4 flex flex-col justify-between">
+              <div
+                onMouseEnter={() => {
+                  setActiveScanStep(1);
+                  setScanStepPaused(true);
+                }}
+                className={getScanStepCardClass(1)}
+              >
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#52645B] mb-2">
                     <span className="font-bold uppercase tracking-wider text-emerald-800">02 &middot; Screen</span>
@@ -1536,7 +1579,13 @@ export default function LandingPage({ onViewChange, userRole }) {
               </div>
 
               {/* Step 3: Advisory Verdict */}
-              <div className="rounded-xl border border-emerald-200 bg-[#EAF3ED]/70 p-4 flex flex-col justify-between">
+              <div
+                onMouseEnter={() => {
+                  setActiveScanStep(2);
+                  setScanStepPaused(true);
+                }}
+                className={getScanStepCardClass(2, true)}
+              >
                 <div>
                   <div className="flex items-center justify-between text-xs text-emerald-800 mb-2">
                     <span className="font-bold uppercase tracking-wider">03 &middot; Verdict</span>
