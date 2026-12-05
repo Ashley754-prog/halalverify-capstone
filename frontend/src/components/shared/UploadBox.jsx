@@ -23,10 +23,13 @@ export default function UploadBox({
 
     return (
         <div>
-            <label htmlFor={id} className="block font-semibold text-slate-700 mb-1">
-                {label} {badge && <span className={`${toneText} font-normal text-[11px]`}>{badge}</span>}
-            </label>
-            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-3 text-center hover:border-emerald-500 transition">
+            <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor={id} className="font-semibold text-slate-700">
+                    {label}
+                </label>
+                {badge && <span className="text-[11px] text-slate-400 font-normal shrink-0">{badge}</span>}
+            </div>
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-3 text-center hover:border-emerald-500 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
                 {url ? (
                     <div className={`flex items-center justify-between border rounded-lg p-2 ${toneAttached}`}>
                         <div className="flex items-center gap-2 truncate">
@@ -36,14 +39,14 @@ export default function UploadBox({
                         <button
                             type="button"
                             onClick={onClear}
-                            className="text-slate-400 hover:text-red-500 p-1 cursor-pointer"
+                            className="text-slate-400 hover:text-red-500 p-1 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-emerald-600"
                             aria-label={`Remove ${attachedLabel}`}
                         >
                             <X size={15} />
                         </button>
                     </div>
                 ) : (
-                    <label htmlFor={id} className="cursor-pointer flex flex-col items-center">
+                    <label htmlFor={id} className="cursor-pointer flex flex-col items-center py-0.5">
                         <Upload size={20} className="text-slate-400 mb-1" />
                         <span className={`text-xs font-semibold ${toneText} hover:underline`}>
                             {uploading ? 'Uploading to storage...' : prompt}
@@ -57,7 +60,7 @@ export default function UploadBox({
                     accept={accept}
                     disabled={uploading}
                     onChange={onPick}
-                    className="hidden"
+                    className="sr-only"
                 />
             </div>
         </div>

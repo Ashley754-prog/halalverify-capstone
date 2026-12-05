@@ -90,7 +90,7 @@ export default function AmenitiesPicker({
                             type="text"
                             value={customInput}
                             onChange={(e) => setCustomInput(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') addCustom(e); }}
+                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent?.isComposing) addCustom(e); }}
                             placeholder="Add custom facility (e.g. Free Wi-Fi, Outdoor Dining)..."
                             className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
                         />

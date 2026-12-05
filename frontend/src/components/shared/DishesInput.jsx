@@ -6,7 +6,7 @@ import { X, Plus } from 'lucide-react';
  * onChange receives the full dishes array.
  * onDraftChange reports the text typed but not yet added, so a parent can include it on submit.
  */
-export default function DishesInput({ dishes = [], onChange, placeholder, onDraftChange = null }) {
+export default function DishesInput({ dishes = [], onChange, placeholder, onDraftChange = null, inputId }) {
     const [draft, setDraft] = useState('');
 
 
@@ -52,12 +52,13 @@ export default function DishesInput({ dishes = [], onChange, placeholder, onDraf
             </div>
             <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
                 <input
+                    id={inputId}
                     type="text"
                     placeholder={placeholder || 'e.g., Beef Satti, Chicken Inasal, Roti Canai'}
                     value={draft}
                     onChange={(e) => updateDraft(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
+                        if (e.key === 'Enter' && !e.nativeEvent?.isComposing) {
                             e.preventDefault();
                             add();
                         }

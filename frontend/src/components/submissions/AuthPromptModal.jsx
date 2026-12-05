@@ -29,7 +29,7 @@ export default function AuthPromptModal({
             {actionTitle ? `Account Required: ${actionTitle}` : 'Account Required to Contribute'}
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
-            To prevent spam and protect the Zamboanga City halal directory, only registered users can submit new establishments or products for moderation.
+            To prevent spam and protect the Zamboanga City Halal directory, only registered users can submit new establishments or products for moderation.
           </p>
         </div>
 
@@ -53,7 +53,7 @@ export default function AuthPromptModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 px-4 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-semibold text-xs sm:text-sm transition"
+            className="w-full py-2.5 px-4 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-semibold text-xs sm:text-sm transition cursor-pointer"
           >
             Cancel and Continue Browsing
           </button>

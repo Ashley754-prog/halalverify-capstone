@@ -79,6 +79,7 @@ export default function ContributionModal({
   onSubmitted,
 }) {
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [estStep, setEstStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -123,6 +124,7 @@ export default function ContributionModal({
   useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab);
+      setErrorMessage('');
       if (initialProductData) {
         setProdForm((prev) => ({
           ...prev,
@@ -372,6 +374,7 @@ export default function ContributionModal({
 
   const handleReset = () => {
     setIsSuccess(false);
+    setEstStep(1);
     setSubmissionResult(null);
     setErrorMessage('');
     setEstForm({
@@ -452,107 +455,110 @@ export default function ContributionModal({
       description={
         isSuccess
           ? ''
-          : 'Submit a local Zamboanga dining spot or packaged product for administrative halal verification.'
+          : 'Submit a local Zamboanga dining spot or packaged product for administrative Halal verification.'
       }
       size={isSuccess ? 'md' : 'contribution'}
       compactOnMobile
+      scrollContent={false}
     >
       {isSuccess ? (
-        <div className="pt-0.5 text-center space-y-3">
-          {/* Status Icon */}
-          <div className="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-600 flex items-center justify-center mx-auto">
-            <CheckCircle2 size={22} className="text-emerald-600" />
-          </div>
-
-          {/* Status Pill & Headings */}
-          <div className="space-y-1">
-            <div>
-              {isAutoApproved ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  Instant Verified &amp; Published
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/70 shadow-2xs">
-                  <Clock size={12} className="text-amber-600" />
-                  Queued for Admin Review
-                </span>
-              )}
+        <div className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 pt-0.5 text-center space-y-3">
+            {/* Status Icon */}
+            <div className="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 size={22} className="text-emerald-600" />
             </div>
 
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-              {isAutoApproved ? 'Verified & Published Live!' : 'Submission Received!'}
-            </h3>
-
-            <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-              {isAutoApproved
-                ? 'Your submission passed automated verification checks and has been published immediately to the public directory.'
-                : 'Thank you for contributing! Your submission has been saved and scheduled for administrative verification.'}
-            </p>
-          </div>
-
-          {/* Submission Receipt Card */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-left space-y-2.5 shadow-2xs">
-            {/* Header info */}
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Submitted Entry</p>
-                <h4 className="font-bold text-slate-800 text-sm truncate">
-                  {submittedItemName || 'New Contribution'}
-                </h4>
+            {/* Status Pill & Headings */}
+            <div className="space-y-1">
+              <div>
+                {isAutoApproved ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Instant Verified &amp; Published
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/70 shadow-2xs">
+                    <Clock size={12} className="text-amber-600" />
+                    Queued for Admin Review
+                  </span>
+                )}
               </div>
-              {tierBadge && (
-                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${tierBadge.color}`}>
-                  {tierBadge.label}
-                </span>
-              )}
+
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                {isAutoApproved ? 'Verified & Published Live!' : 'Submission Received!'}
+              </h3>
+
+              <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                {isAutoApproved
+                  ? 'Your submission passed automated verification checks and has been published immediately to the public directory.'
+                  : 'Thank you for contributing! Your submission has been saved and scheduled for administrative verification.'}
+              </p>
             </div>
 
-            {/* Automated Pre-Check Summary */}
-            {displayHighlights.length > 0 && (
-              <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                  {isAutoApproved ? 'Verification Highlights' : 'Automated Pre-Check Summary'}
-                </p>
-                <ul className="space-y-1">
-                  {displayHighlights.slice(0, 4).map((note, idx) => (
-                    <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">
-                      <span className="text-emerald-500 font-bold leading-none mt-0.5">✓</span>
-                      <span className="leading-snug">{note}</span>
-                    </li>
-                  ))}
-                </ul>
+            {/* Submission Receipt Card */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-left space-y-2.5 shadow-2xs">
+              {/* Header info */}
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Submitted Entry</p>
+                  <h4 className="font-bold text-slate-800 text-sm truncate">
+                    {submittedItemName || 'New Contribution'}
+                  </h4>
+                </div>
+                {tierBadge && (
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${tierBadge.color}`}>
+                    {tierBadge.label}
+                  </span>
+                )}
               </div>
-            )}
 
-            {/* Notable Auditor Review Notices (if any blocking reason triggered) */}
-            {!isAutoApproved && notableReasons.length > 0 && (
-              <div className={`space-y-1 ${displayHighlights.length > 0 ? 'pt-2 border-t border-slate-200/60' : ''}`}>
-                <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wider">Auditor Review Notes</p>
-                <ul className="space-y-1">
-                  {notableReasons.slice(0, 3).map((reason, idx) => (
-                    <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                      <span className="leading-snug">{reason}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Tier-appropriate next step footer */}
-            <div className="pt-2 border-t border-slate-200/70 text-[11px] text-slate-500 flex items-center gap-1.5">
-              {isAutoApproved ? (
-                <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
-              ) : (
-                <Clock size={12} className="text-amber-500 shrink-0" />
+              {/* Automated Pre-Check Summary */}
+              {displayHighlights.length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                    {isAutoApproved ? 'Verification Highlights' : 'Automated Pre-Check Summary'}
+                  </p>
+                  <ul className="space-y-1">
+                    {displayHighlights.slice(0, 4).map((note, idx) => (
+                      <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">
+                        <span className="text-emerald-500 font-bold leading-none mt-0.5">✓</span>
+                        <span className="leading-snug">{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              <span>{nextStepMessage}</span>
+
+              {/* Notable Auditor Review Notices (if any blocking reason triggered) */}
+              {!isAutoApproved && notableReasons.length > 0 && (
+                <div className={`space-y-1 ${displayHighlights.length > 0 ? 'pt-2 border-t border-slate-200/60' : ''}`}>
+                  <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wider">Auditor Review Notes</p>
+                  <ul className="space-y-1">
+                    {notableReasons.slice(0, 3).map((reason, idx) => (
+                      <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+                        <span className="leading-snug">{reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Tier-appropriate next step footer */}
+              <div className="pt-2 border-t border-slate-200/70 text-[11px] text-slate-500 flex items-center gap-1.5">
+                {isAutoApproved ? (
+                  <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
+                ) : (
+                  <Clock size={12} className="text-amber-500 shrink-0" />
+                )}
+                <span>{nextStepMessage}</span>
+              </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="sticky bottom-0 bg-white pt-1.5 pb-0.5 flex items-center justify-center gap-3">
+          <div className="shrink-0 pt-3 mt-3 border-t border-slate-100 bg-white flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleReset}
@@ -570,16 +576,18 @@ export default function ContributionModal({
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="flex flex-col flex-1 min-h-0">
           {/* Tabs */}
-          <div className="flex border-b border-slate-200">
+          <div className="shrink-0 flex border-b border-slate-200" role="tablist" aria-label="Submission category">
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'establishment'}
               onClick={() => {
                 setActiveTab('establishment');
                 setErrorMessage('');
               }}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition ${
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 ${
                 activeTab === 'establishment'
                   ? 'border-emerald-600 text-emerald-600'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -590,11 +598,13 @@ export default function ContributionModal({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'product'}
               onClick={() => {
                 setActiveTab('product');
                 setErrorMessage('');
               }}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition ${
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 ${
                 activeTab === 'product'
                   ? 'border-emerald-600 text-emerald-600'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -607,34 +617,38 @@ export default function ContributionModal({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2">
+            <div role="alert" className="shrink-0 mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2">
               <AlertCircle size={16} className="shrink-0 mt-0.5 text-red-600" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {/* Sub-form components */}
-          {activeTab === 'establishment' ? (
-            <EstablishmentContributionForm
-              estForm={estForm}
-              setEstForm={setEstForm}
-              onSubmit={handleEstablishmentSubmit}
-              submitting={submitting}
-              uploadingImage={uploadingImage}
-              onFileUpload={handleFileUpload}
-              onCancel={onClose}
-            />
-          ) : (
-            <ProductContributionForm
-              prodForm={prodForm}
-              setProdForm={setProdForm}
-              onSubmit={handleProductSubmit}
-              submitting={submitting}
-              uploadingImage={uploadingImage}
-              onFileUpload={handleFileUpload}
-              onCancel={onClose}
-            />
-          )}
+          <div className="flex-1 min-h-0 flex flex-col">
+            {activeTab === 'establishment' ? (
+              <EstablishmentContributionForm
+                estForm={estForm}
+                setEstForm={setEstForm}
+                step={estStep}
+                onStepChange={setEstStep}
+                onSubmit={handleEstablishmentSubmit}
+                submitting={submitting}
+                uploadingImage={uploadingImage}
+                onFileUpload={handleFileUpload}
+                onCancel={onClose}
+              />
+            ) : (
+              <ProductContributionForm
+                prodForm={prodForm}
+                setProdForm={setProdForm}
+                onSubmit={handleProductSubmit}
+                submitting={submitting}
+                uploadingImage={uploadingImage}
+                onFileUpload={handleFileUpload}
+                onCancel={onClose}
+              />
+            )}
+          </div>
         </div>
       )}
     </Modal>

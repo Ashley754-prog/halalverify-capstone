@@ -23,6 +23,7 @@ export default function Modal({
     size = 'md',
     maxHeightClass = 'max-h-[90dvh]',
     compactOnMobile = false,
+    scrollContent = true,
 }) {
     const titleId = useId();
 
@@ -46,7 +47,7 @@ export default function Modal({
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
-            className={`fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/65 ${compactOnMobile ? 'p-4 sm:p-4 md:p-6' : 'p-3 sm:p-4 md:p-6'} overflow-y-auto`}
+            className={`fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/65 ${compactOnMobile ? 'p-4 sm:p-4 md:p-6' : 'p-3 sm:p-4 md:p-6'} overflow-hidden overscroll-contain`}
         >
             <div className={`w-full ${sizeClass} ${maxHeightClass} flex flex-col rounded-2xl border border-slate-200 bg-white text-slate-900 [color-scheme:light] ${compactOnMobile ? 'p-3 sm:p-6' : 'p-4 sm:p-6'} shadow-xl`}>
                 {(title || description) ? (
@@ -91,7 +92,11 @@ export default function Modal({
                     </div>
                 ) : null}
 
-                <div className="mt-2.5 sm:mt-4 overflow-y-auto flex-1 pr-1 sm:pr-2">{children}</div>
+                {scrollContent ? (
+                    <div className="mt-2.5 sm:mt-4 overflow-y-auto overscroll-contain flex-1 pr-1 sm:pr-2">{children}</div>
+                ) : (
+                    <div className="mt-2.5 sm:mt-4 flex flex-col flex-1 min-h-0 overflow-hidden">{children}</div>
+                )}
 
                 {footer && (
                     <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-slate-100 flex flex-row justify-between sm:flex-row sm:justify-end items-center gap-2 sm:gap-3 shrink-0">

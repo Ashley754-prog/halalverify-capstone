@@ -1,13 +1,20 @@
+import { useRef, useState } from 'react';
 import {
-  FileText,
-  Upload,
-  X,
   Loader2,
   ShieldCheck,
   BadgeCheck,
   CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { PRODUCT_CATEGORIES, PRODUCT_HALAL_TIERS } from '../../data/constants';
+import UploadBox from '../shared/UploadBox';
+import { getFieldStyles } from '../shared/fieldStyles';
+import TierOptionCard from './TierOptionCard';
+
+const PRODUCT_TIER_ICONS = {
+  halal_certified: BadgeCheck,
+  pork_free_declared: CheckCircle2,
+};
 
 export default function ProductContributionForm({
   prodForm,
@@ -18,268 +25,255 @@ export default function ProductContributionForm({
   onFileUpload,
   onCancel,
 }) {
+  const styles = getFieldStyles('form');
+  const [formError, setFormError] = useState('');
+  const nameInputRef = useRef(null);
+
   const currentTier = prodForm.halal_tier || 'halal_certified';
   const isCertified = currentTier === 'halal_certified';
 
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!prodForm.name || !prodForm.name.trim()) {
+      setFormError('Product name is required.');
+      nameInputRef.current?.focus();
+      return;
+    }
+    setFormError('');
+    onSubmit(e);
+  };
+
   return (
-    <form onSubmit={onSubmit} className="space-y-4 text-xs sm:text-sm">
-      {/* 1. Product Halal Status */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="block font-bold text-slate-800 text-xs sm:text-sm">
-            1. Select Product Halal Status <span className="text-red-500">*</span>
-          </label>
-          <span className="text-[11px] text-slate-400 font-medium">Choose 1 option</span>
-        </div>
-        <p className="text-[11px] text-slate-500">
-          Choose the option that best matches this product's packaging and ingredients:
-        </p>
-
-        <div className="space-y-1.5">
-          {PRODUCT_HALAL_TIERS.map((tier) => {
-            const isSelected = currentTier === tier.id;
-            const config = {
-              halal_certified: {
-                icon: BadgeCheck,
-                iconActive: 'bg-emerald-600 text-white',
-                badgeBg: isSelected ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                activeBorder: 'border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500/20 shadow-xs',
-                dotBorder: 'border-emerald-600 bg-emerald-600',
-              },
-              pork_free_declared: {
-                icon: CheckCircle2,
-                iconActive: 'bg-sky-600 text-white',
-                badgeBg: isSelected ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-sky-50 text-sky-700 border-sky-200',
-                activeBorder: 'border-sky-600 bg-sky-50/70 ring-1 ring-sky-500/20 shadow-xs',
-                dotBorder: 'border-sky-600 bg-sky-600',
-              },
-            }[tier.id] || {
-              icon: BadgeCheck,
-              iconActive: 'bg-slate-700 text-white',
-              badgeBg: 'bg-slate-100 text-slate-600 border-slate-200',
-              activeBorder: 'border-slate-500 bg-slate-50 ring-1 ring-slate-400',
-              dotBorder: 'border-slate-600 bg-slate-600',
-            };
-
-            const IconComponent = config.icon;
-
-            return (
-              <button
-                type="button"
-                key={tier.id}
-                onClick={() => setProdForm((prev) => ({ ...prev, halal_tier: tier.id }))}
-                className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                  isSelected
-                    ? `${config.activeBorder}`
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                    isSelected ? config.iconActive : 'bg-slate-100 text-slate-500'
-                  }`}>
-                    <IconComponent size={15} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className={`font-bold text-xs ${isSelected ? 'text-slate-900' : 'text-slate-800'}`}>
-                        {tier.label}
-                      </span>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md border shrink-0 ${config.badgeBg}`}>
-                        {tier.badge}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-tight">
-                      {tier.description}
-                    </p>
-                  </div>
-                </div>
-                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                  isSelected ? config.dotBorder : 'border-slate-300'
-                }`}>
-                  {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block font-semibold text-slate-700 mb-1">
-            Product Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            required
-            placeholder="e.g., Lucky Me! Pancit Canton"
-            value={prodForm.name}
-            onChange={(e) => setProdForm((prev) => ({ ...prev, name: e.target.value }))}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 placeholder:text-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
-          />
-        </div>
-
-        <div>
-          <label className="block font-semibold text-slate-700 mb-1">Brand Name</label>
-          <input
-            type="text"
-            placeholder="e.g., Monde Nissin"
-            value={prodForm.brand}
-            onChange={(e) => setProdForm((prev) => ({ ...prev, brand: e.target.value }))}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 placeholder:opacity-100 outline-none focus:border-emerald-500"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className="block font-semibold text-slate-700 mb-1">Category</label>
-        <select
-          value={prodForm.category}
-          onChange={(e) => setProdForm((prev) => ({ ...prev, category: e.target.value }))}
-          className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition bg-white text-slate-800"
-        >
-          {PRODUCT_CATEGORIES.map((c) => (
-            <option key={c} value={c} className="text-slate-800 bg-white">
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {isCertified && (
-        <div className="space-y-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              Certifying Body / Seal on Packaging <span className="text-emerald-600 font-normal text-[11px]">(Helps speed up admin review)</span>
-            </label>
-            <select
-              value={prodForm.certifying_body || ''}
-              onChange={(e) => setProdForm((prev) => ({ ...prev, certifying_body: e.target.value }))}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
-            >
-              <option value="">Select Certifying Body (Shown on packaging)</option>
-              <option value="IDCP">IDCP (Islamic Da&apos;wah Council of the Philippines)</option>
-              <option value="HDIP">HDIP (Halal Development Institute of the Philippines)</option>
-              <option value="UCZP">UCZP (Ulama Council of Zamboanga Peninsula)</option>
-              <option value="NCMF">NCMF / DTI (National Halal Seal)</option>
-              <option value="PRIME">PRIME (Prime Certification and Inspection Asia Pacific, Inc.)</option>
-              <option value="HICCIP">HICCIP (Halal International Chamber of Commerce)</option>
-              <option value="MMHCB">MMHCB (Muslim Mindanao Halal Certification Board)</option>
-              <option value="BPCC">BPCC (Bangsamoro Consultative Council)</option>
-              <option value="BUSC">BUSC (Basilan Ulama Supreme Council)</option>
-              <option value="MINHA">MinHA (Mindanao Halal Authority)</option>
-              <option value="MASLAHA">MASLAHA (Maslaha Halal Certification)</option>
-              <option value="FIQHI">FIQHI (Fiqhi Halal Certification)</option>
-              <option value="PUCOI">PUCOI (Philippine Ulama Congress Organization Inc.)</option>
-              <option value="PHILCOSED">Philcosed (Philippine Council for Socio-Economic Dev.)</option>
-              <option value="AHIP">AHIP (Alliance of Halal Integrity in the Philippines)</option>
-              <option value="JAKIM">JAKIM (Department of Islamic Development Malaysia)</option>
-              <option value="MUIS">MUIS (Majlis Ugama Islam Singapura)</option>
-              <option value="MUI">BPJPH / MUI (Indonesia)</option>
-              <option value="CICOT">CICOT (Central Islamic Council of Thailand)</option>
-              <option value="OTHER">Other Accredited Body</option>
-            </select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="font-semibold text-slate-700">Certificate Number</label>
-                <span className="text-xs text-slate-400 font-normal">Optional</span>
-              </div>
-              <input
-                type="text"
-                placeholder="e.g., IDCP-2024-0774"
-                value={prodForm.certificate_no}
-                onChange={(e) => setProdForm((prev) => ({ ...prev, certificate_no: e.target.value }))}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 placeholder:text-slate-400 outline-none focus:border-emerald-500 font-mono"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="font-semibold text-slate-700">Certificate Expiry Date</label>
-                <span className="text-xs text-slate-400 font-normal">Optional</span>
-              </div>
-              <input
-                type="date"
-                value={prodForm.expiry_date}
-                onChange={(e) => setProdForm((prev) => ({ ...prev, expiry_date: e.target.value }))}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
-              />
-            </div>
-          </div>
+    <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0" noValidate>
+      {formError && (
+        <div role="alert" className="shrink-0 mt-3 flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+          <AlertCircle size={15} className="shrink-0 text-red-500" />
+          <span>{formError}</span>
         </div>
       )}
 
-      {/* Upload Product Package Photo */}
-      <div>
-        <label className="block font-semibold text-slate-700 mb-1">
-          Product Packaging Photo <span className="text-emerald-600 font-normal text-[11px]">(Recommended for pre-screening &amp; review)</span>
-        </label>
-        <div className="rounded-xl border-2 border-dashed border-slate-200 p-4 text-center hover:border-emerald-500 transition">
-          {prodForm.image_url ? (
-            <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
-              <div className="flex items-center gap-2 truncate">
-                <FileText size={18} className="text-emerald-600 shrink-0" />
-                <span className="text-xs text-emerald-900 font-medium truncate">Package Photo Uploaded</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setProdForm((prev) => ({ ...prev, image_url: '' }))}
-                className="text-slate-400 hover:text-red-500 p-1 cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          ) : (
-            <label className="cursor-pointer flex flex-col items-center">
-              <Upload size={22} className="text-slate-400 mb-1" />
-              <span className="text-xs font-semibold text-emerald-600 hover:underline">
-                {uploadingImage ? 'Uploading to storage...' : 'Click to upload packaging or Halal seal photo'}
-              </span>
-              <span className="text-[11px] text-slate-400 mt-0.5">PNG, JPG up to 10MB (AI automatically reads text from photo)</span>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploadingImage}
-                onChange={(e) => onFileUpload(e, 'products')}
-                className="hidden"
+      {/* Independently Scrollable Product Form Body */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1.5 sm:pr-2 space-y-4 text-xs sm:text-sm">
+        {/* Product Halal Classification */}
+        <div className="space-y-2">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Halal Classification <span className="text-red-500">*</span>
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+              Select the status that matches the packaging label and ingredients.
+            </p>
+          </div>
+
+          <div role="radiogroup" aria-label="Product Halal status" className="space-y-2">
+            {PRODUCT_HALAL_TIERS.map((tier) => (
+              <TierOptionCard
+                key={tier.id}
+                label={tier.label}
+                description={tier.description}
+                icon={PRODUCT_TIER_ICONS[tier.id] || BadgeCheck}
+                color={tier.color}
+                selected={currentTier === tier.id}
+                onSelect={() => setProdForm((prev) => ({ ...prev, halal_tier: tier.id }))}
               />
+            ))}
+          </div>
+        </div>
+
+        {/* Product Name & Brand */}
+        <div className={styles.grid}>
+          <div>
+            <label htmlFor="submit-prod-name" className={styles.label}>
+              Product Name <span className="text-red-500">*</span>
             </label>
-          )}
+            <input
+              ref={nameInputRef}
+              id="submit-prod-name"
+              type="text"
+              required
+              aria-invalid={formError ? 'true' : 'false'}
+              placeholder="e.g., Lucky Me! Pancit Canton"
+              value={prodForm.name}
+              onChange={(e) => {
+                if (formError) setFormError('');
+                setProdForm((prev) => ({ ...prev, name: e.target.value }));
+              }}
+              className={`${styles.input} ${formError ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : ''}`}
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label htmlFor="submit-prod-brand" className="font-semibold text-slate-700">
+                Brand Name
+              </label>
+              <span className="text-[11px] text-slate-400 font-normal">Optional</span>
+            </div>
+            <input
+              id="submit-prod-brand"
+              type="text"
+              placeholder="e.g., Monde Nissin"
+              value={prodForm.brand}
+              onChange={(e) => setProdForm((prev) => ({ ...prev, brand: e.target.value }))}
+              className={styles.input}
+            />
+          </div>
+        </div>
+
+        {/* Product Category */}
+        <div>
+          <label htmlFor="submit-prod-category" className={styles.label}>
+            Category
+          </label>
+          <select
+            id="submit-prod-category"
+            value={prodForm.category}
+            onChange={(e) => setProdForm((prev) => ({ ...prev, category: e.target.value }))}
+            className={styles.select}
+          >
+            {PRODUCT_CATEGORIES.map((c) => (
+              <option key={c} value={c} className="text-slate-800 bg-white">
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Seal / Certificate Metadata (when Halal Certified) */}
+        {isCertified && (
+          <div className="space-y-3.5 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
+            <div className="flex items-center gap-2 text-emerald-800 font-bold text-xs">
+              <ShieldCheck size={15} className="text-emerald-600 shrink-0" />
+              <span>Packaging Seal &amp; Certificate Details</span>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor="submit-prod-hcb" className="font-semibold text-slate-700">
+                  Certifying Body / Seal on Packaging
+                </label>
+                <span className="text-[11px] text-slate-400 font-normal">Recommended</span>
+              </div>
+              <select
+                id="submit-prod-hcb"
+                value={prodForm.certifying_body || ''}
+                onChange={(e) => setProdForm((prev) => ({ ...prev, certifying_body: e.target.value }))}
+                className={styles.select}
+              >
+                <option value="">Select Certifying Body (Shown on packaging)</option>
+                <option value="IDCP">IDCP (Islamic Da&apos;wah Council of the Philippines)</option>
+                <option value="HDIP">HDIP (Halal Development Institute of the Philippines)</option>
+                <option value="UCZP">UCZP (Ulama Council of Zamboanga Peninsula)</option>
+                <option value="NCMF">Philippine National Halal Seal (DTI / NCMF)</option>
+                <option value="PRIME">PRIME (Prime Certification and Inspection Asia Pacific, Inc.)</option>
+                <option value="HICCIP">HICCIP (Halal International Chamber of Commerce)</option>
+                <option value="MMHCB">MMHCB (Muslim Mindanao Halal Certification Board)</option>
+                <option value="BPCC">BPCC (Bangsamoro Consultative Council)</option>
+                <option value="BUSC">BUSC (Basilan Ulama Supreme Council)</option>
+                <option value="MINHA">MinHA (Mindanao Halal Authority)</option>
+                <option value="MASLAHA">MASLAHA (Maslaha Halal Certification)</option>
+                <option value="FIQHI">FIQHI (Fiqhi Halal Certification)</option>
+                <option value="PUCOI">PUCOI (Philippine Ulama Congress Organization Inc.)</option>
+                <option value="PHILCOSED">Philcosed (Philippine Council for Socio-Economic Dev.)</option>
+                <option value="AHIP">AHIP (Alliance of Halal Integrity in the Philippines)</option>
+                <option value="JAKIM">JAKIM (Department of Islamic Development Malaysia)</option>
+                <option value="MUIS">MUIS (Majlis Ugama Islam Singapura)</option>
+                <option value="MUI">BPJPH / MUI (Indonesia)</option>
+                <option value="CICOT">CICOT (Central Islamic Council of Thailand)</option>
+                <option value="OTHER">Other Accredited Body</option>
+              </select>
+            </div>
+
+            <div className={styles.grid}>
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label htmlFor="submit-prod-certno" className="font-semibold text-slate-700">
+                    Certificate Number
+                  </label>
+                  <span className="text-[11px] text-slate-400 font-normal">Optional</span>
+                </div>
+                <input
+                  id="submit-prod-certno"
+                  type="text"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="e.g., IDCP-2024-0774"
+                  value={prodForm.certificate_no}
+                  onChange={(e) => setProdForm((prev) => ({ ...prev, certificate_no: e.target.value }))}
+                  className={`${styles.input} font-mono`}
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label htmlFor="submit-prod-expiry" className="font-semibold text-slate-700">
+                    Certificate Expiry Date
+                  </label>
+                  <span className="text-[11px] text-slate-400 font-normal">Optional</span>
+                </div>
+                <input
+                  id="submit-prod-expiry"
+                  type="date"
+                  value={prodForm.expiry_date}
+                  onChange={(e) => setProdForm((prev) => ({ ...prev, expiry_date: e.target.value }))}
+                  className={styles.input}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Shared Upload Box for Product Photo */}
+        <UploadBox
+          id="submit-prod-photo"
+          label="Product Packaging Photo"
+          badge="Recommended"
+          prompt="Click to upload packaging or Halal seal photo"
+          hint="PNG, JPG up to 10MB (ingredients and seals are pre-screened)"
+          attachedLabel="Package photo uploaded"
+          accept="image/*"
+          url={prodForm.image_url}
+          uploading={uploadingImage}
+          onPick={(e) => onFileUpload(e, 'products')}
+          onClear={() => setProdForm((prev) => ({ ...prev, image_url: '' }))}
+        />
+
+        {/* Ingredients Summary */}
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <label htmlFor="submit-prod-ingredients" className="font-semibold text-slate-700">
+              Ingredients List
+            </label>
+            <span className="text-[11px] text-slate-400 font-normal">Optional if visible in photo</span>
+          </div>
+          <textarea
+            id="submit-prod-ingredients"
+            rows={2}
+            placeholder="e.g., Wheat Flour, Palm Oil, Salt, Tartrazine (E102)"
+            value={prodForm.ingredients_summary}
+            onChange={(e) => setProdForm((prev) => ({ ...prev, ingredients_summary: e.target.value }))}
+            className={`${styles.input} resize-y`}
+          />
         </div>
       </div>
 
-      <div>
-        <label className="block font-semibold text-slate-700 mb-1">
-          Ingredients List <span className="text-slate-400 font-normal">(Optional if visible in packaging photo)</span>
-        </label>
-        <textarea
-          rows={2}
-          placeholder="e.g., Wheat Flour, Palm Oil, Salt, Tartrazine (E102)"
-          value={prodForm.ingredients_summary}
-          onChange={(e) => setProdForm((prev) => ({ ...prev, ingredients_summary: e.target.value }))}
-          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 outline-none focus:border-emerald-500 resize-none"
-        />
-      </div>
-
-      <div className="pt-2 flex justify-end gap-3">
+      {/* Fixed Bottom Action Footer (consistent geometry with Establishment tab) */}
+      <div className="shrink-0 pt-3 border-t border-slate-100 bg-white flex items-center justify-between gap-3 text-xs sm:text-sm">
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium transition cursor-pointer"
+          className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={submitting || uploadingImage}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md shadow-emerald-700/20 disabled:opacity-50 transition cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm shadow-emerald-700/20 disabled:opacity-50 transition cursor-pointer active:scale-95"
         >
           {submitting ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
-          <span>{submitting ? 'Screening & Submitting...' : 'Submit for Verification'}</span>
+          <span>{submitting ? 'Screening & Submitting...' : 'Submit Product'}</span>
         </button>
       </div>
     </form>

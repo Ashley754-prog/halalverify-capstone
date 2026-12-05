@@ -183,7 +183,7 @@ export const ESTABLISHMENT_HALAL_TIERS = [
     id: 'halal_certified',
     category: 'institutional',
     label: 'Halal Certified',
-    description: 'Holds an unexpired certificate from an accredited body (e.g. IDCP, HDIP, NCMF, JAKIM).',
+    description: 'Holds an unexpired certificate from an accredited body (e.g., IDCP, HDIP, MMHCB, JAKIM).',
     badge: 'Certified',
     color: 'emerald',
   },

@@ -31,7 +31,7 @@ export default function SubmitterRoleSelect({
                                 role="radio"
                                 aria-checked={active}
                                 onClick={() => onChange(role.id)}
-                                className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
+                                className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 ${
                                     active ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                                 }`}
                             >
