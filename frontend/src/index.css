@@ -11,7 +11,7 @@
 }
 
 .landing-hero-background {
-    background-image: linear-gradient(rgba(244, 248, 245, 0.78), rgba(244, 248, 245, 0.9)), var(--hero-food-image);
+    background-image: linear-gradient(rgba(244, 248, 245, 0.88), rgba(244, 248, 245, 0.95)), var(--hero-food-image);
     background-size: 100% 100%, cover;
     background-position: center, center;
     background-repeat: no-repeat;

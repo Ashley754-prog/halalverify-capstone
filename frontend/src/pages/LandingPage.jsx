@@ -5,7 +5,6 @@ import {
   MapPin,
   ShieldCheck,
   CheckCircle2,
-  Sparkles,
   Search,
   LogIn,
   LayoutDashboard,
@@ -727,26 +726,27 @@ export default function LandingPage({ onViewChange, userRole }) {
       className="h-full max-h-[100dvh] overflow-y-auto overflow-x-hidden bg-[#F4F8F5] text-[#17251F] selection:bg-emerald-500 selection:text-white w-full max-w-full"
     >
       {/* Top Navigation Bar */}
-      <header className="fixed top-3 left-1/2 z-50 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 rounded-2xl border border-[#DCE7E0]/90 bg-white/96 shadow-lg shadow-[#17251F]/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between h-16 sm:h-20 px-4 sm:px-6 lg:px-8 gap-4">
+      <header className="fixed top-0 inset-x-0 z-50 border-b border-[#DCE7E0] bg-white/95 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto flex items-center justify-between min-h-16 sm:min-h-[4.5rem] px-4 sm:px-6 lg:px-8 gap-4">
           {/* Brand Logo */}
-          <div
-            className="flex items-center gap-2 sm:gap-3 cursor-pointer group shrink-0"
+          <button
+            type="button"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group shrink-0 text-left"
             onClick={handleScrollToTop}
             title="Scroll back to top"
           >
             <img
               src="/halalverify-logo.png"
               alt="HalalVerify Logo"
-              className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-emerald-500/30 shadow-md group-hover:scale-105 transition duration-200"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-emerald-600/25 transition duration-200 group-hover:scale-105"
             />
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-black text-sm sm:text-xl tracking-[0.1em] sm:tracking-[0.18em] text-[#17251F]">HALALVERIFY</span>
-              <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#EAF3ED] text-emerald-800 border border-emerald-200 rounded-full">
-                Zamboanga
+            <div className="flex items-center gap-2">
+              <span className="font-black text-sm sm:text-lg tracking-[0.12em] sm:tracking-[0.16em] text-[#17251F]">HALALVERIFY</span>
+              <span className="hidden sm:inline border-l border-[#DCE7E0] pl-2.5 text-xs font-medium text-[#52645B]">
+                Zamboanga City
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Centered Navigation Links */}
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium whitespace-nowrap">
@@ -800,11 +800,11 @@ export default function LandingPage({ onViewChange, userRole }) {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0 whitespace-nowrap">
+          <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => handleOpenContribution('establishment')}
-              className="hidden xl:flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAF3ED] px-3 xl:px-3.5 h-9 text-xs xl:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 hover:text-emerald-900 transition active:scale-95 shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden xl:flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAF3ED] px-3 xl:px-3.5 py-1.5 min-h-9 text-xs xl:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 hover:text-emerald-900 transition active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
               title="Add an establishment or food place"
             >
               <Plus size={14} strokeWidth={2.5} className="text-emerald-800" />
@@ -815,7 +815,7 @@ export default function LandingPage({ onViewChange, userRole }) {
               <button
                 type="button"
                 onClick={() => onViewChange('dashboard')}
-                className="flex items-center gap-1.5 xl:gap-2 rounded-xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] h-9 px-3.5 xl:px-4 text-xs xl:text-sm font-semibold text-[#17251F] transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
+                className="flex items-center gap-1.5 xl:gap-2 rounded-xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] min-h-9 py-1.5 px-3.5 xl:px-4 text-xs xl:text-sm font-semibold text-[#17251F] transition whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LayoutDashboard size={15} className="text-emerald-700" />
                 <span>Dashboard</span>
@@ -824,9 +824,9 @@ export default function LandingPage({ onViewChange, userRole }) {
               <button
                 type="button"
                 onClick={() => onViewChange('login')}
-                className="flex items-center gap-1.5 rounded-xl border border-[#DCE7E0] bg-white hover:bg-[#EAF3ED] text-[#52645B] hover:text-[#17251F] h-9 px-3 xl:px-3.5 text-xs xl:text-sm font-semibold transition whitespace-nowrap shrink-0 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl border border-[#DCE7E0] bg-white hover:bg-[#EAF3ED] text-[#3E5047] hover:text-[#17251F] min-h-9 py-1.5 px-3 xl:px-3.5 text-xs xl:text-sm font-semibold transition whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <LogIn size={15} className="text-[#52645B]" />
+                <LogIn size={15} className="text-[#3E5047]" />
                 <span>Sign In</span>
               </button>
             )}
@@ -834,7 +834,7 @@ export default function LandingPage({ onViewChange, userRole }) {
             <button
               type="button"
               onClick={() => onViewChange('scanner')}
-              className="flex items-center gap-1.5 xl:gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 h-9 px-3.5 xl:px-4 text-xs xl:text-sm font-bold text-white shadow-md shadow-emerald-900/20 transition transform hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex items-center gap-1.5 xl:gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 min-h-9 py-1.5 px-3.5 xl:px-4 text-xs xl:text-sm font-bold text-white shadow-sm transition active:scale-[0.99] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Camera size={15} />
               <span>Start Scanning</span>
@@ -846,7 +846,7 @@ export default function LandingPage({ onViewChange, userRole }) {
               <button
                 type="button"
                 onClick={() => onViewChange('scanner')}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-900/20 transition active:scale-95 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition active:scale-95 cursor-pointer"
                 aria-label="Quick launch scanner"
               >
                 <Camera size={14} />
@@ -1010,32 +1010,24 @@ export default function LandingPage({ onViewChange, userRole }) {
 
       {/* Hero Section */}
       <section
-        className="landing-hero-background relative border-b border-[#DCE7E0] pt-24 pb-12 sm:pt-28 sm:pb-24 overflow-hidden"
+        className="landing-hero-background relative border-b border-[#DCE7E0] pt-24 pb-12 sm:pt-28 sm:pb-20 overflow-hidden"
         style={{
           '--hero-food-image': "url('/hero-background/hero-food-bg.png')",
         }}
       >
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[380px] bg-[radial-gradient(ellipse_at_center,rgba(5,150,105,0.12)_0%,transparent_70%)] rounded-full pointer-events-none" />
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl sm:max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF3ED] border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold mb-5 sm:mb-6 shadow-inner">
-              <Sparkles size={14} className="text-emerald-700 shrink-0" />
-              <span>AI Food Label &amp; Ingredient Scanner</span>
-            </div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800 mb-3 sm:mb-4">
+              Zamboanga City &middot; Halal Label &amp; Dining Directory
+            </p>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#17251F] leading-tight sm:leading-[1.15] max-w-3xl sm:max-w-4xl mx-auto">
-              Verify Halal Authenticity{' '}
-              <span className="block sm:inline mt-1 sm:mt-0">
-                in{' '}
-                <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 bg-clip-text text-transparent whitespace-nowrap">
-                  Zamboanga City.
-                </span>
-              </span>
+            <h1 className="text-[clamp(1.875rem,1.25rem+2.5vw,3.375rem)] font-extrabold tracking-tight text-[#17251F] leading-[1.15] text-balance max-w-3xl mx-auto">
+              Check Halal Labels &amp; Venues in{' '}
+              <span className="text-emerald-800">Zamboanga City.</span>
             </h1>
 
-            <p className="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg text-[#52645B] leading-relaxed max-w-2xl mx-auto">
-              Empowering consumers and families to inspect food packaging labels, detect certifying logos, and discover certified dining establishments across Zamboanga City, instantly and freely.
+            <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-[#3E5047] leading-relaxed text-pretty max-w-[60ch] mx-auto">
+              Scan packaged food ingredients and E-numbers, recognize accredited Halal seals, and find verified dining spots across Zamboanga City.
             </p>
 
             {/* Interactive Search Interface */}
@@ -1161,7 +1153,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                 <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
                   <button
                     onClick={() => onViewChange('scanner')}
-                    className="h-11 sm:h-12 px-6 sm:px-7 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 font-bold text-white text-sm sm:text-base shadow-lg shadow-emerald-900/20 hover:shadow-emerald-900/30 transition duration-150 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
+                    className="min-h-11 sm:min-h-12 py-2.5 px-6 sm:px-7 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-bold text-white text-sm sm:text-base shadow-sm transition duration-150 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Camera size={19} className="shrink-0" />
                     <span>Launch Scanner</span>
@@ -1169,7 +1161,7 @@ export default function LandingPage({ onViewChange, userRole }) {
 
                   <button
                     onClick={() => onViewChange('products')}
-                    className="h-11 sm:h-12 px-5 sm:px-6 rounded-xl sm:rounded-2xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] hover:border-emerald-300 font-semibold text-[#17251F] text-sm sm:text-base transition duration-150 flex items-center justify-center gap-2 cursor-pointer"
+                    className="min-h-11 sm:min-h-12 py-2.5 px-5 sm:px-6 rounded-xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] hover:border-emerald-300 font-semibold text-[#17251F] text-sm sm:text-base transition duration-150 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Package size={18} className="shrink-0 text-[#52645B]" />
                     <span>Browse Products</span>
@@ -1177,14 +1169,14 @@ export default function LandingPage({ onViewChange, userRole }) {
 
                   <button
                     onClick={() => onViewChange('map')}
-                    className="h-11 sm:h-12 px-5 sm:px-6 rounded-xl sm:rounded-2xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] hover:border-emerald-300 font-semibold text-[#17251F] text-sm sm:text-base transition duration-150 flex items-center justify-center gap-2 cursor-pointer"
+                    className="min-h-11 sm:min-h-12 py-2.5 px-5 sm:px-6 rounded-xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] hover:border-emerald-300 font-semibold text-[#17251F] text-sm sm:text-base transition duration-150 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <MapPin size={18} className="shrink-0 text-emerald-700" />
                     <span>Establishments Map</span>
                   </button>
                 </div>
 
-                <p className="mt-4 text-xs sm:text-sm text-[#52645B] font-medium">
+                <p className="mt-4 text-xs sm:text-sm text-[#3E5047] font-medium">
                   No account required for scanning and searches.
                 </p>
               </>
@@ -1194,7 +1186,7 @@ export default function LandingPage({ onViewChange, userRole }) {
         </div>
       </section>
 
-      <section className="bg-[#EAF3ED] px-4 py-10 sm:py-14 border-b border-[#DCE7E0]">
+      <section className="bg-white px-4 py-10 sm:py-14 border-b border-[#DCE7E0]">
         <div className="max-w-7xl mx-auto">
           <div className="mb-5 sm:mb-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -1322,7 +1314,7 @@ export default function LandingPage({ onViewChange, userRole }) {
         </div>
       </section>
 
-      <section className="bg-[#EAF3ED] px-4 py-10 sm:py-14 border-b border-[#DCE7E0]">
+      <section className="bg-[#F4F8F5] px-4 py-10 sm:py-14 border-b border-[#DCE7E0]">
         <div className="max-w-7xl mx-auto">
           <div className="mb-5 sm:mb-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -1486,70 +1478,106 @@ export default function LandingPage({ onViewChange, userRole }) {
         </div>
       </section>
 
-        <section className="relative bg-[#EAF3ED] px-4 pt-8 pb-12 sm:pt-16 sm:pb-16">
-          {/* Interactive Feature Mockup Preview */}
-          <div className="max-w-4xl mx-auto">
-            <div className="relative rounded-xl sm:rounded-3xl border border-slate-700/80 bg-slate-900/95 p-2 sm:p-6 shadow-2xl shadow-emerald-950/40">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2 sm:pb-4 mb-3 sm:mb-5">
-                <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-                  <div className="h-2 w-2 shrink-0 rounded-full bg-red-500/80 sm:h-3 sm:w-3" />
-                  <div className="h-2 w-2 shrink-0 rounded-full bg-amber-500/80 sm:h-3 sm:w-3" />
-                  <div className="h-2 w-2 shrink-0 rounded-full bg-emerald-500/80 sm:h-3 sm:w-3" />
-                  <span className="ml-0.5 truncate text-[10px] sm:ml-1.5 sm:text-xs font-mono text-slate-300">HalalVerify Inspection Engine</span>
+      <section className="relative bg-white px-4 py-12 sm:py-16 border-b border-[#DCE7E0]">
+        {/* Authentic Light-Mode Scan Walkthrough Preview */}
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">
+                Sample Packaging Scan
+              </p>
+              <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#17251F]">
+                How a Label Check Works
+              </h2>
+            </div>
+            <p className="text-xs font-medium text-[#52645B]">
+              YOLOv8-Nano Seal Detector &middot; Gemini Vision OCR
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#DCE7E0] bg-[#F4F8F5] p-4 sm:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+              {/* Step 1: Capture & OCR */}
+              <div className="rounded-xl border border-[#DCE7E0] bg-white p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-xs text-[#52645B] mb-2">
+                    <span className="font-bold uppercase tracking-wider text-emerald-800">01 &middot; Capture</span>
+                    <Camera size={15} className="text-emerald-700" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-bold text-[#17251F] text-sm">Seal &amp; Ingredient OCR</h3>
+                  <p className="mt-1 text-xs text-[#52645B] leading-relaxed">
+                    Reads printed ingredient lists, E-numbers, and front-pack Halal seals from a phone photo.
+                  </p>
                 </div>
-                <span className="shrink-0 rounded-md bg-emerald-950 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-800 sm:px-2.5 sm:text-xs">
-                  RapidOCR Active
-                </span>
+                <div className="mt-4 rounded-lg border border-[#DCE7E0] bg-[#F4F8F5] p-3 text-xs text-[#17251F] leading-relaxed">
+                  <span className="block text-[11px] font-semibold text-[#52645B] mb-1">Extracted Ingredients</span>
+                  Wheat flour, water, salt, yeast, vegetable oil, vitamin B1.
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left">
-                <div className="rounded-xl bg-slate-800/60 border border-slate-700/50 p-3 sm:rounded-2xl sm:p-4 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1.5 sm:mb-2 sm:text-xs">
-                      <span className="font-semibold uppercase tracking-wider text-emerald-400">Step 1</span>
-                      <Camera size={13} className="sm:h-[14px] sm:w-[14px]" />
-                    </div>
-                    <h4 className="font-bold text-white text-xs sm:text-sm">Label OCR Extraction</h4>
-                    <p className="mt-1 text-[10px] text-slate-400 sm:text-xs leading-relaxed">High-speed optical text recognition reads ingredients on packaging.</p>
+              {/* Step 2: Screening */}
+              <div className="rounded-xl border border-[#DCE7E0] bg-white p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-xs text-[#52645B] mb-2">
+                    <span className="font-bold uppercase tracking-wider text-emerald-800">02 &middot; Screen</span>
+                    <ShieldCheck size={15} className="text-emerald-700" aria-hidden="true" />
                   </div>
-                  <div className="mt-3 rounded-lg bg-slate-950/80 p-2 font-mono text-[11px] text-slate-200 border border-slate-800 sm:rounded-xl sm:p-2.5 sm:text-xs">
-                    <span className="text-emerald-400">&gt;</span> Wheat flour, water, salt, yeast, vegetable oil...
-                  </div>
+                  <h3 className="font-bold text-[#17251F] text-sm">Additive &amp; Seal Check</h3>
+                  <p className="mt-1 text-xs text-[#52645B] leading-relaxed">
+                    Cross-references parsed ingredients against 135 curated additives and 19 accredited HCB marks.
+                  </p>
                 </div>
+                <dl className="mt-4 rounded-lg border border-[#DCE7E0] bg-[#F4F8F5] p-3 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[#52645B]">Prohibited / Doubtful</dt>
+                    <dd className="font-semibold text-[#17251F]">0 Haram &middot; 0 Doubtful</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-[#DCE7E0] pt-1.5">
+                    <dt className="text-[#52645B]">Detected Seal</dt>
+                    <dd className="font-semibold text-emerald-800">HDIP Philippines</dd>
+                  </div>
+                </dl>
+              </div>
 
-                <div className="rounded-xl bg-slate-800/60 border border-slate-700/50 p-3 sm:rounded-2xl sm:p-4 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1.5 sm:mb-2 sm:text-xs">
-                      <span className="font-semibold uppercase tracking-wider text-emerald-400">Step 2</span>
-                      <ShieldCheck size={13} className="sm:h-[14px] sm:w-[14px]" />
-                    </div>
-                    <h4 className="font-bold text-white text-xs sm:text-sm">Ingredient &amp; Logo Audit</h4>
-                    <p className="mt-1 text-[10px] text-slate-400 sm:text-xs leading-relaxed">Cross-referenced with prohibited and doubtful additives and certifiers.</p>
+              {/* Step 3: Advisory Verdict */}
+              <div className="rounded-xl border border-emerald-200 bg-[#EAF3ED]/70 p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-xs text-emerald-800 mb-2">
+                    <span className="font-bold uppercase tracking-wider">03 &middot; Verdict</span>
+                    <CheckCircle2 size={15} className="text-emerald-700" aria-hidden="true" />
                   </div>
-                  <div className="mt-3 rounded-lg bg-slate-950/80 p-2 font-mono text-[11px] text-slate-200 border border-slate-800 sm:rounded-xl sm:p-2.5 sm:text-xs space-y-0.5">
-                    <span className="block"><span className="text-emerald-400">&gt;</span> 0 Flagged Prohibited Additives</span>
-                    <span className="block"><span className="text-emerald-400">&gt;</span> Logo: HDIP Philippines</span>
-                  </div>
+                  <h3 className="font-bold text-[#17251F] text-sm">Advisory Result</h3>
+                  <p className="mt-1 text-xs text-[#3E5047] leading-relaxed">
+                    Displays a clear screening verdict with certifying body details and an advisory notice.
+                  </p>
                 </div>
-
-                <div className="rounded-xl bg-emerald-950/30 border border-emerald-700/40 p-3 sm:rounded-2xl sm:p-4 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1.5 sm:mb-2 sm:text-xs">
-                      <span className="font-semibold uppercase tracking-wider text-emerald-400">Step 3</span>
-                      <CheckCircle2 size={13} className="text-emerald-400 sm:h-[14px] sm:w-[14px]" />
-                    </div>
-                    <h4 className="font-bold text-emerald-300 text-xs sm:text-sm">Instant Verdict</h4>
-                    <p className="mt-1 text-[10px] text-slate-300 sm:text-xs leading-relaxed">Clear confidence rating and certifier accreditation details.</p>
+                <div className="mt-4 rounded-lg border border-emerald-300 bg-white p-3">
+                  <div className="flex items-center gap-2 text-emerald-800">
+                    <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-bold">No Prohibited Additives Found</span>
                   </div>
-                  <div className="mt-3 rounded-lg bg-emerald-900/40 p-2 text-center border border-emerald-700/60 sm:rounded-xl sm:p-2.5">
-                    <span className="text-xs font-black uppercase tracking-wider text-emerald-300 sm:text-sm">
-                      ✓ Clean — Accredited Certifier
-                    </span>
-                  </div>
+                  <p className="mt-1 text-[11px] text-[#52645B]">
+                    Advisory check only &middot; Confirm active HCB certification on package.
+                  </p>
                 </div>
               </div>
             </div>
+
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#DCE7E0] pt-4">
+              <p className="text-xs text-[#52645B]">
+                Automatically switches to server-side RapidOCR failover if cloud OCR is unavailable.
+              </p>
+              <button
+                type="button"
+                onClick={() => onViewChange('scanner')}
+                className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-lg bg-emerald-700 hover:bg-emerald-800 px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer shrink-0"
+              >
+                <span>Try Live Scanner</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
+        </div>
       </section>
 
       <LandingMarketingSections
