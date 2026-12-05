@@ -202,13 +202,26 @@ export default function VerificationInspectionModal({
                         </button>
                         <button
                             type="button"
-                            disabled={processingId === inspectingItem.id || (inspectingType !== 'product' && !selectedStatus)}
+                            disabled={
+                                processingId === inspectingItem.id ||
+                                (inspectingType !== 'product' && !selectedStatus) ||
+                                (inspectingType !== 'product' &&
+                                    selectedStatus === 'verified' &&
+                                    (!selectedHcbId || !certNumber?.trim() || !expiryDate))
+                            }
                             onClick={() =>
                                 inspectingType === 'product'
                                     ? handleVerifyProduct(inspectingItem, 'VERIFIED')
                                     : handleVerifyEstablishment(selectedStatus)
                             }
                             className="flex-[1.4] sm:flex-none px-3.5 sm:px-5 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm disabled:opacity-50 cursor-pointer"
+                            title={
+                                inspectingType !== 'product' &&
+                                selectedStatus === 'verified' &&
+                                (!selectedHcbId || !certNumber?.trim() || !expiryDate)
+                                    ? 'Select a Certifying Body, Certificate Number, and Expiry Date to approve as Halal Certified'
+                                    : undefined
+                            }
                         >
                             <CheckCircle2 size={14} className="shrink-0" />
                             <span>
@@ -704,6 +717,11 @@ export default function VerificationInspectionModal({
 
                         {(inspectingType === 'product' || selectedStatus === 'verified') ? (
                             <>
+                                {inspectingType !== 'product' && selectedStatus === 'verified' && (!selectedHcbId || !certNumber?.trim() || !expiryDate) && (
+                                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                                        Certifying Body, Certificate Number, and Expiry Date are required before approving as Halal Certified.
+                                    </div>
+                                )}
                                 <div>
                             <label htmlFor="inspect-cert-body" className="block text-xs font-semibold text-slate-700 mb-1">
                                 {inspectingType === 'product'

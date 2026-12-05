@@ -237,7 +237,7 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                     <div>
                         <h3 className="text-base sm:text-lg font-bold text-slate-900">Personal Scan History</h3>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-                            Sign in to automatically sync and access your verified product and ingredient scans across your devices.
+                            Sign in to save and review your advisory product and certificate screening history across devices.
                         </p>
                     </div>
                     <div className="flex items-center justify-center gap-3 pt-2">

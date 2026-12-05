@@ -588,11 +588,13 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
             and ocr_corroborated_hcb
             and name_matched_in_cert
         ):
-            is_auto_approved = True
-            final_status = "verified"
+            # Governance policy: AI performs pre-screening and triage only.
+            # Human admin confirmation is required before publishing any Halal Certified record.
+            is_auto_approved = False
+            final_status = "needs_review"
             summary_note = (
-                f"AI VERIFIED & PUBLISHED: Halal Certified establishment authenticated (Confidence: {score}%). "
-                f"Accredited HCB: {hcb_name}. Cert #: {cert_no}. Expiry: {parsed_expiry.isoformat()}."
+                f"AI PRE-SCREENED (HIGH READINESS, {score}%): Certificate OCR corroborated {hcb_name} "
+                f"(Cert #: {cert_no}, Expiry: {parsed_expiry.isoformat()}). Awaiting human admin approval."
             )
         else:
             is_auto_approved = False
@@ -966,11 +968,12 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
             and bool(effective_ingredients)
             and (visual_logo_detected or (bool(cert_no) and bool(parsed_expiry and parsed_expiry >= today)))
         ):
-            is_auto_approved = True
-            final_status = "Halal"
+            # Governance policy: AI performs pre-screening only; human admin must approve before live publication.
+            is_auto_approved = False
+            final_status = "PENDING_VERIFICATION"
             summary_note = (
-                f"AI VERIFIED & PUBLISHED: Formally Halal Certified product authenticated (Confidence: {score}%). "
-                f"Accredited HCB: {hcb_name}. Zero prohibited additives detected."
+                f"AI PRE-SCREENED (HIGH READINESS, {score}%): Visual seal/OCR corroborated {hcb_name} with zero prohibited additives detected. "
+                f"Awaiting human admin approval."
             )
         else:
             is_auto_approved = False

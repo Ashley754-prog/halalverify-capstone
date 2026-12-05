@@ -63,40 +63,27 @@ export default function ReportQueueCard({
                 {onInspectReport ? (
                     <button
                         type="button"
-                        onClick={() => onInspectReport(rep)}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer flex items-center gap-1.5"
-                    >
-                        <ShieldAlert size={13} className="text-emerald-600" />
-                        <span>Review</span>
-                    </button>
-                ) : <div />}
-
-                <div className="flex items-center gap-2 ml-auto">
-                    <button
-                        type="button"
                         disabled={isProcessing}
-                        onClick={() => handleResolveReport(rep, 'dismissed')}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+                        onClick={() => onInspectReport(rep)}
+                        className="ml-auto px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-xs"
                     >
-                        Dismiss
+                        {isProcessing ? (
+                            <Loader2 size={13} className="animate-spin text-white" />
+                        ) : (
+                            <ShieldAlert size={13} className="text-emerald-200" />
+                        )}
+                        <span>Review &amp; Adjudicate</span>
                     </button>
-
+                ) : (
                     <button
                         type="button"
                         disabled={isProcessing}
                         onClick={() => handleResolveReport(rep, 'resolved')}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none shadow-xs"
+                        className="ml-auto px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
                     >
-                        {isProcessing ? (
-                            <span className="flex items-center gap-1">
-                                <Loader2 size={12} className="animate-spin text-white" />
-                                Resolving...
-                            </span>
-                        ) : (
-                            'Resolve'
-                        )}
+                        Resolve
                     </button>
-                </div>
+                )}
             </div>
         </div>
     );

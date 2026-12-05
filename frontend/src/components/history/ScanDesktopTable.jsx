@@ -65,10 +65,10 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                                                     </span>
                                                 )}
                                             </div>
-                                        ) : item.detected_logo ? (
+                                        ) : hasLogo && item.detected_logo ? (
                                             <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
                                                 <ShieldCheck size={11} className="text-emerald-600 shrink-0" />
-                                                Certifier: {item.detected_logo}
+                                                Detected Seal: {item.detected_logo}
                                             </span>
                                         ) : null}
                                     </td>

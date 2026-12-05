@@ -1,4 +1,4 @@
-import { FileText, ShieldCheck, CheckCircle2, XCircle, Loader2, Package, Store } from 'lucide-react';
+import { FileText, ShieldCheck, XCircle, Loader2, Package, Store } from 'lucide-react';
 import { getSafeUrl } from '../../utils/security';
 import { formatShortDate } from '../../utils/verificationNotes';
 import QueueStatusBadge from './QueueStatusBadge';
@@ -10,7 +10,6 @@ export default function ProductQueueRow({
     autoVerifyingId,
     processingId,
     handleAutoVerifyProduct,
-    handleVerifyProduct,
     onRequestReject,
 }) {
     const isAutoVerifying = autoVerifyingId === prod.id;
@@ -126,32 +125,17 @@ export default function ProductQueueRow({
                 <button
                     type="button"
                     disabled={isAnyActionBusy || isDish}
-                    onClick={() => handleAutoVerifyProduct(prod.id, true)}
+                    onClick={() => handleAutoVerifyProduct(prod.id, false)}
                     className="min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] border border-emerald-200 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                    title={isDish ? 'Restaurant dishes should be managed via establishment menu highlights' : 'Screen ingredient text & verify certifying body credentials'}
-                    aria-label={`Run AI auto-check on ${prod.name}`}
+                    title={isDish ? 'Restaurant dishes should be managed via establishment menu highlights' : 'Run AI pre-screen on ingredients & packaging seal (does not auto-publish)'}
+                    aria-label={`Run AI pre-screen on ${prod.name}`}
                 >
                     {isAutoVerifying ? (
                         <Loader2 size={13} className="animate-spin text-emerald-600" />
                     ) : (
                         <ShieldCheck size={13} className="text-emerald-600" />
                     )}
-                    <span>Auto-Check</span>
-                </button>
-
-                <button
-                    type="button"
-                    disabled={isAnyActionBusy}
-                    onClick={() => handleVerifyProduct(prod, 'VERIFIED')}
-                    className="min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                    aria-label={`Approve and publish ${prod.name}`}
-                >
-                    {isProcessing ? (
-                        <Loader2 size={13} className="animate-spin" />
-                    ) : (
-                        <CheckCircle2 size={13} />
-                    )}
-                    <span>Approve</span>
+                    <span>Pre-Screen</span>
                 </button>
 
                 <button

@@ -63,6 +63,7 @@ function getStatusMeta(product) {
       label: 'Expired Certificate',
       badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
       Icon: AlertCircle,
+      flag: 'expired',
     };
   }
   if (isForRenewal) {
@@ -70,6 +71,7 @@ function getStatusMeta(product) {
       label: 'For Renewal',
       badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
       Icon: AlertCircle,
+      flag: 'for_renewal',
     };
   }
   if (isDoubtful) {
@@ -77,6 +79,7 @@ function getStatusMeta(product) {
       label: simplifyStatus(product?.status),
       badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
       Icon: AlertCircle,
+      flag: 'doubtful',
     };
   }
   return {
@@ -147,6 +150,28 @@ export default function ProductCardDetail({ product, onClose }) {
           <h2 className="mt-1.5 break-words text-lg font-extrabold leading-snug text-[#17251F] sm:text-xl">
             {product.name}
           </h2>
+          {statusMeta.flag && (
+            <div
+              className={`mt-2.5 rounded-xl border px-3 py-2 text-xs leading-relaxed ${
+                statusMeta.flag === 'expired'
+                  ? 'border-rose-200 bg-rose-50 text-rose-900'
+                  : 'border-amber-200 bg-amber-50 text-amber-900'
+              }`}
+            >
+              <strong className="font-bold">
+                {statusMeta.flag === 'expired'
+                  ? 'Certificate Expired:'
+                  : statusMeta.flag === 'for_renewal'
+                  ? 'Certificate Flagged for Renewal:'
+                  : 'Doubtful / Review Advised:'}
+              </strong>{' '}
+              {statusMeta.flag === 'expired'
+                ? 'This product’s recorded Halal certificate has expired. Verify an updated certificate on the physical packaging before consuming.'
+                : statusMeta.flag === 'for_renewal'
+                ? 'Renewal is pending in the local registry. Confirm current certification on the product label.'
+                : 'Exercise caution and confirm ingredient origin with the manufacturer or certifying body.'}
+            </div>
+          )}
           <dl className="mt-3 divide-y divide-[#DCE7E0] border-t border-[#DCE7E0]">
             {isDtiDirectory ? (
               <>

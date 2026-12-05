@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 import gc
 import logging
@@ -235,23 +236,28 @@ def match_certifier_from_catalog(upper_text: str):
 
 
 def find_catalog_product_match(upper_text: str):
-    """Matches OCR packaging text against verified products and brands in Supabase catalog."""
+    """Matches OCR packaging text against active, unexpired Halal products in the catalog."""
     global _cached_catalog_certs, _cached_catalog_certs_ts
     if not upper_text or len(upper_text) < 4:
         return None
 
     now = time.time()
+    today_iso = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
     if not _cached_catalog_certs or (now - _cached_catalog_certs_ts > 180):
         try:
             res = (
                 supabase.table("products")
-                .select("name, brand, certificate_no, certifying_bodies(code, name)")
+                .select("name, brand, barcode, status, expiry_date, certificate_no, certifying_bodies(code, name)")
                 .not_.is_("certifying_body_id", "null")
+                .ilike("status", "halal")
                 .limit(400)
                 .execute()
             )
             if res.data:
-                _cached_catalog_certs = res.data
+                _cached_catalog_certs = [
+                    item for item in res.data
+                    if not item.get("expiry_date") or str(item.get("expiry_date"))[:10] >= today_iso
+                ]
                 _cached_catalog_certs_ts = now
         except Exception:
             pass
@@ -259,15 +265,16 @@ def find_catalog_product_match(upper_text: str):
     for item in (_cached_catalog_certs or []):
         brand = (item.get("brand") or "").strip()
         p_name = (item.get("name") or "").strip()
+        barcode = (item.get("barcode") or "").strip()
         b_upper = brand.upper()
         p_upper = p_name.upper()
+
+        if barcode and len(barcode) >= 8 and barcode in upper_text:
+            return {"brand": brand, "name": p_name, "matched": True}
 
         if b_upper and len(b_upper) >= 4 and p_upper and len(p_upper) >= 8:
             if b_upper in upper_text and p_upper in upper_text:
                 return {"brand": brand, "name": p_name, "matched": True}
-
-        if b_upper and len(b_upper) >= 4 and b_upper in upper_text:
-            return {"brand": brand, "name": p_name, "matched": True}
 
     return None
 

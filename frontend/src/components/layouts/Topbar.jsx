@@ -153,7 +153,7 @@ export const AppTopbar = ({
                                     <div className="flex items-center gap-1.5 mt-0.5">
                                         <span className={`inline-block w-1.5 h-1.5 rounded-full ${isAdmin ? 'bg-emerald-400' : 'bg-sky-400'}`} />
                                         <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                            {isAdmin ? 'Admin' : 'Verifier'}
+                                            {isAdmin ? 'Admin' : 'Member'}
                                         </span>
                                     </div>
                                 </div>
@@ -198,7 +198,7 @@ export const AppTopbar = ({
                                                         ) : (
                                                             <>
                                                                 <User size={12} className="text-slate-600" />
-                                                                <span>Community Verifier</span>
+                                                                <span>Community Member</span>
                                                             </>
                                                         )}
                                                     </span>

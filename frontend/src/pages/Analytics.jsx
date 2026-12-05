@@ -45,7 +45,7 @@ export default function Analytics({ onViewChange }) {
 
             const fetchReports = async () => {
                 try {
-                    const resReports = await authFetch(`${API_BASE_URL}/api/v1/admin/analytics/reports-summary`);
+                    const resReports = await authFetch(`${API_BASE_URL}/api/v1/admin/analytics/reports-summary?interval=${interval}`);
                     if (resReports.ok) {
                         const jsonReports = await resReports.json();
                         setReportsSummary(jsonReports.data || null);
@@ -348,7 +348,7 @@ export default function Analytics({ onViewChange }) {
                 <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors">
                     <div className="flex items-center justify-between">
                         <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                            Flag Resolution Rate
+                            Flag Closure Rate
                         </span>
                         <div className="p-1 rounded bg-slate-100 text-slate-600">
                             <ShieldAlert size={15} />
@@ -369,7 +369,7 @@ export default function Analytics({ onViewChange }) {
                         </div>
                     </div>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>{reports.resolved_count} resolved</span>
+                        <span>{reports.resolved_count} resolved &middot; {reports.dismissed_count || 0} dismissed</span>
                         <span className="font-mono text-amber-700 font-semibold text-[10px] bg-amber-50 px-1 rounded">
                             {reports.open_count} pending
                         </span>

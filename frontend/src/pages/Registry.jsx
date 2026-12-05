@@ -186,7 +186,10 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                         }
                         return res;
                     });
-                    const estPromise = supabase.from('establishments').select('*, certifying_bodies(id, name, code, acronym)').order('name').then((res) => {
+                    const estColumns = isAdmin
+                        ? '*, certifying_bodies(id, name, code, acronym)'
+                        : 'id, name, type, address, city, barangay, latitude, longitude, halal_status, halal_tier, certificate_number, expiry_date, certifying_body_id, phone, facebook_url, logo_url, description, amenities, menu_highlights, has_prayer_space, source, source_url, submitter_role, verified_at, created_at, certifying_bodies(id, name, code, acronym)';
+                    const estPromise = supabase.from('establishments').select(estColumns).order('name').then((res) => {
                         if (active && !res.error && res.data) {
                             setEstablishments(res.data);
                             if (initialMode === 'establishments') setLoading(false);
@@ -259,7 +262,7 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
         return () => {
             active = false;
         };
-    }, [initialMode]);
+    }, [initialMode, isAdmin]);
 
     const openModal = (modalType, item = null) => {
         setSelectedItem(item);

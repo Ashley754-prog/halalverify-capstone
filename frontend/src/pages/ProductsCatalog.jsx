@@ -247,7 +247,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                 if (st && st !== 'All Statuses') {
                     if (st === 'Halal') {
                         pBuilder = pBuilder
-                            .in('status', ['Halal', 'VERIFIED', 'Verified', 'For Renewal', 'for_renewal'])
+                            .in('status', ['Halal', 'VERIFIED', 'Verified'])
                             .or(`expiry_date.is.null,expiry_date.gte.${todayIso}`);
                     } else if (st === 'Expired') {
                         pBuilder = pBuilder
@@ -269,6 +269,9 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                         pBuilder = pBuilder.eq('status', st)
                             .not('status', 'in', excludedStatuses);
                     }
+                } else if (safeQ) {
+                    // When a user searches for a specific product, keep Expired entries visible so safety warnings are not hidden
+                    pBuilder = pBuilder.not('status', 'in', '(REJECTED,rejected,PENDING_VERIFICATION,pending,needs_review,draft,Flagged,flagged,Suspended,suspended,HARAM,haram)');
                 } else {
                     pBuilder = pBuilder
                         .not('status', 'in', excludedStatuses)
@@ -703,7 +706,6 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                         className="h-8.5 sm:h-9 min-w-[148px] flex-1 sm:flex-initial rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:text-xs text-slate-700 font-medium focus:outline-none focus:border-emerald-500 whitespace-nowrap shrink-0"
                     >
                         {STATUS_FILTER_OPTIONS.filter((opt) => {
-                            if (!isAdmin && opt.value === 'Expired') return false;
                             if (['Pork-Free Declared', 'Vegetarian / Vegan', 'Doubtful'].includes(opt.value)) {
                                 return opt.value === selectedStatus || optionalStatusesPresent.has(opt.value);
                             }

@@ -14,7 +14,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
       {/* Core Features Grid */}
       <section
         id="features"
-        className="sm:min-h-[calc(100dvh-5rem)] sm:flex sm:flex-col sm:justify-center py-10 sm:py-12 bg-[#EAF3ED] scroll-mt-16 sm:scroll-mt-20"
+        className="py-12 sm:py-16 bg-[#EAF3ED] scroll-mt-16 sm:scroll-mt-20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
@@ -43,7 +43,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                   Halal Scanner &amp; OCR
                 </h3>
                 <p className="mt-1 text-xs sm:mt-1.5 sm:text-sm text-[#52645B] leading-relaxed">
-                  Scan packaged goods using RapidOCR to analyze ingredient lists for doubtful additives and verify certifying logos.
+                  Scan packaged labels with YOLOv8-Nano seal detection and Gemini Vision OCR (with RapidOCR failover) to screen ingredients and E-numbers.
                 </p>
               </div>
               <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
@@ -87,7 +87,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                   Establishments Map
                 </h3>
                 <p className="mt-1 text-xs sm:mt-1.5 sm:text-sm text-[#52645B] leading-relaxed">
-                  Interactive map pinpointing halal-certified dining options, restaurants, cafes, and caterers across Zamboanga City.
+                  Interactive map featuring Halal-certified, Muslim-owned, and Muslim-friendly dining spots across Zamboanga City.
                 </p>
               </div>
               <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
@@ -121,99 +121,10 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section
-        id="how-it-works"
-        className="sm:min-h-[calc(100dvh-5rem)] sm:flex sm:flex-col sm:justify-center py-10 sm:py-12 border-t border-[#DCE7E0] scroll-mt-16 sm:scroll-mt-20"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
-            <h2 className="text-xs sm:text-sm font-bold uppercase tracking-[0.25em] text-emerald-800">
-              How It Works
-            </h2>
-            <p className="mt-2 text-xl sm:text-4xl font-extrabold text-[#17251F] tracking-tight">
-              How HalalVerify Verifies Products
-            </p>
-            <p className="mt-2.5 text-sm text-[#52645B]">
-              Three automated steps from camera capture to ingredient and certification verification.
-            </p>
-          </div>
-
-          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            <div
-              className="workflow-step flex min-h-[190px] flex-col items-center justify-center rounded-xl border border-emerald-300 bg-white p-4 text-center shadow-lg shadow-emerald-900/10 sm:p-6"
-              style={{ animationDelay: '0s' }}
-            >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-base font-bold text-white shadow-lg shadow-emerald-900/15 sm:h-12 sm:w-12 sm:text-lg">
-                1
-              </div>
-              <h3 className="mb-2 text-sm font-bold text-[#17251F] sm:text-lg">Snap or Upload</h3>
-              <p className="text-xs leading-relaxed text-[#52645B] sm:text-sm">
-                Position your phone camera over the product packaging, ingredient panel, or halal certification logo.
-              </p>
-            </div>
-
-            <div
-              className="workflow-step flex min-h-[190px] flex-col items-center justify-center rounded-xl border border-[#DCE7E0] bg-white p-4 text-center sm:p-6"
-              style={{ animationDelay: '2s' }}
-            >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-base font-bold text-white shadow-lg shadow-emerald-900/15 sm:h-12 sm:w-12 sm:text-lg">
-                2
-              </div>
-              <h3 className="mb-2 text-sm font-bold text-[#17251F] sm:text-lg">AI Vision &amp; Rule Match</h3>
-              <p className="text-xs leading-relaxed text-[#52645B] sm:text-sm">
-                Gemini Vision (with RapidOCR failover) reads the label and cross-checks every ingredient against our food additive and certifier registries.
-              </p>
-            </div>
-
-            <div
-              className="workflow-step flex min-h-[190px] flex-col items-center justify-center rounded-xl border border-[#DCE7E0] bg-white p-4 text-center sm:p-6"
-              style={{ animationDelay: '4s' }}
-            >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-base font-bold text-white shadow-lg shadow-emerald-900/15 sm:h-12 sm:w-12 sm:text-lg">
-                3
-              </div>
-              <h3 className="mb-2 text-sm font-bold text-[#17251F] sm:text-lg">Transparent Verdict</h3>
-              <p className="text-xs leading-relaxed text-[#52645B] sm:text-sm">
-                Receive an instant compliance verdict with detailed reasons, certifier logo verification, and guidance.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <style>{`
-        .workflow-step {
-          animation: workflowStepCycle 6s ease-in-out infinite;
-          transform-origin: center;
-        }
-
-        @keyframes workflowStepCycle {
-          0%, 24% {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            border-color: rgba(4, 120, 87, 0.45);
-            box-shadow: 0 0 0 1px rgba(4, 120, 87, 0.1), 0 16px 25px rgba(23, 37, 31, 0.08);
-          }
-          28%, 31% {
-            opacity: 0.8;
-            transform: translateY(4px) scale(0.985);
-            border-color: rgba(220, 231, 224, 1);
-            box-shadow: none;
-          }
-          32%, 100% {
-            opacity: 0.35;
-            transform: translateY(8px) scale(0.97);
-            border-color: rgba(220, 231, 224, 1);
-            box-shadow: none;
-          }
-        }
-      `}</style>
-
       {/* Recognized Certifiers & Scope Section */}
       <section
         id="certifiers"
-        className="sm:min-h-[calc(100dvh-5rem)] sm:flex sm:flex-col sm:justify-center py-10 sm:py-12 bg-[#EAF3ED] border-t border-[#DCE7E0] scroll-mt-16 sm:scroll-mt-20"
+        className="py-12 sm:py-16 bg-white border-t border-[#DCE7E0] scroll-mt-16 sm:scroll-mt-20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -333,7 +244,7 @@ export default function LandingMarketingSections({ onViewChange, onScrollToTop, 
                     logo: '/logos/MUIS.png',
                     fullName: 'Majlis Ugama Islam Singapura',
                     description: 'Official Singapore government council certifying imported foods and regional food brands.',
-                    url: 'https://halal.muis.gov.sg/account/login',
+                    url: 'https://www.muis.gov.sg/halal',
                   },
                 ].map((body) => (
                   <div key={body.name} className="group relative flex min-h-[215px] sm:min-h-[260px] flex-col items-center justify-between text-center rounded-2xl border border-[#DCE7E0] bg-white pt-13 pb-3.5 px-3.5 sm:pt-16 sm:pb-4 sm:px-3.5 shadow-xs transition hover:border-teal-600/40 hover:shadow-md">

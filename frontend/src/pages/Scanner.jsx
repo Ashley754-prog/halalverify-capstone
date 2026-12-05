@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import Toast from '../components/ui/Toast';
 import { analyzeImage, simulateFallback, API_BASE_URL, authFetch } from '../utils/api';
 import { validateUploadFile } from '../utils/security';
@@ -9,7 +8,7 @@ import CameraViewfinder from '../components/scanner/CameraViewfinder';
 import LabelResultsSheet from '../components/scanner/LabelResultsSheet';
 import CertResultsSheet from '../components/scanner/CertResultsSheet';
 
-export const Scanner = ({ isOnline, onViewChange }) => {
+export const Scanner = ({ onViewChange }) => {
     // Mode state: 'label' (Logo & Ingredients) vs 'cert' (Certificate Analyzer)
     const [scannerMode, setScannerMode] = useState('label');
     const [selectedImage, setSelectedImage] = useState(null);
@@ -299,27 +298,21 @@ export const Scanner = ({ isOnline, onViewChange }) => {
             onTouchEnd={handleTouchEnd}
             className="flex-1 flex flex-col h-full bg-slate-100 text-slate-950 p-2 sm:p-4 md:p-6 overflow-hidden relative"
         >
-            {/* Dark Themed Page Header */}
-            <div className="mb-2 shrink-0 rounded-xl sm:rounded-2xl bg-white rounded-2xl border border-slate-200/90 p-2.5 sm:px-4 sm:py-3 shadow-sm">
+            {/* Page Header */}
+            <div className="mb-2 shrink-0 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 p-2.5 sm:px-4 sm:py-3 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                         <div className="min-w-0 flex-1">
                             <h2 className="text-sm sm:text-lg font-bold text-black tracking-tight">
                                 Optical AI Scanner
                             </h2>
-                            <p className="hidden sm:block text-[11px] sm:text-xs text-slate-600 mt-0.5 truncate">
-                                Dual-engine halal logo detection and chemical additive verification
+                            <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-snug">
+                                Advisory seal detection &amp; additive screening &middot; Photos are sent to our backend and Google Gemini Vision OCR (with RapidOCR failover).
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
-
-            {!isOnline && (
-                <div className="mb-2 shrink-0 p-2 rounded-xl bg-amber-950/80 border border-amber-500/40 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2">
-                    <AlertTriangle size={14} /> Offline Mode: Live OCR and database lookups will use offline fallback mode.
-                </div>
-            )}
 
             {/* Camera Viewfinder & Results Workspace */}
             <div className={`flex-1 min-h-0 w-full relative ${showResultsSheet ? 'lg:grid lg:grid-cols-12 lg:gap-5' : 'flex flex-col'}`}>

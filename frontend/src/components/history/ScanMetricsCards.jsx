@@ -33,7 +33,7 @@ export const ScanMetricsCards = ({ stats }) => {
                 subtitle="Incomplete or unmatched"
             />
             <KpiCard
-                title="Prohibited"
+                title="Flagged / Expired"
                 value={stats.prohibited}
                 icon={<XCircle />}
                 color="rose"

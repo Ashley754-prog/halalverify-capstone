@@ -17,11 +17,22 @@ function getCertStatusMeta(status, authenticationNote) {
     if (normalized === 'valid') {
         return {
             key: 'Valid',
-            title: 'Valid',
-            subtitle: authenticationNote || 'Certificate matches the HalalVerify registry and is currently active.',
+            title: 'Matched in Local Registry (Advisory)',
+            subtitle: authenticationNote || 'Certificate text matches an active record in HalalVerify\'s local registry.',
             bannerClass: 'bg-emerald-950/60 border-emerald-500/50 text-emerald-100',
             iconBoxClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
             Icon: ShieldCheck,
+        };
+    }
+
+    if (normalized === 'for renewal' || normalized === 'for_renewal') {
+        return {
+            key: 'For Renewal',
+            title: 'Flagged for Renewal',
+            subtitle: authenticationNote || 'Matched local registry, but this certificate is flagged for renewal.',
+            bannerClass: 'bg-amber-950/60 border-amber-500/50 text-amber-100',
+            iconBoxClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
+            Icon: AlertTriangle,
         };
     }
 
@@ -111,7 +122,7 @@ export const CertResultsSheet = ({
                     <div className="w-full flex items-center justify-between px-2 pt-1">
                         <div className="flex items-center gap-2 min-w-0">
                             <h3 className="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-200 truncate">
-                                Certificate Verification
+                                Registry Certificate Lookup (Beta)
                             </h3>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
@@ -157,7 +168,7 @@ export const CertResultsSheet = ({
                             <span className="text-xs text-slate-500 max-w-xs leading-relaxed">
                                 {loadingStage === 'waking'
                                     ? 'Free cloud servers sleep after 15 minutes of inactivity. Retrying your certificate scan automatically...'
-                                    : 'Evaluating Certificate Security & Metadata'}
+                                    : 'Reading certificate text & checking local registry...'}
                             </span>
                         </div>
                     )}
@@ -250,10 +261,10 @@ export const CertResultsSheet = ({
                                         ? 'text-slate-100'
                                         : 'text-rose-300'
                                 }`}>
-                                    Consumer Discretion &amp; Advisory Notice
+                                    Beta Lookup &amp; Advisory Notice
                                 </p>
                                 <p>
-                                    This check compares optical text against HalalVerify&apos;s local registry under RA 10817 and Zamboanga City Ordinance No. 489. For official confirmation, verify the physical certificate directly with establishment management or the issuing Halal Certifying Body.
+                                    Certificate Mode is an experimental OCR lookup against HalalVerify&apos;s local registry—not live HCB cryptographic authentication. Always verify physical certificates directly with establishment management or the issuing Halal Certifying Body.
                                 </p>
                             </div>
 

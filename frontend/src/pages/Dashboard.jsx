@@ -182,9 +182,19 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        AI Vision Cloud Ready
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shadow-xs ${
+                        loadError || (typeof navigator !== 'undefined' && !navigator.onLine)
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${
+                            loadError || (typeof navigator !== 'undefined' && !navigator.onLine)
+                                ? 'bg-amber-500'
+                                : 'bg-emerald-600'
+                        }`} />
+                        {loadError || (typeof navigator !== 'undefined' && !navigator.onLine)
+                            ? 'Offline / Reconnecting'
+                            : 'Vision Pipeline Online'}
                     </span>
                 </div>
             </div>
@@ -269,7 +279,7 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                     {isAdmin ? 'System Metrics & Registry Ledgers' : 'Verified Halal Data Ledgers'}
                 </h3>
                 <div className={`grid gap-3 sm:gap-4 ${isAdmin ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
-                    <KpiCard title="Verified Products" value={totals ? Number(totals.products ?? 0).toLocaleString() : '...'} icon={<Package />} color="emerald" />
+                    <KpiCard title={isAdmin ? 'All Catalog Products' : 'Verified Products'} value={totals ? Number(totals.products ?? 0).toLocaleString() : '...'} icon={<Package />} color="emerald" />
                     <KpiCard title="Dining Venues" value={totals ? Number(totals.establishments ?? 0).toLocaleString() : '...'} icon={<Store />} color="blue" />
                     <KpiCard title="Flagged Additives" value={totals ? Number(totals.flagged_additives ?? 0).toLocaleString() : '...'} icon={<ShieldAlert />} color="red" />
                     <KpiCard title="Accredited HCBs" value={totals ? Number(totals.certifiers ?? 0).toLocaleString() : '...'} icon={<Award />} color="teal" />
@@ -331,21 +341,29 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                                     </div>
                                     {items.length > 0 ? (
                                         <ul className="divide-y divide-slate-100">
-                                            {items.map((item) => (
+                                            {items.map((item) => {
+                                                const stRaw = String(item.status || item.halal_status || '').toLowerCase();
+                                                const isRenewal = stRaw.includes('renewal');
+                                                return (
                                                 <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                                                     <div className="min-w-0 flex-1">
                                                         <p className="truncate text-sm font-semibold text-slate-800">{item.name}</p>
                                                         <p className="mt-0.5 truncate text-xs text-slate-500">
                                                             {kind === 'product'
-                                                                ? [item.brand, item.category].filter(Boolean).join(' · ') || 'Verified product'
-                                                                : [item.type, item.address].filter(Boolean).join(' · ') || 'Verified dining venue'}
+                                                                ? [item.brand, item.category].filter(Boolean).join(' · ') || 'Catalog product'
+                                                                : [item.type, item.address].filter(Boolean).join(' · ') || 'Listed dining venue'}
                                                         </p>
                                                     </div>
-                                                    <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                                                        Verified
+                                                    <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                                        isRenewal
+                                                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                                                            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                    }`}>
+                                                        {isRenewal ? 'For Renewal' : 'Verified'}
                                                     </span>
                                                 </li>
-                                            ))}
+                                                );
+                                            })}
                                         </ul>
                                     ) : (
                                         <p className="text-xs text-slate-500">No recent verified {kind === 'product' ? 'products' : 'venues'} found.</p>

@@ -225,12 +225,17 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                                 <ShieldCheck size={15} className="text-emerald-400" />
                             )}
                             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-                                {isUnaccredited ? 'Consumer Risk Warning' : 'Consumer Assurance Guarantee'}
+                                {isUnaccredited ? 'Consumer Risk Warning' : 'About This Certifying Body (Reference Info)'}
                             </h3>
                         </div>
                         <p className="text-xs leading-relaxed opacity-95">
                             {profile.consumerAssurance}
                         </p>
+                        {!isUnaccredited && (
+                            <p className="text-[11px] opacity-80 border-t border-emerald-500/20 pt-2">
+                                Note: Visual seal recognition only identifies a graphic mark and does not confirm active factory-batch certification with this certifying body.
+                            </p>
+                        )}
                     </div>
 
                     {/* Legal Mandate & Statutory Basis */}

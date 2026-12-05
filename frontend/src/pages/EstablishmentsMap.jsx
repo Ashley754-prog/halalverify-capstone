@@ -95,37 +95,10 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
         }
     }, [initialSearchQuery]);
 
-    // User Geolocation
+    // User Geolocation (requested only on explicit "Find Near Me" click)
     const [userLocation, setUserLocation] = useState(null);
     const [isLocating, setIsLocating] = useState(false);
-
-    // Auto-detect user GPS silently on mount to compute distances & highlight nearest venue
-    useEffect(() => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const distToCenter = calculateDistanceKm(
-                    pos.coords.latitude,
-                    pos.coords.longitude,
-                    ZAMBOANGA_CENTER.lat,
-                    ZAMBOANGA_CENTER.lng
-                );
-                // If browser reports coordinates far outside Zamboanga City (e.g. ISP router in Dipolog, Cebu, Manila),
-                // ignore it so we don't skew distances or misplace user location
-                if (distToCenter && distToCenter > 70) {
-                    return;
-                }
-                setUserLocation({
-                    lat: pos.coords.latitude,
-                    lng: pos.coords.longitude,
-                });
-            },
-            () => {
-                // Silent fallback if user denies or GPS times out on initial load
-            },
-            { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
-        );
-    }, []);
+    const [isUsingSeedFallback, setIsUsingSeedFallback] = useState(false);
 
     // Modals & Previews
     const [selectedEstablishment, setSelectedEstablishment] = useState(null);
@@ -148,7 +121,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                     return key === 'needs_review' || key === 'pending_review';
                 }
                 if (selectedStatus === 'verified' || selectedStatus === 'halal_certified') {
-                    return key === 'verified' || key === 'for_renewal';
+                    return key === 'verified';
                 }
                 if (selectedStatus === 'muslim_owned') {
                     return key === 'muslim_owned' || key === 'community';
@@ -175,6 +148,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
             }));
             list.sort((a, b) => (a.distance_km || 999) - (b.distance_km || 999));
         }
+        setIsUsingSeedFallback(true);
         setEstablishments(list);
     }, [selectedStatus, userLocation]);
 
@@ -277,7 +251,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                         withCoords = withCoords.filter((e) => {
                             const cfg = getStatusConfig(e);
                             if (selectedStatus === 'verified' || selectedStatus === 'halal_certified') {
-                                return cfg.key === 'verified' || cfg.key === 'for_renewal';
+                                return cfg.key === 'verified';
                             }
                             if (selectedStatus === 'for_renewal') {
                                 return cfg.key === 'for_renewal';
@@ -307,6 +281,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                         }));
                         withCoords.sort((a, b) => (a.distance_km ?? 999) - (b.distance_km ?? 999));
                     }
+                    setIsUsingSeedFallback(false);
                     setEstablishments(withCoords);
                     return;
                 }
@@ -343,6 +318,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                         });
                     }
                     if (withCoords.length > 0) {
+                        setIsUsingSeedFallback(false);
                         setEstablishments(withCoords);
                         return;
                     }
@@ -423,13 +399,12 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
             (err) => {
                 console.warn('GPS location lookup error:', err);
                 setIsLocating(false);
-                setUserLocation(ZAMBOANGA_CENTER);
                 if (mapInstanceRef.current) {
                     mapInstanceRef.current.flyTo([ZAMBOANGA_CENTER.lat, ZAMBOANGA_CENTER.lng], 13);
                 }
                 setToast({
                     visible: true,
-                    message: 'Could not acquire precise GPS. Centered on Zamboanga City.',
+                    message: 'Could not acquire GPS location. Centered map on Zamboanga City.',
                     type: 'info',
                 });
             },
@@ -712,6 +687,11 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
 
     return (
         <div className="p-2 sm:p-4 md:p-5 flex-1 flex flex-col min-h-0 bg-slate-50 gap-1.5 sm:gap-2.5 overflow-hidden">
+            {isUsingSeedFallback && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 shrink-0">
+                    Offline Snapshot: Could not reach the live Halal registry. Displayed establishment records are cached snapshots and certification statuses may be outdated.
+                </div>
+            )}
             {/* Compact Filter & Search Toolbar with Integrated Module Title */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-2 sm:p-2.5 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-1.5 sm:gap-2 shrink-0">
                 {/* Search Bar - Row 1 below lg, right side on lg+ */}

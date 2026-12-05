@@ -151,7 +151,7 @@ export default function ProductContributionForm({
         <div className="space-y-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
           <div>
             <label className="block font-semibold text-slate-700 mb-1">
-              Certifying Body / Seal on Packaging <span className="text-emerald-600 font-normal text-[11px]">(For instant verification)</span>
+              Certifying Body / Seal on Packaging <span className="text-emerald-600 font-normal text-[11px]">(Helps speed up admin review)</span>
             </label>
             <select
               value={prodForm.certifying_body || ''}
@@ -159,10 +159,11 @@ export default function ProductContributionForm({
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
             >
               <option value="">Select Certifying Body (Shown on packaging)</option>
-              <option value="IDCP">IDCP (Islamic Da'wah Council of the Philippines)</option>
+              <option value="IDCP">IDCP (Islamic Da&apos;wah Council of the Philippines)</option>
               <option value="HDIP">HDIP (Halal Development Institute of the Philippines)</option>
+              <option value="UCZP">UCZP (Ulama Council of Zamboanga Peninsula)</option>
               <option value="NCMF">NCMF / DTI (National Halal Seal)</option>
-              <option value="PRIME">PRIME (Philippine Ulama Congress Organization / Prime)</option>
+              <option value="PRIME">PRIME (Prime Certification and Inspection Asia Pacific, Inc.)</option>
               <option value="HICCIP">HICCIP (Halal International Chamber of Commerce)</option>
               <option value="MMHCB">MMHCB (Muslim Mindanao Halal Certification Board)</option>
               <option value="BPCC">BPCC (Bangsamoro Consultative Council)</option>
@@ -176,6 +177,7 @@ export default function ProductContributionForm({
               <option value="JAKIM">JAKIM (Department of Islamic Development Malaysia)</option>
               <option value="MUIS">MUIS (Majlis Ugama Islam Singapura)</option>
               <option value="MUI">BPJPH / MUI (Indonesia)</option>
+              <option value="CICOT">CICOT (Central Islamic Council of Thailand)</option>
               <option value="OTHER">Other Accredited Body</option>
             </select>
           </div>
@@ -214,7 +216,7 @@ export default function ProductContributionForm({
       {/* Upload Product Package Photo */}
       <div>
         <label className="block font-semibold text-slate-700 mb-1">
-          Product Packaging Photo <span className="text-emerald-600 font-normal text-[11px]">(Required for Instant AI Verification)</span>
+          Product Packaging Photo <span className="text-emerald-600 font-normal text-[11px]">(Recommended for pre-screening &amp; review)</span>
         </label>
         <div className="rounded-xl border-2 border-dashed border-slate-200 p-4 text-center hover:border-emerald-500 transition">
           {prodForm.image_url ? (

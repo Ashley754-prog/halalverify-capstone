@@ -333,6 +333,10 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                 </div>
               </div>
 
+              <p className="text-[11px] text-slate-500 text-center leading-relaxed px-1">
+                By creating an account, you consent to account and scan-history storage under the Philippine Data Privacy Act (RA 10173). Label scans are processed via Google Gemini Vision OCR with RapidOCR failover.
+              </p>
+
               {/* Guest Access Option */}
               <div className="pt-2 border-t border-slate-100">
                 <button

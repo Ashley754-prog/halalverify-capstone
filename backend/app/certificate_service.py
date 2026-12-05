@@ -547,16 +547,13 @@ def validate_certificate_result(extracted_certificate: dict, establishments=None
 
     expected_name = establishment.get("name") or ""
     extracted_name = result.get("establishmentName") or ""
-    name_score = fuzzy_match_score(extracted_name, expected_name) if extracted_name and expected_name else 0
-    name_matches = (
-        not extracted_name
-        or extracted_name == "Not detected"
-        or names_are_similar(extracted_name, expected_name)
-    )
+    has_extracted_name = bool(extracted_name and extracted_name != "Not detected")
+    name_score = fuzzy_match_score(extracted_name, expected_name) if has_extracted_name and expected_name else 0
+    name_matches = has_extracted_name and names_are_similar(extracted_name, expected_name)
 
     est_status = (establishment.get("halal_status") or "").strip().lower()
 
-    if not name_matches:
+    if has_extracted_name and not name_matches:
         status = "Invalid"
         note = (
             f"Certificate number belongs to {expected_name} in the registry, "
@@ -575,20 +572,30 @@ def validate_certificate_result(extracted_certificate: dict, establishments=None
             if expiry_date
             else "Certificate matched the HalalVerify registry, but its certification status is expired."
         )
+    elif est_status == "for_renewal":
+        status = "For Renewal"
+        note = (
+            "Certificate matched the local registry, but this establishment's certification is currently flagged for renewal. "
+            "Confirm an active renewed certificate directly with the issuing authority."
+        )
     elif est_status in ("needs_review", "pending_review", "pending_verification", "pending"):
         status = "Unverified"
         note = "This establishment's certification record is currently pending verification in the HalalVerify registry."
-    elif match_confidence and match_confidence < 0.85:
-        status = "Valid"
+    elif not has_extracted_name:
+        status = "Unverified"
         note = (
-            "Certificate matched the registry via OCR. "
-            "Confirm physical details on the displayed certificate."
+            "Certificate number matched a local registry record, but the establishment name could not be read from the photo. "
+            "Retake a clearer photo showing the full certificate header and establishment name."
+        )
+    elif match_confidence and match_confidence < 0.85:
+        status = "Unverified"
+        note = (
+            "Partial OCR match against the local registry (low match confidence). "
+            "Retake a sharper photo or confirm details directly with the issuing Halal Certifying Body."
         )
     else:
         status = "Valid"
-        note = "Certificate matches the HalalVerify registry and is currently active."
-        if est_status == "for_renewal":
-            note += " Notice: Establishment certification is flagged for renewal."
+        note = "Certificate text matches an active record in HalalVerify's local registry (advisory lookup only)."
 
     if low_confidence_note:
         note += low_confidence_note

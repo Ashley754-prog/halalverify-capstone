@@ -274,7 +274,7 @@ export default function ProductCard({
                                             ? `${isExpired ? 'Expired' : 'Valid until'} ${formatPlainCalendarDate(product.expiry_date, 'short') || formatShortExpiryDate(product.expiry_date)}`
                                             : product.certificate_no
                                             ? `Cert # ${product.certificate_no}`
-                                            : 'Verified Registry Record'}
+                                            : 'No Certificate Date on File'}
                                     </span>
                                 </>
                             )}

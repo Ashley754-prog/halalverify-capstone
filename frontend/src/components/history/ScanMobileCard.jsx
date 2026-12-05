@@ -1,6 +1,7 @@
-import { ScanSearch, FileText, Clock, ChevronRight, CheckCircle2, AlertTriangle, XCircle, ShieldCheck } from 'lucide-react';
+import { ScanSearch, FileText, Clock, ChevronRight, CheckCircle2, AlertTriangle, XCircle, ShieldCheck, Info } from 'lucide-react';
 import VerdictBadge from './VerdictBadge';
-import { getFlaggedItems, getConfidencePct, formatDate, hasRecognizedLogo } from './scanHistoryUtils';
+import { getFlaggedItems, getConfidencePct, formatDate, hasRecognizedLogo, isCertificateMode } from './scanHistoryUtils';
+import { simplifyStatus } from '../../utils/textFormatters';
 
 export const ScanMobileCard = ({ item, onClick }) => {
     const flagged = getFlaggedItems(item);
@@ -8,6 +9,9 @@ export const ScanMobileCard = ({ item, onClick }) => {
     const remainingFlagged = flagged.length - 2;
     const confPct = getConfidencePct(item.confidence);
     const hasLogo = hasRecognizedLogo(item);
+    const isCert = isCertificateMode(item.mode);
+    const normVerdict = simplifyStatus(item.verdict).toLowerCase();
+    const isCleanLabel = !isCert && (normVerdict === 'halal' || normVerdict === 'green');
 
     return (
         <div
@@ -37,10 +41,10 @@ export const ScanMobileCard = ({ item, onClick }) => {
                 <h4 className="font-bold text-slate-900 text-sm line-clamp-1 group-hover:text-emerald-700 transition">
                     {item.image_name || (item.mode === 'label' ? 'Product Label Scan' : 'Certificate Scan')}
                 </h4>
-                {item.detected_logo && (
+                {hasLogo && item.detected_logo && (
                     <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
                         <ShieldCheck size={12} className="text-emerald-600 shrink-0" />
-                        <span className="truncate">Certifier: <strong>{item.detected_logo}</strong></span>
+                        <span className="truncate">Detected Seal: <strong>{item.detected_logo}</strong></span>
                     </p>
                 )}
             </div>
@@ -71,10 +75,20 @@ export const ScanMobileCard = ({ item, onClick }) => {
                             </span>
                         )}
                     </div>
-                ) : (
+                ) : isCleanLabel ? (
                     <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-medium">
                         <CheckCircle2 size={12} className="shrink-0 text-emerald-600" />
-                        <span>All detected ingredients verified compliant</span>
+                        <span>No prohibited additives detected (advisory)</span>
+                    </div>
+                ) : isCert ? (
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-600 font-medium">
+                        <Info size={12} className="shrink-0 text-slate-400" />
+                        <span>Registry certificate lookup record</span>
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-600 font-medium">
+                        <Info size={12} className="shrink-0 text-slate-400" />
+                        <span>Tap to review screening details</span>
                     </div>
                 )}
             </div>

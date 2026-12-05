@@ -18,8 +18,16 @@ export const getRawResult = (item) => {
 export const hasRecognizedLogo = (item) => {
     if (!item) return false;
     const raw = getRawResult(item);
-    if (raw?.logoDetected) return true;
+    if (raw?.isInvalidLogo) return false;
     const logoStr = (item.detected_logo || '').trim().toLowerCase();
+    if (
+        logoStr.includes('unrecognized') ||
+        logoStr.includes('counterfeit') ||
+        logoStr.includes('invalid')
+    ) {
+        return false;
+    }
+    if (raw?.logoDetected) return true;
     if (!logoStr) return false;
     if (
         logoStr.includes('not detected') ||
@@ -142,5 +150,5 @@ export const VERDICT_FILTERS = [
     { id: 'halal', label: 'Clean / Valid' },
     { id: 'doubtful', label: 'Doubtful' },
     { id: 'unverified', label: 'Unverified' },
-    { id: 'prohibited', label: 'Prohibited' },
+    { id: 'prohibited', label: 'Flagged / Expired' },
 ];

@@ -187,7 +187,7 @@ export default function EstablishmentDetailModal({
                         </p>
                         <div className="text-[10px] text-slate-400 flex items-center gap-1 pt-1">
                             <ShieldCheck size={11} className="text-slate-400 shrink-0" />
-                            <span>Source: {establishment.source || (establishment.submitter_role === 'owner' ? 'Business Owner Submission' : 'Official Halal Registry')}</span>
+                            <span>Source: {establishment.source || (establishment.submitter_role === 'owner' ? 'Business Owner Submission' : 'Directory Record (Source Unspecified)')}</span>
                         </div>
                     </div>
                 </div>
@@ -418,7 +418,7 @@ export default function EstablishmentDetailModal({
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
                                     <Package size={12} className="text-emerald-700" />
-                                    Certified Products ({linkedProducts.length})
+                                    Listed Products &amp; Offerings ({linkedProducts.length})
                                 </span>
                                 <span className="text-[10px] text-emerald-800/80 font-medium">
                                     Sold / Made Here

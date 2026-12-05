@@ -91,13 +91,12 @@ export const Settings = () => {
 
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 flex-1 max-w-5xl mx-auto w-full">
-            {toast.visible && (
-                <Toast
-                    message={toast.message}
-                    type={toast.type}
-                    onClose={() => setToast({ visible: false, message: '', type: 'info' })}
-                />
-            )}
+            <Toast
+                visible={toast.visible}
+                message={toast.message}
+                type={toast.type}
+                onClose={() => setToast({ visible: false, message: '', type: 'info' })}
+            />
 
             {/* Header Title */}
             <div className="border-b border-slate-200 pb-4">
@@ -168,11 +167,11 @@ export const Settings = () => {
 
             {/* Section 2: Architecture Overview */}
             <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
-                <h3 className="text-sm sm:text-base font-bold text-slate-800">Cloud Database &amp; Model Architecture</h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                    Product and establishment searches connect to the Supabase PostgreSQL cloud database holding our curated registry of verified food products, local establishments, accredited Halal certifying bodies, and screened additives.
-                    Optical barcode reading, ingredient parsing, and Halal logo localization run through the high-performance YOLOv8-Nano and RapidOCR (ONNX Runtime) microservice.
-                </p>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-800">Cloud Database, Vision Pipeline &amp; Privacy</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        Product and establishment searches connect to the Supabase PostgreSQL/PostGIS cloud database holding our curated registry of food products, local establishments, certifying bodies, and 135 screened additives.
+                        Halal seal localization runs via YOLOv8-Nano (ONNX Runtime) on our FastAPI backend, while ingredient text extraction uses Google Gemini Vision Cloud API as the primary reader with server-side RapidOCR (ONNX) failover during outages. Scanned photos are transmitted over HTTPS for processing and are not persisted as files on the server.
+                    </p>
             </div>
 
             {/* Section 3: About / Capstone Info */}

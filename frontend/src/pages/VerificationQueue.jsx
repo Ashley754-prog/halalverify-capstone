@@ -502,7 +502,7 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
     const executeAutoVerifyAll = async () => {
         try {
             setAutoVerifyingAll(true);
-            const res = await authFetch(`${API_BASE_URL}/api/v1/admin/auto-verify-all?auto_approve=true`, {
+            const res = await authFetch(`${API_BASE_URL}/api/v1/admin/auto-verify-all?auto_approve=false`, {
                 method: 'POST',
             });
             if (res.ok) {
@@ -532,6 +532,25 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
         if (!status) {
             setToast({ visible: true, message: 'Select a verification tier before approving.', type: 'error' });
             return;
+        }
+        if (status.toLowerCase() === 'verified') {
+            if (!selectedHcbId || !certNumber?.trim() || !expiryDate) {
+                setToast({
+                    visible: true,
+                    message: 'Certifying Body, Certificate Number, and Expiry Date are required to approve as Halal Certified.',
+                    type: 'error',
+                });
+                return;
+            }
+            const todayIso = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+            if (expiryDate.slice(0, 10) < todayIso) {
+                setToast({
+                    visible: true,
+                    message: 'Cannot approve as Halal Certified with an expired certificate date.',
+                    type: 'error',
+                });
+                return;
+            }
         }
         const estId = inspectingItem.id;
 

@@ -180,8 +180,8 @@ export const ScanDetailModal = ({ scan, onClose }) => {
         <Modal
             isOpen={!!scan}
             onClose={onClose}
-            title="Scan Inspection Audit"
-            description={`Audit record for ${scan.image_name || 'scanned item'}`}
+            title="Advisory Scan Record"
+            description={`Screening record for ${scan.image_name || 'scanned item'}`}
             size="lg"
             footer={
                 <button
@@ -339,20 +339,28 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                     </div>
                 )}
 
-                {/* 6. Flagged Additives & Risks */}
+                {/* 6. Flagged Additives & Risks (Label scans only) */}
+                {!isCertScan && (
                 <div>
                     <div className="flex items-center justify-between mb-2">
                         <h4 className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
                             <AlertTriangle size={14} className="text-amber-500 shrink-0" />
-                            Flagged Additives & Risks ({flagged.length})
+                            Flagged Additives &amp; Risks ({flagged.length})
                         </h4>
                     </div>
 
                     {flagged.length === 0 ? (
-                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs text-emerald-800 flex items-center gap-2">
-                            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                            <span>No prohibited or doubtful food additives found in this scan.</span>
-                        </div>
+                        isHalal ? (
+                            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs text-emerald-800 flex items-center gap-2">
+                                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                                <span>No prohibited or doubtful food additives found in this scan (advisory check).</span>
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 flex items-center gap-2">
+                                <Info size={16} className="text-slate-400 shrink-0" />
+                                <span>No additive breakdown available for this {simplified.toLowerCase()} scan.</span>
+                            </div>
+                        )
                     ) : (
                         <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
                             {flagged.map((f, i) => {
@@ -403,6 +411,12 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                         </div>
                     )}
                 </div>
+                )}
+
+                {/* Advisory Disclaimer */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-[11px] text-slate-600 leading-relaxed">
+                    <strong className="text-slate-800">Advisory Screening Notice:</strong> Saved scan records reflect automated OCR and logo screening at the time of capture and do not constitute official Halal certification from an accredited certifying body.
+                </div>
 
                 {/* 7. Collapsible Scan Processing Details & Scanned Text */}
                 <div className="border border-slate-200 rounded-xl overflow-hidden text-xs">
@@ -431,7 +445,7 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                                     <span className="text-slate-400 block font-medium">Text Recognition</span>
                                     <span className="font-bold text-slate-800 text-xs truncate block">
-                                        {raw?.ocrEngine ? 'Optical AI Scanner' : 'Standard Scanner'}
+                                        {raw?.ocrEngine || 'Gemini Vision / RapidOCR'}
                                     </span>
                                 </div>
                             </div>
@@ -478,7 +492,7 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                 {/* 9. Audit Identifier Footer */}
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                     <span className="flex items-center gap-1">
-                        Audit ID: <span className="font-mono text-slate-600">#{String(scan.id)}</span>
+                        Scan ID: <span className="font-mono text-slate-600">#{String(scan.id)}</span>
                     </span>
                     <button
                         type="button"

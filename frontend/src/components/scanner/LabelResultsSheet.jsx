@@ -59,12 +59,15 @@ export const LabelResultsSheet = ({
 
 
     const displayedLogoSrc = resolveReferenceLogoSrc(scanResult);
+    const hasInvalidSeal = Boolean(scanResult?.isInvalidLogo);
+    const hasAmbiguousSeal = Boolean(scanResult?.logoDetected && !hasInvalidSeal && scanResult?.isAmbiguousHcb);
     const hasVerifiedSeal = Boolean(
         scanResult?.logoDetected &&
-        !scanResult?.isInvalidLogo &&
-        !scanResult?.isAmbiguousHcb &&
+        !hasInvalidSeal &&
+        !hasAmbiguousSeal &&
         Number(scanResult?.logoConfidence || 0) >= 35
     );
+    const showSealHero = hasInvalidSeal || hasAmbiguousSeal || hasVerifiedSeal;
 
     const handleTouchStart = (e) => {
         setTouchStartY(e.touches[0].clientY);
@@ -245,7 +248,7 @@ export const LabelResultsSheet = ({
                     ) : !isLoading && scanResult ? (
                         <div className="space-y-3">
                             {/* 1. Certifying Body / Halal Seal Hero Card (Placed #1 ABOVE Halal Status per Mock Defense revision) */}
-                            {hasVerifiedSeal ? (
+                            {showSealHero ? (
                                 <div
                                     role="button"
                                     tabIndex={0}
@@ -257,8 +260,10 @@ export const LabelResultsSheet = ({
                                         }
                                     }}
                                     className={`relative overflow-hidden rounded-2xl border p-4 flex items-center gap-3.5 transition cursor-pointer select-none group focus:outline-hidden focus:ring-2 ${
-                                        scanResult.isInvalidLogo
+                                        hasInvalidSeal
                                             ? 'bg-gradient-to-br from-red-950/70 via-slate-900 to-slate-900 border-red-500/40 hover:border-red-400/70 focus:ring-red-400'
+                                            : hasAmbiguousSeal
+                                            ? 'bg-gradient-to-br from-amber-950/60 via-slate-900 to-slate-900 border-amber-500/40 hover:border-amber-400/70 focus:ring-amber-400'
                                             : 'bg-gradient-to-br from-emerald-950/50 via-slate-800/90 to-slate-900 border-emerald-500/35 hover:border-emerald-400/60 shadow-lg shadow-emerald-950/20 focus:ring-emerald-400'
                                     }`}
                                     aria-label={`View authority details for ${scanResult.logoBody || 'Certifying Body'}`}
@@ -267,12 +272,14 @@ export const LabelResultsSheet = ({
                                     <div className="relative shrink-0">
                                         <div
                                             className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 flex items-center justify-center shadow-md ${
-                                                scanResult.isInvalidLogo
+                                                hasInvalidSeal
                                                     ? 'bg-gradient-to-b from-red-400 to-red-600 ring-4 ring-red-500/15'
+                                                    : hasAmbiguousSeal
+                                                    ? 'bg-gradient-to-b from-amber-400 to-amber-600 ring-4 ring-amber-500/15'
                                                     : 'bg-gradient-to-b from-emerald-400 to-emerald-600 ring-4 ring-emerald-500/15'
                                             }`}
                                         >
-                                            {displayedLogoSrc ? (
+                                            {displayedLogoSrc && !hasInvalidSeal ? (
                                                 <div className="w-full h-full rounded-full overflow-hidden bg-white p-1 flex items-center justify-center">
                                                     <img
                                                         src={displayedLogoSrc}
@@ -282,8 +289,10 @@ export const LabelResultsSheet = ({
                                                 </div>
                                             ) : (
                                                 <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
-                                                    {scanResult.isInvalidLogo ? (
+                                                    {hasInvalidSeal ? (
                                                         <ShieldAlert size={28} className="text-red-400" />
+                                                    ) : hasAmbiguousSeal ? (
+                                                        <AlertTriangle size={26} className="text-amber-400" />
                                                     ) : (
                                                         <ShieldCheck size={28} className="text-emerald-400" />
                                                     )}
@@ -292,10 +301,14 @@ export const LabelResultsSheet = ({
                                         </div>
                                         <div
                                             className={`absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-900 ${
-                                                scanResult.isInvalidLogo ? 'bg-red-500 text-white' : 'bg-emerald-500 text-slate-950'
+                                                hasInvalidSeal
+                                                    ? 'bg-red-500 text-white'
+                                                    : hasAmbiguousSeal
+                                                    ? 'bg-amber-500 text-slate-950'
+                                                    : 'bg-emerald-500 text-slate-950'
                                             }`}
                                         >
-                                            {scanResult.isInvalidLogo ? <ShieldAlert size={11} /> : <CheckCircle2 size={12} strokeWidth={3} />}
+                                            {hasInvalidSeal ? <ShieldAlert size={11} /> : hasAmbiguousSeal ? <AlertTriangle size={11} /> : <CheckCircle2 size={12} strokeWidth={3} />}
                                         </div>
                                     </div>
 
@@ -303,7 +316,7 @@ export const LabelResultsSheet = ({
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <div className="flex items-center justify-between gap-1">
                                             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block truncate">
-                                                Certifying Body
+                                                {hasInvalidSeal ? 'Unrecognized / Suspect Mark' : hasAmbiguousSeal ? 'Unconfirmed Seal Graphic' : 'Detected Seal Graphic'}
                                             </span>
                                             <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 transition shrink-0">
                                                 <span>View Profile</span>
@@ -311,20 +324,24 @@ export const LabelResultsSheet = ({
                                             </span>
                                         </div>
                                         <strong className="text-white font-bold text-sm sm:text-base leading-snug block break-words group-hover:text-emerald-200 transition">
-                                            {formatCertifierHeading(scanResult.logoBody).name}
+                                            {hasInvalidSeal
+                                                ? 'Unrecognized / Suspected Counterfeit Logo'
+                                                : formatCertifierHeading(scanResult.logoBody).name}
                                         </strong>
                                         {scanResult.logoConfidence > 0 && (
                                             <div className="pt-0.5">
                                                 <span
                                                     className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                                                        scanResult.isInvalidLogo
+                                                        hasInvalidSeal
                                                             ? 'text-red-200 bg-red-900/60 border-red-500/40'
+                                                            : hasAmbiguousSeal
+                                                            ? 'text-amber-200 bg-amber-900/50 border-amber-500/40'
                                                             : 'text-emerald-300 bg-emerald-950/80 border-emerald-500/35'
                                                     }`}
                                                 >
-                                                    {scanResult.isInvalidLogo ? (
-                                                        <span>Unrecognized Logo · {scanResult.logoConfidence}% Match</span>
-                                                    ) : scanResult.isAmbiguousHcb ? (
+                                                    {hasInvalidSeal ? (
+                                                        <span>Unaccredited / Invalid Logo · {scanResult.logoConfidence}% Match</span>
+                                                    ) : hasAmbiguousSeal ? (
                                                         <span>Halal Logo · Certifier Unclear</span>
                                                     ) : formatCertifierHeading(scanResult.logoBody).isForeign ? (
                                                         <span>Recognized Foreign Seal · {scanResult.logoConfidence}% Match</span>
@@ -395,6 +412,9 @@ export const LabelResultsSheet = ({
                                     <p className="text-xs opacity-90 leading-snug">
                                         {simplifyHalalText(scanResult.analysisSummary || scanResult.riskLevel)}
                                     </p>
+                                    <p className="text-[11px] opacity-75 pt-0.5">
+                                        Advisory screening only — does not substitute for official HCB certification.
+                                    </p>
                                 </div>
                                 <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-black/30 border border-white/10 shrink-0">
                                     {scanResult.verdict === 'Green' ? (
@@ -409,19 +429,19 @@ export const LabelResultsSheet = ({
                                 </div>
                             </div>
 
-                            {/* Product Context Card (Detected Brand or Catalog Match) */}
-                            {scanResult.matchedProduct?.name && (
+                            {/* Product Context Card (Only shown on clean/unverified scans, never contradicting Red/Yellow alerts) */}
+                            {scanResult.matchedProduct?.name && scanResult.verdict !== 'Red' && scanResult.verdict !== 'Yellow' && (
                                 <div className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-200">
                                     <div className="min-w-0">
                                         <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
-                                            Catalog Reference Match
+                                            Possible Catalog Match
                                         </span>
                                         <p className="font-bold text-white truncate">
                                             {scanResult.matchedProduct.brand ? `${scanResult.matchedProduct.brand} — ` : ''}{scanResult.matchedProduct.name}
                                         </p>
                                     </div>
-                                    <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-500/35 px-2 py-0.5 rounded-full shrink-0">
-                                        Verified in Catalog
+                                    <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-500/35 px-2 py-0.5 rounded-full shrink-0">
+                                        In Local Catalog
                                     </span>
                                 </div>
                             )}

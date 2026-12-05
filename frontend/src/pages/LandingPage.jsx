@@ -602,21 +602,14 @@ export default function LandingPage({ onViewChange, userRole }) {
                 cfg.key !== 'relocated'
               );
             });
-            const aldznisa = approvedEstablishments.find((e) => e.name.toLowerCase().includes('aldznisa')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[0];
-            const alHalal = approvedEstablishments.find((e) => e.name.toLowerCase().includes('al halal')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[1];
-            const andys = approvedEstablishments.find((e) => e.name.toLowerCase().includes('andy')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[2];
+            const aldznisa = approvedEstablishments.find((e) => e.name.toLowerCase().includes('aldznisa'));
+            const alHalal = approvedEstablishments.find((e) => e.name.toLowerCase().includes('al halal'));
+            const andys = approvedEstablishments.find((e) => e.name.toLowerCase().includes('andy'));
             const antiens = approvedEstablishments.find((e) => e.name.toLowerCase().includes('antiens'));
-            const bambas = approvedEstablishments.find((e) => e.name.toLowerCase().includes('bambas')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[4];
-            const bandit = approvedEstablishments.find((e) => e.name.toLowerCase().includes('bandit')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[5];
-            const bayTalMal = approvedEstablishments.find((e) => e.name.toLowerCase().includes('bay tal mal')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[6];
-            const chickNCow = approvedEstablishments.find((e) => e.name.toLowerCase().includes('chick n')) ||
-              INITIAL_RECENT_ESTABLISHMENTS[7];
+            const bambas = approvedEstablishments.find((e) => e.name.toLowerCase().includes('bambas'));
+            const bandit = approvedEstablishments.find((e) => e.name.toLowerCase().includes('bandit'));
+            const bayTalMal = approvedEstablishments.find((e) => e.name.toLowerCase().includes('bay tal mal'));
+            const chickNCow = approvedEstablishments.find((e) => e.name.toLowerCase().includes('chick n'));
             const rest = approvedEstablishments.filter((e) =>
               !e.name.toLowerCase().includes('aldznisa') &&
               !e.name.toLowerCase().includes('al halal') &&
@@ -804,7 +797,7 @@ export default function LandingPage({ onViewChange, userRole }) {
             <button
               type="button"
               onClick={() => handleOpenContribution('establishment')}
-              className="hidden xl:flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAF3ED] px-3 xl:px-3.5 py-1.5 min-h-9 text-xs xl:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 hover:text-emerald-900 transition active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAF3ED] px-3 xl:px-3.5 py-1.5 min-h-9 text-xs xl:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 hover:text-emerald-900 transition active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
               title="Add an establishment or food place"
             >
               <Plus size={14} strokeWidth={2.5} className="text-emerald-800" />
@@ -1090,7 +1083,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#EAF3ED] text-emerald-800 border border-emerald-200">
-                            {p.status || 'Halal'}
+                            {p.status || 'Status Unconfirmed'}
                           </span>
                         </div>
                       ))}
@@ -1110,7 +1103,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200">
-                            {e.halal_status || 'Verified'}
+                            {getStatusConfig(e).label}
                           </span>
                         </button>
                       ))}
@@ -1264,7 +1257,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                         </p>
                         <h3 className="mt-1 line-clamp-2 text-sm font-bold text-[#17251F]">{product.name}</h3>
                         <p className="mt-1 text-[10px] font-semibold text-emerald-800">
-                          {product.certifying_bodies?.name || (product.certificate_no ? `Certificate ${product.certificate_no}` : 'Halal certified')}
+                          {product.certifying_bodies?.name || (product.certificate_no ? `Certificate ${product.certificate_no}` : 'Registry entry')}
                         </p>
                         <button
                           type="button"
@@ -1478,7 +1471,10 @@ export default function LandingPage({ onViewChange, userRole }) {
         </div>
       </section>
 
-      <section className="relative bg-white px-4 py-12 sm:py-16 border-b border-[#DCE7E0]">
+      <section
+        id="how-it-works"
+        className="relative bg-white px-4 py-12 sm:py-16 border-b border-[#DCE7E0] scroll-mt-16 sm:scroll-mt-20"
+      >
         {/* Authentic Light-Mode Scan Walkthrough Preview */}
         <div className="max-w-5xl mx-auto">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

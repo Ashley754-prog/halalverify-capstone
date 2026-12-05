@@ -317,7 +317,7 @@ export default function AnalyticsSurveillanceSections({
                                 </p>
                             </div>
                             <span className="text-[11px] font-mono font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                {reports.resolution_rate}% Resolved
+                                {reports.resolution_rate}% Closed
                             </span>
                         </div>
 
@@ -352,9 +352,9 @@ export default function AnalyticsSurveillanceSections({
                     </div>
 
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>Resolution metric</span>
+                        <span>Closure breakdown</span>
                         <span className="font-mono font-medium text-slate-700">
-                            {reports.resolved_count} resolved • {reports.open_count} open audit
+                            {reports.resolved_count} resolved • {reports.dismissed_count || 0} dismissed • {reports.open_count} open
                         </span>
                     </div>
                 </div>

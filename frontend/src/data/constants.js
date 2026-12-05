@@ -191,7 +191,7 @@ export const ESTABLISHMENT_HALAL_TIERS = [
     id: 'muslim_owned',
     category: 'community',
     label: 'Muslim-Owned',
-    description: '100% Halal Muslim-owned kitchen, carinderia, or bakery without formal 3rd-party certificate.',
+    description: 'Self-declared Muslim-owned kitchen, carinderia, or bakery without formal 3rd-party HCB certification.',
     badge: 'Muslim-Owned',
     color: 'sky',
   },

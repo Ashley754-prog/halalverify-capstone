@@ -228,6 +228,47 @@ def verify_establishment(
     elif status_clean == "verified":
         update_fields["halal_tier"] = "halal_certified"
 
+    # Enforce mandatory HCB certificate credentials when approving as Formally Halal Certified
+    effective_tier = update_fields.get("halal_tier")
+    if db_status == "verified" and effective_tier == "halal_certified":
+        existing_est = {}
+        try:
+            cur_res = (
+                supabase.table("establishments")
+                .select("certifying_body_id, certificate_number, expiry_date")
+                .eq("id", establishment_id)
+                .maybe_single()
+                .execute()
+            )
+            existing_est = cur_res.data or {}
+        except Exception:
+            existing_est = {}
+
+        eff_hcb = update_fields.get("certifying_body_id") or existing_est.get("certifying_body_id")
+        eff_cert_no = update_fields.get("certificate_number") or existing_est.get("certificate_number")
+        eff_expiry = update_fields.get("expiry_date") or existing_est.get("expiry_date")
+        missing_fields = []
+        if not eff_hcb:
+            missing_fields.append("certifying body")
+        if not eff_cert_no or not str(eff_cert_no).strip():
+            missing_fields.append("certificate number")
+        if not eff_expiry or not str(eff_expiry).strip():
+            missing_fields.append("expiry date")
+        if missing_fields:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Cannot approve as Halal Certified without: {', '.join(missing_fields)}.",
+            )
+        try:
+            manila_today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+            if datetime.date.fromisoformat(str(eff_expiry).strip()[:10]) < manila_today:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Cannot approve as Halal Certified with an expired certificate date.",
+                )
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Invalid certificate expiry date format (YYYY-MM-DD required).")
+
     if payload.menu_highlights is not None:
         cleaned_dishes = [d.strip() for d in payload.menu_highlights if isinstance(d, str) and d.strip()]
         update_fields["menu_highlights"] = cleaned_dishes
@@ -530,7 +571,7 @@ def resolve_issue_report(
         est_id = resolved_report["establishment_id"]
         try:
             supabase.table("establishments").update({
-                "halal_status": "flagged",
+                "halal_status": "suspended",
                 "verified_at": None,
                 "verified_by": None,
                 "admin_notes": f"Suspended via report #{report_id}: {payload.resolution_notes or ''}",
@@ -600,7 +641,7 @@ def get_analytics_trends(
                 supabase.table("scan_history")
                 .select("verdict, created_at, raw_result")
                 .order("created_at", desc=True)
-                .limit(500)
+                .limit(5000)
             )
             if cutoff_iso:
                 q = q.gte("created_at", cutoff_iso)
@@ -733,12 +774,25 @@ def get_analytics_trends(
 
 
 @router.get("/analytics/reports-summary")
-def get_reports_summary(user: dict = Depends(require_admin)):
+def get_reports_summary(
+    interval: Optional[str] = "weekly",
+    user: dict = Depends(require_admin),
+):
     """
-    Returns summaries of pending vs. resolved flags and user reports nationwide/Zamboanga.
+    Returns summaries of pending vs. resolved flags and user reports for the selected reporting window.
     """
     try:
-        rep_res = supabase.table("issue_reports").select("status, resolution_notes, issue_type").execute()
+        interval_key = (interval or "weekly").strip().lower()
+        cutoff_iso = None
+        if interval_key == "daily":
+            cutoff_iso = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).isoformat()
+        elif interval_key == "weekly":
+            cutoff_iso = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=30)).isoformat()
+
+        rep_query = supabase.table("issue_reports").select("status, resolution_notes, issue_type, created_at")
+        if cutoff_iso:
+            rep_query = rep_query.gte("created_at", cutoff_iso)
+        rep_res = rep_query.execute()
         reports = rep_res.data or []
 
         total = len(reports)

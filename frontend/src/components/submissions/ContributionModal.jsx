@@ -441,8 +441,8 @@ export default function ContributionModal({
   const nextStepMessage = isAutoApproved
     ? 'Published live to the public registry.'
     : currentTierKey === 'halal_certified'
-      ? 'Pending Halal Certifying Body credential verification by Admin.'
-      : 'Pending administrative moderation before public listing.';
+      ? 'Pending moderator review of uploaded certificate details.'
+      : 'Pending moderator review before public listing.';
 
   return (
     <Modal

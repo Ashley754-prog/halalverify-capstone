@@ -346,8 +346,7 @@ export const HCB_DIRECTORY = {
         category: 'Local & Regional HCB',
         country: 'Philippines',
         flag: '🇵🇭',
-        status: 'Accredited',
-        statusBadge: 'Local Zamboanga Council (Ordinance No. 489)',
+        status: 'Local Council (Non-NCMF Listed)',
         founded: 'Local Council',
         headquarters: 'Zamboanga City (Region IX)',
         legalMandate: 'Zamboanga City local Ulama Halal certification authority recognized under City Ordinance No. 489. Note: Not included in the 12-body NCMF-accredited slide list provided by NCMF Region IX.',
@@ -765,7 +764,7 @@ export const UNACCREDITED_MARK_PROFILE = {
  * Resolves the full HCB Profile from a scanResult or search string
  */
 export function getHcbProfile(scanResultOrCode) {
-    if (!scanResultOrCode) return GENERIC_RECOGNIZED_SEAL_PROFILE;
+    if (!scanResultOrCode) return UNACCREDITED_MARK_PROFILE;
 
     if (typeof scanResultOrCode === 'string') {
         const needle = scanResultOrCode.trim().toUpperCase();
@@ -775,10 +774,7 @@ export function getHcbProfile(scanResultOrCode) {
                 return profile;
             }
         }
-        if (needle.includes('INVALID') || needle.includes('UNACCREDITED') || needle.includes('COUNTERFEIT')) {
-            return UNACCREDITED_MARK_PROFILE;
-        }
-        return GENERIC_RECOGNIZED_SEAL_PROFILE;
+        return UNACCREDITED_MARK_PROFILE;
     }
 
     const scanResult = scanResultOrCode;
@@ -864,7 +860,7 @@ export function getHcbProfile(scanResultOrCode) {
         return HCB_DIRECTORY.CICOT;
     }
 
-    return GENERIC_RECOGNIZED_SEAL_PROFILE;
+    return UNACCREDITED_MARK_PROFILE;
 }
 
 export const CERTIFIER_LOGO_MAP = [
