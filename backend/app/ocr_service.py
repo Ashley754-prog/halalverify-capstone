@@ -2,6 +2,7 @@ import base64
 import binascii
 import gc
 import logging
+import os
 import re
 from io import BytesIO
 
@@ -121,8 +122,12 @@ def extract_roi_crop_text(crop_image: Image.Image) -> str:
     """
     Runs fast local RapidOCR on a high-resolution YOLOv8 logo bounding-box crop,
     combining upright enhanced OCR and polar-unwrapped rim strips for circular seals.
+    Skipped when GEMINI_API_KEY is active (Stage 3B uses 0-MB cloud Gemini crop OCR
+    so 512MB cloud containers never OOM by loading RapidOCR alongside YOLOv8).
     """
     if crop_image is None:
+        return ""
+    if os.getenv("GEMINI_API_KEY", "").strip() and os.getenv("ENABLE_LOCAL_CROP_OCR", "false").lower() not in ("true", "1", "yes"):
         return ""
     try:
         engine = get_rapid_ocr()
@@ -371,15 +376,19 @@ def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
     return {"has_visual_seal": False, "seal_text": ""}
 
 
-def extract_text_with_gemini(image_base64: str) -> str:
+def _extract_text_with_gemini_status(image_base64: str) -> tuple[bool, str]:
+    """
+    Returns (cloud_succeeded, extracted_text).
+    When Gemini responds cleanly that no readable text exists, returns (True, "")
+    so 512MB cloud containers do not unnecessarily load local RapidOCR and OOM.
+    """
     import json
-    import os
     import urllib.request
     from io import BytesIO
 
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return ""
+        return False, ""
 
     try:
         pil_img = safe_load_pil_image(image_base64)
@@ -432,39 +441,46 @@ def extract_text_with_gemini(image_base64: str) -> str:
                     candidates = data.get("candidates", [])
                     if candidates:
                         parts = candidates[0].get("content", {}).get("parts", [])
-                        if parts:
-                            extracted = parts[0].get("text", "").strip()
-                            if extracted and len(extracted) > 3:
-                                # Check if the response is conversational filler indicating no text was found
-                                lower_text = extracted.lower()
-                                no_text_phrases = [
-                                    "no readable text",
-                                    "no text visible",
-                                    "no text found",
-                                    "no text is visible",
-                                    "no visible text",
-                                    "there is no text",
-                                    "there is no readable text",
-                                    "there is no packaging",
-                                    "no packaging",
-                                    "nothing visible",
-                                    "unable to read text",
-                                    "cannot read any text",
-                                    "no text could be",
-                                ]
-                                if any(phrase in lower_text for phrase in no_text_phrases) and len(extracted) < 160:
-                                    logger.info("Cloud Vision indicated no readable text in image.")
-                                    return ""
+                        extracted = parts[0].get("text", "").strip() if parts else ""
+                        if not extracted or len(extracted) <= 3:
+                            logger.info(f"Cloud Vision OCR succeeded ({model_name}) with no readable text.")
+                            return True, ""
 
-                                logger.info(f"Cloud Vision OCR succeeded with {model_name}.")
-                                return extracted
+                        # Check if the response is conversational filler indicating no text was found
+                        lower_text = extracted.lower()
+                        no_text_phrases = [
+                            "no readable text",
+                            "no text visible",
+                            "no text found",
+                            "no text is visible",
+                            "no visible text",
+                            "there is no text",
+                            "there is no readable text",
+                            "there is no packaging",
+                            "no packaging",
+                            "nothing visible",
+                            "unable to read text",
+                            "cannot read any text",
+                            "no text could be",
+                        ]
+                        if any(phrase in lower_text for phrase in no_text_phrases) and len(extracted) < 160:
+                            logger.info("Cloud Vision indicated no readable text in image.")
+                            return True, ""
+
+                        logger.info(f"Cloud Vision OCR succeeded with {model_name}.")
+                        return True, extracted
             except Exception as model_err:
                 logger.warning(f"Cloud Vision OCR attempt with {model_name} failed: {model_err}")
                 continue
     except Exception as err:
         logger.warning(f"Cloud Vision OCR general error: {err}")
 
-    return ""
+    return False, ""
+
+
+def extract_text_with_gemini(image_base64: str) -> str:
+    _, text = _extract_text_with_gemini_status(image_base64)
+    return text
 
 
 def extract_text_with_metadata(image_base64: str) -> dict:
@@ -472,14 +488,14 @@ def extract_text_with_metadata(image_base64: str) -> dict:
     Extracts label text along with provenance metadata (engine used, mean line confidence, line count).
     """
     # 1. Primary Engine: High-Speed Cloud AI Vision (0MB RAM, fast cloud inference)
-    cloud_text = extract_text_with_gemini(image_base64)
-    if cloud_text:
-        sanitized_cloud = sanitize_ocr_text(cloud_text)
+    cloud_ok, cloud_text = _extract_text_with_gemini_status(image_base64)
+    if cloud_ok:
+        sanitized_cloud = sanitize_ocr_text(cloud_text) if cloud_text else ""
         lines = [ln for ln in sanitized_cloud.splitlines() if ln.strip()]
         return {
             "text": sanitized_cloud,
             "engine": "Gemini Cloud Vision",
-            "mean_confidence": 0.92,
+            "mean_confidence": 0.92 if sanitized_cloud else 0.0,
             "line_count": len(lines),
         }
 
