@@ -39,6 +39,9 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
     if (!profile) return null;
 
     const isUnaccredited = profile.code === 'UNACCREDITED' || profile.status === 'Unaccredited';
+    const isUnconfirmed =
+        !isUnaccredited &&
+        (profile.code === 'UNCONFIRMED_SEAL' || profile.code === 'RECOGNIZED_SEAL' || profile.status === 'Certifier Unclear');
 
     return (
         <div
@@ -57,6 +60,8 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                     className={`relative p-5 sm:p-6 border-b border-slate-800 ${
                         isUnaccredited
                             ? 'bg-gradient-to-br from-red-950/60 via-slate-900 to-slate-900'
+                            : isUnconfirmed
+                            ? 'bg-gradient-to-br from-amber-950/55 via-slate-900 to-slate-900'
                             : 'bg-gradient-to-br from-emerald-950/60 via-slate-900 to-slate-900'
                     }`}
                 >
@@ -77,6 +82,8 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                                 className={`w-18 h-18 sm:w-20 sm:h-20 rounded-full p-0.5 flex items-center justify-center shadow-lg ${
                                     isUnaccredited
                                         ? 'bg-gradient-to-b from-red-400 to-red-600 ring-4 ring-red-500/20'
+                                        : isUnconfirmed
+                                        ? 'bg-gradient-to-b from-amber-400 to-amber-600 ring-4 ring-amber-500/20'
                                         : 'bg-gradient-to-b from-emerald-400 to-emerald-600 ring-4 ring-emerald-500/20'
                                 }`}
                             >
@@ -92,6 +99,8 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                                     <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
                                         {isUnaccredited ? (
                                             <ShieldAlert size={36} className="text-red-400" />
+                                        ) : isUnconfirmed ? (
+                                            <AlertTriangle size={34} className="text-amber-400" />
                                         ) : (
                                             <ShieldCheck size={36} className="text-emerald-400" />
                                         )}
@@ -100,10 +109,14 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                             </div>
                             <div
                                 className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center border-2 border-slate-900 ${
-                                    isUnaccredited ? 'bg-red-500 text-white' : 'bg-emerald-500 text-slate-950'
+                                    isUnaccredited
+                                        ? 'bg-red-500 text-white'
+                                        : isUnconfirmed
+                                        ? 'bg-amber-500 text-slate-950'
+                                        : 'bg-emerald-500 text-slate-950'
                                 }`}
                             >
-                                {isUnaccredited ? (
+                                {isUnaccredited || isUnconfirmed ? (
                                     <AlertTriangle size={13} strokeWidth={2.5} />
                                 ) : (
                                     <CheckCircle2 size={14} strokeWidth={3} />
@@ -121,6 +134,8 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                                     className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                                         isUnaccredited
                                             ? 'bg-red-950/80 border-red-500/50 text-red-300'
+                                            : isUnconfirmed
+                                            ? 'bg-amber-950/80 border-amber-500/50 text-amber-300'
                                             : 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
                                     }`}
                                 >
@@ -156,10 +171,18 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                             href={getSafeUrl(profile.website)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition cursor-pointer"
+                            className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition cursor-pointer ${
+                                isUnaccredited || isUnconfirmed
+                                    ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700'
+                                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                            }`}
                         >
                             <Globe size={14} />
-                            <span>Visit Official Website</span>
+                            <span>
+                                {isUnaccredited || isUnconfirmed
+                                    ? 'Check Official NCMF Accredited Directory'
+                                    : 'Visit Official Website'}
+                            </span>
                             <ExternalLink size={12} className="opacity-80" />
                         </a>
                     )}
@@ -215,23 +238,31 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                         className={`p-4 rounded-2xl border space-y-2 ${
                             isUnaccredited
                                 ? 'bg-red-950/30 border-red-500/30 text-red-200'
+                                : isUnconfirmed
+                                ? 'bg-amber-950/30 border-amber-500/35 text-amber-100'
                                 : 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
                         }`}
                     >
                         <div className="flex items-center gap-2">
                             {isUnaccredited ? (
                                 <ShieldAlert size={15} className="text-red-400" />
+                            ) : isUnconfirmed ? (
+                                <AlertTriangle size={15} className="text-amber-400" />
                             ) : (
                                 <ShieldCheck size={15} className="text-emerald-400" />
                             )}
                             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-                                {isUnaccredited ? 'Consumer Risk Warning' : 'About This Certifying Body (Reference Info)'}
+                                {isUnaccredited
+                                    ? 'Consumer Risk Warning'
+                                    : isUnconfirmed
+                                    ? 'How to Verify This Seal'
+                                    : 'About This Certifying Body (Reference Info)'}
                             </h3>
                         </div>
                         <p className="text-xs leading-relaxed opacity-95">
                             {profile.consumerAssurance}
                         </p>
-                        {!isUnaccredited && (
+                        {!isUnaccredited && !isUnconfirmed && (
                             <p className="text-[11px] opacity-80 border-t border-emerald-500/20 pt-2">
                                 Note: Visual seal recognition only identifies a graphic mark and does not confirm active factory-batch certification with this certifying body.
                             </p>

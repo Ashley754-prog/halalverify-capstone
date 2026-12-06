@@ -688,46 +688,42 @@ export const HCB_DIRECTORY = {
 };
 
 /**
- * Fallback profile for a generic or ambiguous recognized seal
+ * Fallback profile when a visual Halal emblem is detected, but the tiny certifying body
+ * acronym/name could not be read clearly enough to confirm a specific HCB.
  */
 export const GENERIC_RECOGNIZED_SEAL_PROFILE = {
-    code: 'RECOGNIZED_SEAL',
-    name: 'Recognized Halal Certifying Body',
-    shortName: 'Accredited Halal Seal',
+    code: 'UNCONFIRMED_SEAL',
+    name: 'Halal Seal Detected (Certifier Unclear)',
+    shortName: 'Unconfirmed Seal',
     logoSrc: null,
-    category: 'National Accredited HCB',
-    country: 'Philippines',
-    flag: '🇵🇭',
-    status: 'Recognized Mark',
-    statusBadge: 'Accredited Philippine Seal',
-    founded: 'National Framework',
-    headquarters: 'Republic of the Philippines',
-    legalMandate: 'Republic Act No. 10817 (Philippine Halal Export Development and Promotion Act) and Republic Act No. 9997.',
+    category: 'Visual Seal Advisory',
+    country: 'Needs Closer Scan',
+    flag: '🔍',
+    status: 'Certifier Unclear',
+    statusBadge: 'Move Closer to Verify Certifier',
+    founded: 'Unconfirmed',
+    headquarters: 'Certifying body name not legible in photo',
+    legalMandate: 'Under Republic Act No. 10817 and DTI-NCMF guidelines, legitimate Halal seals display the name or acronym of an accredited certifying body (such as IDCP, HDIP, HICCIP, MMHCB, or JAKIM).',
     standards: [
         'PNS 2067:2008 (Philippine National Standard for Halal)',
         'OIC / SMIIC 1:2019 General Requirements for Halal Food',
-        'ISO/IEC 17065 Conformity Assessment',
     ],
     affiliations: [
         'Philippine Halal Export Development and Promotion Board (DTI)',
         'National Commission on Muslim Filipinos (NCMF)',
-        'Department of Science and Technology (DOST) Halal Verification Labs',
     ],
     auditingScope: [
-        'Food & Beverage Manufacturing Plants',
-        'Biological Additives, Flavorings & Emulsifiers',
-        'Poultry & Cattle Slaughterhouses',
-        'Retail Consumer Food Packaging',
+        'Packaged Food & Beverage Seals',
     ],
     overview:
-        'This product exhibits a recognized Halal certification mark conforming to Philippine or international Halal standards. In the Philippines, Halal certifying bodies must be accredited by the Philippine Accreditation Bureau (DTI-PAB) or recognized by the National Commission on Muslim Filipinos (NCMF) pursuant to Republic Act No. 10817.',
+        'HalalVerify spotted a visual Halal emblem on the packaging, but the small letters or acronym identifying the certifying body (for example: HDIP, IDCP, MMHCB, or JAKIM) were too small, wrinkled, or out of focus to read reliably. To avoid guessing, the scanner does not assign a certifying body until its text is clearly legible.',
     consumerAssurance:
-        'Accredited certification ensures that food manufacturing procedures, raw ingredient declarations, and handling lines have undergone on-site inspection and verification to ensure no swine or non-halal animal contamination.',
-    website: 'https://www.dti.gov.ph/negosyo/halal/',
+        'Move your camera closer to the Halal logo under good lighting, tap the logo to focus, and retake the photo so the certifier acronym is sharp. You can also visually inspect the printed seal and check it against the official NCMF accredited list.',
+    website: 'https://www.ncmf.gov.ph',
     registryUrl: 'https://www.ncmf.gov.ph/halal-directory',
-    phone: '+63 (2) 8897-1713',
-    email: 'halal@dti.gov.ph',
-    address: 'DTI-Competitiveness and Innovation Group, 4F Industry & Investments Bldg., 385 Sen. Gil J. Puyat Ave., Makati City, Philippines',
+    phone: '+63 (2) 8952-4875',
+    email: 'info@ncmf.gov.ph',
+    address: 'National Commission on Muslim Filipinos, Commonwealth Ave., Diliman, Quezon City, Philippines',
 };
 
 /**
@@ -858,6 +854,12 @@ export function getHcbProfile(scanResultOrCode) {
     }
     if (combined.includes('CICOT') || combined.includes('THAILAND')) {
         return HCB_DIRECTORY.CICOT;
+    }
+
+    // If a visual Halal seal was detected (and NOT flagged as counterfeit/invalid), return the
+    // honest "Certifier Unclear" advisory profile rather than falsely labeling it Unaccredited.
+    if (scanResult.logoDetected && !scanResult.isInvalidLogo) {
+        return GENERIC_RECOGNIZED_SEAL_PROFILE;
     }
 
     return UNACCREDITED_MARK_PROFILE;

@@ -1265,8 +1265,8 @@ def fuse_logo_and_ocr_evidence(logo_result: dict, extracted_text: str) -> dict:
     elif has_plain_halal_word and visual_conf >= 40.0:
         logo_result["logoConfidence"] = round(visual_conf, 1)
         logo_result["logoBody"] = "Halal Certification Seal"
-        logo_result["isAmbiguousHcb"] = False
-        logo_result["sealStatus"] = "HALAL_SEAL_VERIFIED"
+        logo_result["isAmbiguousHcb"] = True
+        logo_result["sealStatus"] = "AMBIGUOUS_HCB_SEAL"
         logo_result["evidenceSource"] = "yolo_plus_halal_word"
         logo_result["detectedLogos"] = [
             {
