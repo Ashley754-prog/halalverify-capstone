@@ -301,7 +301,9 @@ def get_all_additives():
 # --- Stage 2: Structural Label Section Parser ---
 
 _INGREDIENT_SECTION_HEADERS = (
-    r"\b(?:ingredients?|mga\s+sangkap|sangkap|komposisi|ramuan|bahan[-\s]?bahan)\b\s*[:\-]?"
+    r"(?:(?:^|[\n\r])\s*|[|•]\s*)"
+    r"(?:ingredients?|mga\s+sangkap|sangkap|komposisi|ramuan|bahan[-\s]?bahan)\b\s*[:\-]?"
+    r"|\b(?:ingredients?|mga\s+sangkap|sangkap|komposisi|ramuan|bahan[-\s]?bahan)\s*[:\-]"
 )
 _SECTION_STOP_HEADERS = (
     r"\b(?:nutrition\s+facts?|nutrition\s+information|nutritional\s+info|nilai\s+gizi|"
@@ -310,7 +312,20 @@ _SECTION_STOP_HEADERS = (
     r"packed\s+by|net\s+wt|net\s+weight|serving\s+size|direction\s+for\s+use)\b"
 )
 _ALLERGEN_HEADERS = (
-    r"\b(?:allergen\s+information|allergen\s+advice|allergens?|contains\s*:|may\s+contain(?:\s+traces\s+of)?)\b"
+    r"\b(?:allergen\s+(?:information|advice|statement)|allergens?|contains\s*:|"
+    r"contains\s+(?:wheat|milk|soy|soya|egg|peanut|tree\s+nut|fish|shellfish|gluten|sesame)|"
+    r"may\s+contain(?:\s+traces\s+of)?)\b"
+)
+_NON_INGREDIENT_LINE_PATTERNS = re.compile(
+    r"(?:"
+    r"\b(?:allergen\s+(?:information|advice|statement)|allergens?|contains\s*:|"
+    r"contains\s+(?:wheat|milk|soy|soya|egg|peanut|tree\s+nut|fish|shellfish|gluten|sesame)|"
+    r"may\s+contain(?:\s+traces\s+of)?)\b|"
+    r"\b(?:manufactured\s+(?:by|for)|mfd\.?\s*by|distributed\s+by|imported\s+by|packed\s+by|produced\s+by)\b|"
+    r"\b(?:store\s+in\s+a\s+cool|keep\s+in\s+a\s+cool|best\s+before|expiry\s+date|expiration\s+date|consumer\s+hotline)\b|"
+    r"(?:www\.|https?://|@[a-z0-9.-]+\.[a-z]{2,})"
+    r")",
+    flags=re.IGNORECASE,
 )
 
 _NUTRITION_LINE_PATTERNS = re.compile(
@@ -421,24 +436,42 @@ def parse_label_sections(raw_text: str) -> dict:
     if allergen_match:
         allergen_section = ingredients_block[allergen_match.start():]
 
-    screening_block = _strip_nutrition_facts(ingredients_block)
-    norm_ing = normalize_text(screening_block)
+    # Exclude allergen notices, nutrition facts, and manufacturer/storage lines when checking
+    # whether a real ingredient declaration panel was actually photographed (prevents logo-only
+    # front/side scans with company addresses or 'Contains wheat, milk, soy' from passing as readable).
+    panel_block = ingredients_block
+    if has_explicit_header and allergen_match:
+        panel_block = panel_block[:allergen_match.start()].strip()
+    panel_block = _strip_nutrition_facts(panel_block)
+    if not has_explicit_header:
+        panel_block = re.sub(rf"{_ALLERGEN_HEADERS}[^\n]*", " ", panel_block, flags=re.IGNORECASE)
+        panel_block = "\n".join(
+            ln for ln in panel_block.splitlines()
+            if not _NON_INGREDIENT_LINE_PATTERNS.search(ln)
+        ).strip()
+
+    norm_ing = normalize_text(panel_block)
     words = set(norm_ing.split())
     food_token_hits = len(words.intersection(COMMON_INGREDIENT_TOKENS))
-    e_code_hits = len(find_e_numbers(screening_block))
-    has_list_separator = bool(re.search(r"[,;•]", screening_block))
+    e_code_hits = len(find_e_numbers(panel_block))
+    has_list_separator = bool(re.search(r"[,;•]", panel_block))
     comma_items = (
-        [seg.strip() for seg in re.split(r"[,;•]", screening_block) if len(seg.strip()) >= 3]
+        [seg.strip() for seg in re.split(r"[,;•\n]", panel_block) if len(seg.strip()) >= 3]
         if has_list_separator
         else []
     )
+    ingredient_comma_segments = 0
+    for seg in comma_items:
+        seg_words = normalize_text(seg).split()
+        if 1 <= len(seg_words) <= 9:
+            if set(seg_words).intersection(COMMON_INGREDIENT_TOKENS) or find_e_numbers(seg):
+                ingredient_comma_segments += 1
 
     effective_token_count = food_token_hits + e_code_hits + (len(comma_items) if has_explicit_header else 0)
     is_readable_panel = bool(
         (has_explicit_header and (food_token_hits >= 1 or len(comma_items) >= 2 or e_code_hits >= 1))
-        or (food_token_hits >= 3 and len(comma_items) >= 3)
-        or (food_token_hits >= 2 and len(comma_items) >= 4)
-        or e_code_hits >= 2
+        or (ingredient_comma_segments >= 4)
+        or (e_code_hits >= 2)
     )
 
     return {

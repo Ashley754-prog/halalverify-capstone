@@ -85,6 +85,10 @@ export const LabelResultsSheet = ({
 
     const totalImages = scanResult?.images?.length || 1;
     const isMultiPart = totalImages > 1 || scanResult?.isDualScan;
+    const hasReadableIngredients = Boolean(
+        scanResult?.ingredientStatus === 'READABLE_PANEL' ||
+        (scanResult?.ingredientStatus === undefined && Boolean(scanResult?.ocrText?.trim()))
+    );
 
     return (
         <div className="absolute inset-0 z-40 flex flex-col justify-end lg:static lg:inset-auto lg:z-auto lg:h-full lg:max-h-full">
@@ -458,9 +462,6 @@ export const LabelResultsSheet = ({
                                         return !['halal', 'safe', 'compliant', 'verified', 'approved'].includes(st);
                                     })
                                     .sort((a, b) => Number(isProhibitedFlag(b)) - Number(isProhibitedFlag(a)));
-                                const hasReadableIngredients =
-                                    scanResult.ingredientStatus === 'READABLE_PANEL' ||
-                                    (scanResult.ingredientStatus === undefined && Boolean(scanResult.ocrText?.trim()));
                                 return (
                                     <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
                                         <div className="flex items-center justify-between">
@@ -549,7 +550,7 @@ export const LabelResultsSheet = ({
                             })()}
 
                             {/* 4. Multi-Section Continuation & Captured Photos Gallery */}
-                            {onScanSecondary && (
+                            {onScanSecondary && (isMultiPart || hasReadableIngredients) && (
                                 isMultiPart ? (
                                     <div className="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
                                         <div className="flex items-center justify-between gap-2">
