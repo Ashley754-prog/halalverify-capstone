@@ -473,7 +473,41 @@ export const useCameraStream = (onToast) => {
         const useSoftwareCrop = !zoomCapabilities && zoom > 1;
         const vw = video.videoWidth || 0;
         const vh = video.videoHeight || 0;
+        const viewW = video.clientWidth || 0;
+        const viewH = video.clientHeight || 0;
         const isHighResStream = Math.max(vw, vh) >= 960;
+
+        // Compute exact visible region shown inside the CSS `object-cover` viewfinder (+ software zoom)
+        // so captured photos match what the user framed 1:1 (no hidden top/bottom overflow or zoom-out jump).
+        const computeVisibleCrop = (srcW, srcH, swZoom) => {
+            let sx = 0;
+            let sy = 0;
+            let sw = srcW;
+            let sh = srcH;
+
+            if (viewW > 0 && viewH > 0 && srcW > 0 && srcH > 0) {
+                const srcAspect = srcW / srcH;
+                const viewAspect = viewW / viewH;
+                if (viewAspect > srcAspect) {
+                    sh = srcW / viewAspect;
+                    sy = (srcH - sh) / 2;
+                } else if (viewAspect < srcAspect) {
+                    sw = srcH * viewAspect;
+                    sx = (srcW - sw) / 2;
+                }
+            }
+
+            if (swZoom > 1) {
+                const zw = sw / swZoom;
+                const zh = sh / swZoom;
+                sx += (sw - zw) / 2;
+                sy += (sh - zh) / 2;
+                sw = zw;
+                sh = zh;
+            }
+
+            return { sx, sy, sw, sh };
+        };
 
         const finishCapture = (dataUrl) => {
             stopCamera();
@@ -493,8 +527,9 @@ export const useCameraStream = (onToast) => {
                     ]);
                     const bitmap = await createImageBitmap(photoBlob);
                     const canvas = canvasRef.current;
-                    let targetW = bitmap.width;
-                    let targetH = bitmap.height;
+                    const { sx, sy, sw, sh } = computeVisibleCrop(bitmap.width, bitmap.height, 1);
+                    let targetW = Math.round(sw);
+                    let targetH = Math.round(sh);
                     if (Math.max(targetW, targetH) > maxDim) {
                         const ratio = maxDim / Math.max(targetW, targetH);
                         targetW = Math.round(targetW * ratio);
@@ -506,7 +541,7 @@ export const useCameraStream = (onToast) => {
                     if (ctx) {
                         ctx.imageSmoothingEnabled = true;
                         ctx.imageSmoothingQuality = 'high';
-                        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+                        ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, targetW, targetH);
                         bitmap.close?.();
                         finishCapture(canvas.toDataURL('image/jpeg', jpegQuality));
                         return;
@@ -517,16 +552,17 @@ export const useCameraStream = (onToast) => {
                 }
             }
 
-            // 2. Instant zero-lag HD frame capture directly from the live video stream
+            // 2. Instant zero-lag HD frame capture cropped 1:1 to the visible viewfinder
             const canvas = canvasRef.current;
             const frameW = vw || 1280;
             const frameH = vh || 720;
-            let targetW = frameW;
-            let targetH = frameH;
-            if (Math.max(frameW, frameH) > maxDim) {
-                const ratio = maxDim / Math.max(frameW, frameH);
-                targetW = Math.round(frameW * ratio);
-                targetH = Math.round(frameH * ratio);
+            const { sx, sy, sw, sh } = computeVisibleCrop(frameW, frameH, useSoftwareCrop ? zoom : 1);
+            let targetW = Math.round(sw);
+            let targetH = Math.round(sh);
+            if (Math.max(targetW, targetH) > maxDim) {
+                const ratio = maxDim / Math.max(targetW, targetH);
+                targetW = Math.round(targetW * ratio);
+                targetH = Math.round(targetH * ratio);
             }
             canvas.width = targetW;
             canvas.height = targetH;
@@ -545,15 +581,7 @@ export const useCameraStream = (onToast) => {
                 ctx.scale(-1, 1);
             }
 
-            if (useSoftwareCrop) {
-                const cropWidth = frameW / zoom;
-                const cropHeight = frameH / zoom;
-                const cropX = (frameW - cropWidth) / 2;
-                const cropY = (frameH - cropHeight) / 2;
-                ctx.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
-            } else {
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            }
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
             ctx.restore();
 
             finishCapture(canvas.toDataURL('image/jpeg', jpegQuality));
