@@ -9,9 +9,16 @@ export const useCameraStream = (onToast) => {
     const canvasRef = useRef(null);
     const cameraStreamRef = useRef(null);
     const isStartingRef = useRef(false);
+    const isSnappingRef = useRef(false);
+    const cameraSessionRef = useRef(0);
+    const configuredTrackIdRef = useRef(null);
+    const postPlayTimerRef = useRef(null);
+    const focusRingTimerRef = useRef(null);
+    const refocusResetTimerRef = useRef(null);
     const targetFacingRef = useRef('environment');
 
     const [isCapturing, setIsCapturing] = useState(true);
+    const [isSnapping, setIsSnapping] = useState(false);
     const [actualFacing, setActualFacing] = useState('environment');
     const [videoDevices, setVideoDevices] = useState([]);
     const [activeDeviceId, setActiveDeviceId] = useState(null);
@@ -69,10 +76,12 @@ export const useCameraStream = (onToast) => {
     };
 
     /**
-     * Configure continuous autofocus, auto-exposure, zoom, and torch capability detection on an active track
+     * Configure continuous autofocus, auto-exposure, zoom, and torch capability detection on an active track.
+     * When `capabilitiesOnly` is true (post-play re-read), only updates newly exposed zoom/torch capabilities
+     * and avoids re-applying focus constraints if already configured (prevents a 300ms refocus flicker).
      */
-    const configureTrackHardware = useCallback((track) => {
-        if (!track) return;
+    const configureTrackHardware = useCallback((track, { capabilitiesOnly = false } = {}) => {
+        if (!track || track.readyState !== 'live') return;
         const settings = track.getSettings ? track.getSettings() : {};
         const capabilities = track.getCapabilities ? track.getCapabilities() : {};
 
@@ -82,8 +91,11 @@ export const useCameraStream = (onToast) => {
                 max: capabilities.zoom.max || 5,
                 step: capabilities.zoom.step || 0.1
             });
-            setZoom(settings.zoom || 1);
-        } else {
+            setZoom((prev) => {
+                const current = settings.zoom || prev || 1;
+                return Math.max(capabilities.zoom.min || 1, Math.min(capabilities.zoom.max || 5, current));
+            });
+        } else if (!capabilitiesOnly) {
             setZoomCapabilities(null);
             setZoom(1);
         }
@@ -94,8 +106,9 @@ export const useCameraStream = (onToast) => {
             setTorchOn(false);
         }
 
-        // Enable continuous autofocus, auto-exposure, and auto white balance when supported
-        if (track.applyConstraints) {
+        // Enable continuous autofocus, auto-exposure, and auto white balance once per track
+        const alreadyConfigured = configuredTrackIdRef.current === track.id;
+        if (track.applyConstraints && (!capabilitiesOnly || !alreadyConfigured)) {
             const advanced = {};
             if (Array.isArray(capabilities.focusMode) && capabilities.focusMode.includes('continuous')) {
                 advanced.focusMode = 'continuous';
@@ -107,6 +120,7 @@ export const useCameraStream = (onToast) => {
                 advanced.whiteBalanceMode = 'continuous';
             }
             if (Object.keys(advanced).length > 0) {
+                configuredTrackIdRef.current = track.id;
                 track.applyConstraints({ advanced: [advanced] }).catch(() => {});
             }
         }
@@ -118,6 +132,12 @@ export const useCameraStream = (onToast) => {
     const startCamera = useCallback(async (desiredFacing, specificDeviceId) => {
         if (isStartingRef.current) return;
         isStartingRef.current = true;
+        const sessionId = ++cameraSessionRef.current;
+        configuredTrackIdRef.current = null;
+        if (postPlayTimerRef.current) {
+            clearTimeout(postPlayTimerRef.current);
+            postPlayTimerRef.current = null;
+        }
         setCameraError(null);
         setIsCapturing(true);
         const facingToUse = desiredFacing || targetFacingRef.current;
@@ -141,7 +161,7 @@ export const useCameraStream = (onToast) => {
                             deviceId: { exact: resolvedDeviceId },
                             width: { ideal: 1920 },
                             height: { ideal: 1080 },
-                            focusMode: { ideal: 'continuous' }
+                            frameRate: { ideal: 30 }
                         },
                         audio: false
                     });
@@ -149,8 +169,8 @@ export const useCameraStream = (onToast) => {
                     stream = await navigator.mediaDevices.getUserMedia({
                         video: {
                             deviceId: { exact: resolvedDeviceId },
-                            width: { ideal: 1920 },
-                            height: { ideal: 1080 }
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
                         },
                         audio: false
                     });
@@ -162,7 +182,7 @@ export const useCameraStream = (onToast) => {
                             facingMode: { exact: facingToUse },
                             width: { ideal: 1920 },
                             height: { ideal: 1080 },
-                            focusMode: { ideal: 'continuous' }
+                            frameRate: { ideal: 30 }
                         },
                         audio: false
                     });
@@ -172,7 +192,8 @@ export const useCameraStream = (onToast) => {
                             video: {
                                 facingMode: { ideal: facingToUse },
                                 width: { ideal: 1920 },
-                                height: { ideal: 1080 }
+                                height: { ideal: 1080 },
+                                frameRate: { ideal: 30 }
                             },
                             audio: false
                         });
@@ -180,6 +201,12 @@ export const useCameraStream = (onToast) => {
                         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                     }
                 }
+            }
+
+            // If stopCamera or a newer startCamera ran while getUserMedia was pending, discard this stream cleanly
+            if (sessionId !== cameraSessionRef.current) {
+                stream.getTracks().forEach((t) => t.stop());
+                return;
             }
 
             cameraStreamRef.current = stream;
@@ -215,16 +242,22 @@ export const useCameraStream = (onToast) => {
                     videoRef.current?.play().catch((playErr) => {
                         console.warn('Auto-play blocked or delayed:', playErr);
                     });
-                    // Re-read capabilities after video starts (Android Chrome often exposes torch/focusMode only after play)
+                    // Re-read capabilities after video starts (Android Chrome often exposes torch/zoom only after play)
                     const activeTrack = cameraStreamRef.current?.getVideoTracks?.()[0];
                     if (activeTrack) {
-                        setTimeout(() => configureTrackHardware(activeTrack), 300);
+                        if (postPlayTimerRef.current) clearTimeout(postPlayTimerRef.current);
+                        postPlayTimerRef.current = setTimeout(() => {
+                            if (sessionId === cameraSessionRef.current) {
+                                configureTrackHardware(activeTrack, { capabilitiesOnly: true });
+                            }
+                        }, 300);
                     }
                 };
             }
 
             updateDeviceList();
         } catch (err) {
+            if (sessionId !== cameraSessionRef.current) return;
             console.error('Camera initialization failed:', err);
             setCameraError('Unable to access camera sensor. Please grant camera permissions or use upload mode.');
             setIsCapturing(false);
@@ -244,10 +277,25 @@ export const useCameraStream = (onToast) => {
      * Stop the live camera stream cleanly
      */
     const stopCamera = useCallback(() => {
+        cameraSessionRef.current += 1;
+        configuredTrackIdRef.current = null;
+        if (postPlayTimerRef.current) {
+            clearTimeout(postPlayTimerRef.current);
+            postPlayTimerRef.current = null;
+        }
+        if (focusRingTimerRef.current) {
+            clearTimeout(focusRingTimerRef.current);
+            focusRingTimerRef.current = null;
+        }
+        if (refocusResetTimerRef.current) {
+            clearTimeout(refocusResetTimerRef.current);
+            refocusResetTimerRef.current = null;
+        }
         if (cameraStreamRef.current) {
             cameraStreamRef.current.getTracks().forEach((track) => track.stop());
             cameraStreamRef.current = null;
         }
+        setFocusRing(null);
         setTorchOn(false);
         setIsCapturing(false);
     }, []);
@@ -315,17 +363,22 @@ export const useCameraStream = (onToast) => {
     };
 
     /**
-     * Apply hardware or software zoom level
+     * Apply hardware or software zoom level (clamped to device capabilities)
      */
     const applyZoom = async (newZoom) => {
-        setZoom(newZoom);
+        let targetZoom = newZoom;
+        if (zoomCapabilities) {
+            targetZoom = Math.max(zoomCapabilities.min, Math.min(zoomCapabilities.max, newZoom));
+            targetZoom = Math.round(targetZoom * 10) / 10;
+        }
+        setZoom(targetZoom);
         const stream = cameraStreamRef.current;
         if (stream) {
             const track = stream.getVideoTracks()[0];
             if (track && track.applyConstraints && zoomCapabilities) {
                 try {
                     await track.applyConstraints({
-                        advanced: [{ zoom: newZoom }]
+                        advanced: [{ zoom: targetZoom }]
                     });
                 } catch (err) {
                     console.warn('Hardware zoom application failed:', err);
@@ -338,7 +391,7 @@ export const useCameraStream = (onToast) => {
      * Tap to focus with HUD reticle indicator & hardware constraint
      */
     const handleTapToFocus = (e, containerRef) => {
-        if (!containerRef.current) return;
+        if (!isCapturing || !containerRef.current || !cameraStreamRef.current) return;
         const rect = containerRef.current.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -348,21 +401,27 @@ export const useCameraStream = (onToast) => {
 
         setFocusRing({ x, y, active: true });
         if (window.navigator?.vibrate) {
-            window.navigator.vibrate(15);
+            window.navigator.vibrate(12);
         }
 
-        setTimeout(() => {
+        if (focusRingTimerRef.current) clearTimeout(focusRingTimerRef.current);
+        focusRingTimerRef.current = setTimeout(() => {
             setFocusRing((prev) => (prev ? { ...prev, active: false } : null));
-        }, 1200);
+        }, 1000);
 
         const stream = cameraStreamRef.current;
         if (stream) {
             const track = stream.getVideoTracks()[0];
-            if (track && track.applyConstraints) {
+            if (track && track.readyState === 'live' && track.applyConstraints) {
                 const capabilities = track.getCapabilities ? track.getCapabilities() : {};
                 const focusModes = Array.isArray(capabilities.focusMode) ? capabilities.focusMode : [];
                 const normX = Math.max(0, Math.min(1, x / rect.width));
                 const normY = Math.max(0, Math.min(1, y / rect.height));
+
+                if (refocusResetTimerRef.current) {
+                    clearTimeout(refocusResetTimerRef.current);
+                    refocusResetTimerRef.current = null;
+                }
 
                 // Trigger a real refocus cycle without bundling unsupported pointsOfInterest (which makes Android Chrome reject the whole call)
                 if (focusModes.includes('single-shot')) {
@@ -373,8 +432,10 @@ export const useCameraStream = (onToast) => {
                     track.applyConstraints({ advanced: [step] })
                         .then(() => {
                             if (focusModes.includes('continuous')) {
-                                setTimeout(() => {
-                                    track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                                refocusResetTimerRef.current = setTimeout(() => {
+                                    if (track.readyState === 'live') {
+                                        track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                                    }
                                 }, 700);
                             }
                         })
@@ -387,93 +448,120 @@ export const useCameraStream = (onToast) => {
     };
 
     /**
-     * Capture sharp still photo (using hardware ImageCapture API when available, falling back to high-quality canvas)
+     * Capture sharp still photo with near-zero shutter lag.
+     * Captures directly from the live HD video stream (1080p/720p) to avoid Android Chrome's
+     * 0.5–1.5s ImageCapture.takePhoto() pipeline freeze, and only falls back to takePhoto()
+     * if the active video stream is low-resolution (< 960px).
      */
     const captureFrame = async (onCaptured) => {
-        if (!videoRef.current || !canvasRef.current) return;
+        if (isSnappingRef.current || !videoRef.current || !canvasRef.current) return;
+        const video = videoRef.current;
+        if (video.readyState < 2) return;
+
+        isSnappingRef.current = true;
+        setIsSnapping(true);
+
+        // Immediate crisp shutter haptic on tap (feels instantaneous instead of delayed)
+        if (window.navigator?.vibrate) {
+            window.navigator.vibrate(20);
+        }
 
         const maxDim = 1600;
-        const jpegQuality = 0.92;
+        const jpegQuality = 0.9;
         const stream = cameraStreamRef.current;
         const track = stream?.getVideoTracks?.()[0];
         const useSoftwareCrop = !zoomCapabilities && zoom > 1;
+        const vw = video.videoWidth || 0;
+        const vh = video.videoHeight || 0;
+        const isHighResStream = Math.max(vw, vh) >= 960;
 
         const finishCapture = (dataUrl) => {
             stopCamera();
-            if (window.navigator?.vibrate) {
-                window.navigator.vibrate([20, 50, 20]);
-            }
+            isSnappingRef.current = false;
+            setIsSnapping(false);
             if (onCaptured) onCaptured(dataUrl);
         };
 
-        // 1. Prefer hardware ImageCapture.takePhoto() on Android Chrome for crisp autofocused still photography
-        if (!useSoftwareCrop && !isMirrored && track && typeof window !== 'undefined' && 'ImageCapture' in window) {
-            try {
-                const imageCapture = new window.ImageCapture(track);
-                const photoBlob = await imageCapture.takePhoto();
-                const bitmap = await createImageBitmap(photoBlob);
-                const canvas = canvasRef.current;
-                let targetW = bitmap.width;
-                let targetH = bitmap.height;
-                if (Math.max(targetW, targetH) > maxDim) {
-                    const ratio = maxDim / Math.max(targetW, targetH);
-                    targetW = Math.round(targetW * ratio);
-                    targetH = Math.round(targetH * ratio);
-                }
-                canvas.width = targetW;
-                canvas.height = targetH;
-                const ctx = canvas.getContext('2d');
-                if (ctx) {
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = 'high';
-                    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+        try {
+            // 1. Low-res stream fallback ONLY: use hardware ImageCapture.takePhoto() with a 1.5s timeout guard
+            if (!isHighResStream && !useSoftwareCrop && !isMirrored && track && typeof window !== 'undefined' && 'ImageCapture' in window) {
+                try {
+                    const imageCapture = new window.ImageCapture(track);
+                    const photoBlob = await Promise.race([
+                        imageCapture.takePhoto(),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error('takePhoto timeout')), 1500))
+                    ]);
+                    const bitmap = await createImageBitmap(photoBlob);
+                    const canvas = canvasRef.current;
+                    let targetW = bitmap.width;
+                    let targetH = bitmap.height;
+                    if (Math.max(targetW, targetH) > maxDim) {
+                        const ratio = maxDim / Math.max(targetW, targetH);
+                        targetW = Math.round(targetW * ratio);
+                        targetH = Math.round(targetH * ratio);
+                    }
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+                        bitmap.close?.();
+                        finishCapture(canvas.toDataURL('image/jpeg', jpegQuality));
+                        return;
+                    }
                     bitmap.close?.();
-                    finishCapture(canvas.toDataURL('image/jpeg', jpegQuality));
-                    return;
+                } catch (photoErr) {
+                    console.warn('ImageCapture.takePhoto fallback to video frame:', photoErr);
                 }
-                bitmap.close?.();
-            } catch (photoErr) {
-                console.warn('ImageCapture.takePhoto fallback to video frame:', photoErr);
             }
-        }
 
-        // 2. Fallback: high-resolution video frame capture
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        const vw = video.videoWidth || 1280;
-        const vh = video.videoHeight || 720;
-        let targetW = vw;
-        let targetH = vh;
-        if (Math.max(vw, vh) > maxDim) {
-            const ratio = maxDim / Math.max(vw, vh);
-            targetW = Math.round(vw * ratio);
-            targetH = Math.round(vh * ratio);
-        }
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+            // 2. Instant zero-lag HD frame capture directly from the live video stream
+            const canvas = canvasRef.current;
+            const frameW = vw || 1280;
+            const frameH = vh || 720;
+            let targetW = frameW;
+            let targetH = frameH;
+            if (Math.max(frameW, frameH) > maxDim) {
+                const ratio = maxDim / Math.max(frameW, frameH);
+                targetW = Math.round(frameW * ratio);
+                targetH = Math.round(frameH * ratio);
+            }
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                isSnappingRef.current = false;
+                setIsSnapping(false);
+                return;
+            }
 
-        ctx.save();
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        if (isMirrored) {
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-        }
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            if (isMirrored) {
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+            }
 
-        if (useSoftwareCrop) {
-            const cropWidth = vw / zoom;
-            const cropHeight = vh / zoom;
-            const cropX = (vw - cropWidth) / 2;
-            const cropY = (vh - cropHeight) / 2;
-            ctx.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
-        } else {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        }
-        ctx.restore();
+            if (useSoftwareCrop) {
+                const cropWidth = frameW / zoom;
+                const cropHeight = frameH / zoom;
+                const cropX = (frameW - cropWidth) / 2;
+                const cropY = (frameH - cropHeight) / 2;
+                ctx.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            }
+            ctx.restore();
 
-        finishCapture(canvas.toDataURL('image/jpeg', jpegQuality));
+            finishCapture(canvas.toDataURL('image/jpeg', jpegQuality));
+        } catch (err) {
+            console.error('Frame capture failed:', err);
+            isSnappingRef.current = false;
+            setIsSnapping(false);
+        }
     };
 
     // Auto-start rear camera stream on mount
@@ -488,6 +576,7 @@ export const useCameraStream = (onToast) => {
         videoRef,
         canvasRef,
         isCapturing,
+        isSnapping,
         actualFacing,
         isMirrored,
         setIsMirrored,

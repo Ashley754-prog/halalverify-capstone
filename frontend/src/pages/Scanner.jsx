@@ -49,6 +49,7 @@ export const Scanner = ({ onViewChange }) => {
         videoRef,
         canvasRef,
         isCapturing,
+        isSnapping,
         actualFacing,
         isMirrored,
         zoom,
@@ -172,6 +173,7 @@ export const Scanner = ({ onViewChange }) => {
      * Cancel secondary scan and restore first result
      */
     const handleCancelFusion = () => {
+        stopCamera();
         if (fusionState?.firstScan) {
             setScanResult(fusionState.firstScan);
             setSelectedImage(fusionState.firstImage);
@@ -322,6 +324,7 @@ export const Scanner = ({ onViewChange }) => {
                         scannerMode={scannerMode}
                         setScannerMode={setScannerMode}
                         isCapturing={isCapturing}
+                        isSnapping={isSnapping}
                         cameraError={cameraError}
                         videoRef={videoRef}
                         canvasRef={canvasRef}

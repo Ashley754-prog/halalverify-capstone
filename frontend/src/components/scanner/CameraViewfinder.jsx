@@ -20,6 +20,7 @@ export const CameraViewfinder = ({
     scannerMode,
     setScannerMode,
     isCapturing,
+    isSnapping = false,
     cameraError = null,
     videoRef,
     canvasRef,
@@ -46,8 +47,28 @@ export const CameraViewfinder = ({
 }) => {
     const containerRef = useRef(null);
     const galleryInputRef = useRef(null);
+    const flashTimerRef = useRef(null);
     const [isVideoPlaying, setIsVideoPlaying] = useState(false);
     const [cameraSlowStart, setCameraSlowStart] = useState(false);
+    const [shutterFlash, setShutterFlash] = useState(false);
+
+    useEffect(() => {
+        return () => {
+            if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        };
+    }, []);
+
+    const triggerShutterClick = () => {
+        if (isSnapping || (isCapturing && !isVideoPlaying)) return;
+        if (isCapturing) {
+            setShutterFlash(true);
+            if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+            flashTimerRef.current = setTimeout(() => setShutterFlash(false), 140);
+            onCapture();
+        } else {
+            onReset();
+        }
+    };
 
     useEffect(() => {
         if (!isCapturing) {
@@ -204,7 +225,11 @@ export const CameraViewfinder = ({
             {/* Immersive Viewfinder Container */}
             <div
                 ref={containerRef}
-                onClick={(e) => handleTapToFocus(e, containerRef)}
+                onClick={(e) => {
+                    if (isCapturing && isVideoPlaying && !showCameraFallback) {
+                        handleTapToFocus(e, containerRef);
+                    }
+                }}
                 className="relative flex-1 w-full rounded-2xl bg-black border border-slate-800 overflow-hidden shadow-2xl flex flex-col justify-between select-none"
                 style={{ touchAction: 'pan-y' }}
             >
@@ -220,7 +245,7 @@ export const CameraViewfinder = ({
                             setCameraSlowStart(false);
                         }}
                         onEmptied={() => setIsVideoPlaying(false)}
-                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-200 ${
+                        className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-200 will-change-transform ${
                             isVideoPlaying ? 'opacity-100' : 'opacity-0'
                         }`}
                         style={{
@@ -229,6 +254,11 @@ export const CameraViewfinder = ({
                             }`.trim()
                         }}
                     />
+                )}
+
+                {/* Instant Shutter Flash Overlay */}
+                {shutterFlash && (
+                    <div className="pointer-events-none absolute inset-0 z-40 bg-white/75 transition-opacity duration-150" />
                 )}
 
                 {/* 2. Captured Photo Preview (Clean, no cluttered bounding boxes) */}
@@ -317,7 +347,10 @@ export const CameraViewfinder = ({
                 )}
 
                 {/* 5. Minimal Top HUD (Instruction, Flashlight & Camera Flip) */}
-                <div className="relative z-20 p-3 bg-gradient-to-b from-slate-950/80 via-slate-950/30 to-transparent">
+                <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="relative z-20 p-3 bg-gradient-to-b from-slate-950/80 via-slate-950/30 to-transparent"
+                >
                     {fusionState?.active ? (
                         /* Multi-Part / Continuing Capture Banner with Flash & Rotate Controls */
                         <div className="w-full p-2.5 rounded-xl bg-slate-900/95 border border-emerald-500/50 shadow-lg flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-2">
@@ -439,7 +472,10 @@ export const CameraViewfinder = ({
 
                 {/* 6. Bottom Shutter & Controls */}
                 {(!showCameraFallback || (badgeData && onOpenResultsSheet)) && (
-                    <div className="relative z-20 flex flex-col items-center gap-2 p-4 pt-1 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent">
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative z-20 flex flex-col items-center gap-2 p-4 pt-1 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent"
+                    >
                         {/* Result Quick-Access Pill */}
                         {badgeData && onOpenResultsSheet && (
                             <div className="w-full flex justify-center pb-1 animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -479,15 +515,12 @@ export const CameraViewfinder = ({
                                 {/* Primary Shutter Button */}
                                 <button
                                     type="button"
+                                    disabled={isSnapping || (isCapturing && !isVideoPlaying)}
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        if (isCapturing) {
-                                            onCapture();
-                                        } else {
-                                            onReset();
-                                        }
+                                        triggerShutterClick();
                                     }}
-                                    className="relative p-1 rounded-full active:scale-95 transition focus:outline-none"
+                                    className="relative p-1 rounded-full active:scale-95 transition focus:outline-none disabled:opacity-60 disabled:cursor-wait"
                                     title={isCapturing ? 'Capture photo' : 'Restart camera'}
                                 >
                                     <div className="w-16 h-16 rounded-full border-4 border-emerald-500/70 flex items-center justify-center p-1 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
@@ -505,13 +538,16 @@ export const CameraViewfinder = ({
                                         type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            applyZoom(zoom === 1 ? 2 : 1);
+                                            const maxToggleZoom = zoomCapabilities
+                                                ? Math.min(2, Math.max(1, zoomCapabilities.max))
+                                                : 2;
+                                            applyZoom(zoom > 1.05 ? 1 : maxToggleZoom);
                                         }}
                                         className="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition"
                                         title="Toggle 1x or 2x zoom"
                                     >
                                         <div className="w-11 h-11 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center shadow-md font-bold text-xs text-emerald-400">
-                                            {zoom}x
+                                            {Number(zoom.toFixed(1))}x
                                         </div>
                                         <span className="text-[10px] font-medium text-slate-400">Zoom</span>
                                     </button>
