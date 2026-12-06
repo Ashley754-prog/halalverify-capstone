@@ -157,21 +157,28 @@ export async function authFetch(url, options = {}) {
 
 const TRANSIENT_COLD_START_STATUSES = new Set([502, 503, 504, 520, 521, 522, 524]);
 
-async function waitForBackendWakeup(baseUrl, maxWaitMs = 45000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), maxWaitMs);
-    try {
-        const res = await fetch(`${baseUrl}/health`, {
-            method: 'GET',
-            headers: { 'ngrok-skip-browser-warning': 'true' },
-            signal: controller.signal,
-        });
-        clearTimeout(timer);
-        if (res.ok) return true;
-    } catch {
-        clearTimeout(timer);
+async function waitForBackendWakeup(baseUrl, maxWaitMs = 55000) {
+    const deadline = Date.now() + maxWaitMs;
+    while (Date.now() < deadline) {
+        const remaining = deadline - Date.now();
+        const attemptTimeout = Math.min(12000, Math.max(2000, remaining));
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), attemptTimeout);
+        try {
+            const res = await fetch(`${baseUrl}/health`, {
+                method: 'GET',
+                headers: { 'ngrok-skip-browser-warning': 'true' },
+                signal: controller.signal,
+            });
+            clearTimeout(timer);
+            if (res.ok) return true;
+        } catch {
+            clearTimeout(timer);
+        }
+        const pauseMs = Math.min(3000, Math.max(0, deadline - Date.now()));
+        if (pauseMs <= 0) break;
+        await new Promise((resolve) => setTimeout(resolve, pauseMs));
     }
-    await new Promise((resolve) => setTimeout(resolve, 2500));
     return false;
 }
 

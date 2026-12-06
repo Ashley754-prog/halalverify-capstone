@@ -316,7 +316,7 @@ export const LabelResultsSheet = ({
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <div className="flex items-center justify-between gap-1">
                                             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block truncate">
-                                                {hasInvalidSeal ? 'Unrecognized / Suspect Mark' : hasAmbiguousSeal ? 'Unconfirmed Seal Graphic' : 'Detected Seal Graphic'}
+                                                {hasInvalidSeal ? 'Unrecognized Mark' : hasAmbiguousSeal ? 'Unconfirmed Seal' : 'Detected Seal'}
                                             </span>
                                             <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 transition shrink-0">
                                                 <span>View Profile</span>

@@ -92,8 +92,7 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
     const combinedTokenCount = Number(firstScan.ingredientTokenCount || 0) + Number(secondScan.ingredientTokenCount || 0);
     const hasReadableIngredients = Boolean(
         firstScan.ingredientStatus === "READABLE_PANEL" ||
-        secondScan.ingredientStatus === "READABLE_PANEL" ||
-        combinedTokenCount >= 3
+        secondScan.ingredientStatus === "READABLE_PANEL"
     );
     const ingredientStatus = hasReadableIngredients ? "READABLE_PANEL" : "MISSING_OR_UNREADABLE";
 

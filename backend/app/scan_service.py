@@ -426,13 +426,18 @@ def parse_label_sections(raw_text: str) -> dict:
     words = set(norm_ing.split())
     food_token_hits = len(words.intersection(COMMON_INGREDIENT_TOKENS))
     e_code_hits = len(find_e_numbers(screening_block))
-    comma_items = [seg.strip() for seg in re.split(r"[,;•]", screening_block) if len(seg.strip()) >= 3]
+    has_list_separator = bool(re.search(r"[,;•]", screening_block))
+    comma_items = (
+        [seg.strip() for seg in re.split(r"[,;•]", screening_block) if len(seg.strip()) >= 3]
+        if has_list_separator
+        else []
+    )
 
     effective_token_count = food_token_hits + e_code_hits + (len(comma_items) if has_explicit_header else 0)
     is_readable_panel = bool(
         (has_explicit_header and (food_token_hits >= 1 or len(comma_items) >= 2 or e_code_hits >= 1))
-        or food_token_hits >= 3
-        or (food_token_hits >= 2 and len(comma_items) >= 3)
+        or (food_token_hits >= 3 and len(comma_items) >= 3)
+        or (food_token_hits >= 2 and len(comma_items) >= 4)
         or e_code_hits >= 2
     )
 
