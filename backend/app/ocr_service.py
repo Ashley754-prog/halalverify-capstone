@@ -190,19 +190,94 @@ def upscale_small_image(image: Image.Image) -> Image.Image:
     return normalize_ocr_image(image)
 
 
+def _get_gemini_api_keys() -> list[str]:
+    """
+    Returns unique, non-empty Gemini API keys in priority order:
+    GEMINI_API_KEY -> GEMINI_BACKUP_API_KEY -> GEMINI_API_KEY_2 -> GEMINI_API_KEYS (comma-separated).
+    """
+    keys: list[str] = []
+    for env_name in ("GEMINI_API_KEY", "GEMINI_BACKUP_API_KEY", "GEMINI_API_KEY_2"):
+        val = os.getenv(env_name, "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    extra = os.getenv("GEMINI_API_KEYS", "")
+    for item in extra.split(","):
+        val = item.strip()
+        if val and val not in keys:
+            keys.append(val)
+    return keys
+
+
+def _call_gemini_vision(
+    prompt: str,
+    raw_b64: str,
+    models: list[str],
+    max_output_tokens: int = 120,
+    timeout: int = 8,
+    log_prefix: str = "Gemini Vision",
+) -> tuple[bool, str, str]:
+    """
+    Calls Gemini generateContent across configured models and API keys.
+    Tries the primary model across all keys first (so 429 rate limits fail over immediately
+    to the backup key on the same primary model) before stepping down fallback models.
+    Returns (succeeded, extracted_text, model_used).
+    """
+    import json
+    import urllib.request
+
+    api_keys = _get_gemini_api_keys()
+    if not api_keys or not raw_b64:
+        return False, "", ""
+
+    payload = json.dumps({
+        "contents": [{
+            "parts": [
+                {"text": prompt},
+                {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}}
+            ]
+        }],
+        "generationConfig": {
+            "temperature": 0.0,
+            "maxOutputTokens": max_output_tokens
+        }
+    }).encode()
+
+    for model_name in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        for key_idx, api_key in enumerate(api_keys, start=1):
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode())
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        extracted = parts[0].get("text", "").strip() if parts else ""
+                        if key_idx > 1:
+                            logger.info(f"{log_prefix} succeeded via backup key #{key_idx} ({model_name}).")
+                        return True, extracted, model_name
+            except Exception as model_err:
+                logger.warning(f"{log_prefix} attempt failed (model={model_name}, key=#{key_idx}): {model_err}")
+                continue
+
+    return False, "", ""
+
+
 def extract_seal_crop_with_gemini(crop_image: Image.Image) -> str:
     """
     Runs a focused, zero-hallucination Gemini Vision transcription pass on a zoomed-in
     high-resolution Halal seal bounding-box crop to accurately read small or curved HCB text
     (e.g., PRIME, PUCOI, HDIP, BUSC, BPCC, MMHCB, FIQHI, MASLAHA, Philcosed, IDCP, JAKIM, BPJPH).
     """
-    import json
-    import os
-    import urllib.request
-    from io import BytesIO
-
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or crop_image is None:
+    if not _get_gemini_api_keys() or crop_image is None:
         return ""
 
     try:
@@ -236,53 +311,25 @@ def extract_seal_crop_with_gemini(crop_image: Image.Image) -> str:
         crop_rgb.save(buf, format="JPEG", quality=92)
         raw_b64 = base64.b64encode(buf.getvalue()).decode()
 
-        for model_name in ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"]:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-            payload = json.dumps({
-                "contents": [{
-                    "parts": [
-                        {
-                            "text": (
-                                "Transcribe ONLY the exact letters, words, acronyms, or numbers clearly printed "
-                                "inside this cropped certification mark or seal (including curved rim text). "
-                                "Do NOT guess, infer, or invent any certifying body name if the letters are "
-                                "blurry or not visibly printed. If no text is legible, reply exactly: NONE"
-                            )
-                        },
-                        {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}}
-                    ]
-                }],
-                "generationConfig": {
-                    "temperature": 0.0,
-                    "maxOutputTokens": 120
-                }
-            }).encode()
-
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                },
-                method="POST"
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    data = json.loads(resp.read().decode())
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        if parts:
-                            extracted = parts[0].get("text", "").strip()
-                            low = extracted.lower().strip(" .!?:;\"'")
-                            if not extracted or low in ("none", "n/a", "no text", "no readable text") or low.startswith("no text") or low.startswith("no readable text"):
-                                return ""
-                            logger.info(f"Gemini seal-crop OCR succeeded with {model_name}: {extracted[:80]}")
-                            return sanitize_ocr_text(extracted)
-            except Exception as model_err:
-                logger.debug(f"Gemini seal-crop OCR attempt with {model_name} failed: {model_err}")
-                continue
+        ok, extracted, model_name = _call_gemini_vision(
+            prompt=(
+                "Transcribe ONLY the exact letters, words, acronyms, or numbers clearly printed "
+                "inside this cropped certification mark or seal (including curved rim text). "
+                "Do NOT guess, infer, or invent any certifying body name if the letters are "
+                "blurry or not visibly printed. If no text is legible, reply exactly: NONE"
+            ),
+            raw_b64=raw_b64,
+            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            max_output_tokens=120,
+            timeout=8,
+            log_prefix="Gemini seal-crop OCR",
+        )
+        if ok:
+            low = extracted.lower().strip(" .!?:;\"'")
+            if not extracted or low in ("none", "n/a", "no text", "no readable text") or low.startswith("no text") or low.startswith("no readable text"):
+                return ""
+            logger.info(f"Gemini seal-crop OCR succeeded with {model_name}: {extracted[:80]}")
+            return sanitize_ocr_text(extracted)
     except Exception as err:
         logger.debug(f"Gemini seal-crop OCR general error: {err}")
 
@@ -297,13 +344,7 @@ def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
       {"has_visual_seal": bool, "seal_text": str}
     Never guesses an HCB acronym that is not visibly printed.
     """
-    import json
-    import os
-    import urllib.request
-    from io import BytesIO
-
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or not image_base64:
+    if not _get_gemini_api_keys() or not image_base64:
         return {"has_visual_seal": False, "seal_text": ""}
 
     try:
@@ -318,58 +359,30 @@ def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
         pil_img.save(buf, format="JPEG", quality=92)
         raw_b64 = base64.b64encode(buf.getvalue()).decode()
 
-        for model_name in ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"]:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-            payload = json.dumps({
-                "contents": [{
-                    "parts": [
-                        {
-                            "text": (
-                                "Inspect this product packaging specifically for a printed Halal certification "
-                                "emblem, stamp, or circular seal (even if small, monochrome, or printed on clear plastic). "
-                                "1) If there is NO visual Halal logo/emblem (only plain text or no logo), reply exactly: NO_SEAL\n"
-                                "2) If there IS a visual Halal logo/emblem, transcribe ONLY the exact letters, acronym, "
-                                "or organization name visibly printed inside, around the rim, or on the ribbon of that seal. "
-                                "Do NOT guess or invent an acronym if unreadable; if it is clearly a visual Halal emblem "
-                                "but the certifier letters are unreadable, reply exactly: GENERIC_HALAL_SEAL"
-                            )
-                        },
-                        {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}}
-                    ]
-                }],
-                "generationConfig": {
-                    "temperature": 0.0,
-                    "maxOutputTokens": 120
-                }
-            }).encode()
-
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                },
-                method="POST"
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    data = json.loads(resp.read().decode())
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        if parts:
-                            ans = parts[0].get("text", "").strip()
-                            up = ans.upper().strip(" .!?:;\"'")
-                            if not ans or up == "NO_SEAL" or up.startswith("NO_SEAL"):
-                                return {"has_visual_seal": False, "seal_text": ""}
-                            if up == "GENERIC_HALAL_SEAL" or up.startswith("GENERIC_HALAL_SEAL"):
-                                return {"has_visual_seal": True, "seal_text": ""}
-                            logger.info(f"Gemini visual seal fallback succeeded with {model_name}: {ans[:80]}")
-                            return {"has_visual_seal": True, "seal_text": sanitize_ocr_text(ans)}
-            except Exception as model_err:
-                logger.debug(f"Gemini visual seal fallback with {model_name} failed: {model_err}")
-                continue
+        ok, ans, model_name = _call_gemini_vision(
+            prompt=(
+                "Inspect this product packaging specifically for a printed Halal certification "
+                "emblem, stamp, or circular seal (even if small, monochrome, or printed on clear plastic). "
+                "1) If there is NO visual Halal logo/emblem (only plain text or no logo), reply exactly: NO_SEAL\n"
+                "2) If there IS a visual Halal logo/emblem, transcribe ONLY the exact letters, acronym, "
+                "or organization name visibly printed inside, around the rim, or on the ribbon of that seal. "
+                "Do NOT guess or invent an acronym if unreadable; if it is clearly a visual Halal emblem "
+                "but the certifier letters are unreadable, reply exactly: GENERIC_HALAL_SEAL"
+            ),
+            raw_b64=raw_b64,
+            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            max_output_tokens=120,
+            timeout=8,
+            log_prefix="Gemini visual seal fallback",
+        )
+        if ok:
+            up = ans.upper().strip(" .!?:;\"'")
+            if not ans or up == "NO_SEAL" or up.startswith("NO_SEAL"):
+                return {"has_visual_seal": False, "seal_text": ""}
+            if up == "GENERIC_HALAL_SEAL" or up.startswith("GENERIC_HALAL_SEAL"):
+                return {"has_visual_seal": True, "seal_text": ""}
+            logger.info(f"Gemini visual seal fallback succeeded with {model_name}: {ans[:80]}")
+            return {"has_visual_seal": True, "seal_text": sanitize_ocr_text(ans)}
     except Exception as err:
         logger.debug(f"Gemini visual seal fallback general error: {err}")
 
@@ -382,12 +395,7 @@ def _extract_text_with_gemini_status(image_base64: str) -> tuple[bool, str]:
     When Gemini responds cleanly that no readable text exists, returns (True, "")
     so 512MB cloud containers do not unnecessarily load local RapidOCR and OOM.
     """
-    import json
-    import urllib.request
-    from io import BytesIO
-
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
+    if not _get_gemini_api_keys():
         return False, ""
 
     try:
@@ -402,76 +410,47 @@ def _extract_text_with_gemini_status(image_base64: str) -> tuple[bool, str]:
         pil_img.save(buf, format="JPEG", quality=88)
         raw_b64 = base64.b64encode(buf.getvalue()).decode()
 
-        # Try fast current Flash-Lite models first, fallback to current Flash models
-        for model_name in ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"]:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-            payload = json.dumps({
-                "contents": [{
-                    "parts": [
-                        {
-                            "text": (
-                                "Extract all readable text printed on this packaging or label verbatim. "
-                                "Include brand name, ingredients, food additives, chemical E-numbers, "
-                                "and any small or curved text/acronyms visibly printed inside certification marks "
-                                "or Halal logos. Do NOT invent, assume, or hallucinate text not clearly visible "
-                                "on the image. Output ONLY the exact visible text."
-                            )
-                        },
-                        {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}}
-                    ]
-                }],
-                "generationConfig": {
-                    "temperature": 0.0,
-                    "maxOutputTokens": 600
-                }
-            }).encode()
+        ok, extracted, model_name = _call_gemini_vision(
+            prompt=(
+                "Extract all readable text printed on this packaging or label verbatim. "
+                "Include brand name, ingredients, food additives, chemical E-numbers, "
+                "and any small or curved text/acronyms visibly printed inside certification marks "
+                "or Halal logos. Do NOT invent, assume, or hallucinate text not clearly visible "
+                "on the image. Output ONLY the exact visible text."
+            ),
+            raw_b64=raw_b64,
+            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"],
+            max_output_tokens=600,
+            timeout=12,
+            log_prefix="Cloud Vision OCR",
+        )
+        if ok:
+            if not extracted or len(extracted) <= 3:
+                logger.info(f"Cloud Vision OCR succeeded ({model_name}) with no readable text.")
+                return True, ""
 
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                },
-                method="POST"
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=12) as resp:
-                    data = json.loads(resp.read().decode())
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        extracted = parts[0].get("text", "").strip() if parts else ""
-                        if not extracted or len(extracted) <= 3:
-                            logger.info(f"Cloud Vision OCR succeeded ({model_name}) with no readable text.")
-                            return True, ""
+            lower_text = extracted.lower()
+            no_text_phrases = [
+                "no readable text",
+                "no text visible",
+                "no text found",
+                "no text is visible",
+                "no visible text",
+                "there is no text",
+                "there is no readable text",
+                "there is no packaging",
+                "no packaging",
+                "nothing visible",
+                "unable to read text",
+                "cannot read any text",
+                "no text could be",
+            ]
+            if any(phrase in lower_text for phrase in no_text_phrases) and len(extracted) < 160:
+                logger.info("Cloud Vision indicated no readable text in image.")
+                return True, ""
 
-                        # Check if the response is conversational filler indicating no text was found
-                        lower_text = extracted.lower()
-                        no_text_phrases = [
-                            "no readable text",
-                            "no text visible",
-                            "no text found",
-                            "no text is visible",
-                            "no visible text",
-                            "there is no text",
-                            "there is no readable text",
-                            "there is no packaging",
-                            "no packaging",
-                            "nothing visible",
-                            "unable to read text",
-                            "cannot read any text",
-                            "no text could be",
-                        ]
-                        if any(phrase in lower_text for phrase in no_text_phrases) and len(extracted) < 160:
-                            logger.info("Cloud Vision indicated no readable text in image.")
-                            return True, ""
-
-                        logger.info(f"Cloud Vision OCR succeeded with {model_name}.")
-                        return True, extracted
-            except Exception as model_err:
-                logger.warning(f"Cloud Vision OCR attempt with {model_name} failed: {model_err}")
-                continue
+            logger.info(f"Cloud Vision OCR succeeded with {model_name}.")
+            return True, extracted
     except Exception as err:
         logger.warning(f"Cloud Vision OCR general error: {err}")
 
