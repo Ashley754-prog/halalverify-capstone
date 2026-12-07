@@ -779,6 +779,10 @@ export function getHcbProfile(scanResultOrCode) {
         return UNACCREDITED_MARK_PROFILE;
     }
 
+    if (scanResult.isAmbiguousHcb) {
+        return GENERIC_RECOGNIZED_SEAL_PROFILE;
+    }
+
     const candidateCode = (
         scanResult.detectedLogos?.[0]?.class_name ||
         scanResult.visualCandidateCode ||

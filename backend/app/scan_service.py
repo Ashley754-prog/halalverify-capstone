@@ -817,7 +817,15 @@ def _match_explicit_hcb_in_text(
     ):
         return HCB_METADATA_BY_CODE["IDCP"]
 
-    if re.search(r"\bHDIP\b", upper_text) or "HALAL DEVELOPMENT INSTITUTE" in upper_text:
+    if (
+        re.search(r"\bHDIP\b", upper_text)
+        or "HALAL DEVELOPMENT INSTITUTE" in upper_text
+        or (
+            is_seal_crop
+            and "PHILIPPINES" in upper_text
+            and re.search(r"\b(?:IDIP|HD1P|HDLP|HOIP|H0IP|NDIP|HDI)\b", upper_text)
+        )
+    ):
         return HCB_METADATA_BY_CODE["HDIP"]
 
     if re.search(r"\bHICCIP\b", upper_text) or "HALAL INTERNATIONAL CHAMBER" in upper_text:
@@ -1165,9 +1173,15 @@ def fuse_logo_and_ocr_evidence(logo_result: dict, extracted_text: str) -> dict:
     if not is_ambiguous_hcb:
         # High-confidence YOLOv8 prediction (>= 78%)
         vis_code = (logo_result.get("visualCandidateCode") or "").strip().upper()
+        is_foreign_vis = vis_code in ("INDONESIA_BPJPH", "MALAYSIA_JAKIM", "THAILAND_CICOT", "SINGAPORE_MUIS")
+        crop_says_philippines = "PHILIPPINES" in upper_crop
+        has_foreign_corroboration = bool(
+            best_text_match and best_text_match[0].upper() == vis_code
+        )
+
         if explicit_hcb_match and explicit_hcb_match[0].upper() != vis_code:
             # Explicit HCB acronym/name read inside the seal crop or full-label Vision OCR
-            # takes precedence over a visually similar seal shape guess (e.g., PRIME vs IDCP)
+            # takes precedence over a visually similar seal shape guess (e.g., PRIME vs IDCP, BPJPH vs HDIP)
             c_name, c_id, c_label, c_conf = explicit_hcb_match
             fused_conf = round(max(visual_conf, min(94.0, c_conf)), 1)
             logo_result["logoBody"] = c_label
@@ -1181,6 +1195,26 @@ def fuse_logo_and_ocr_evidence(logo_result: dict, extracted_text: str) -> dict:
                     "is_invalid": False,
                     "class_name": c_name,
                     "class_id": c_id,
+                    "box": base_box,
+                    "norm_box": base_norm,
+                    "crop_ocr_text": crop_ocr_text,
+                }
+            ]
+        elif is_foreign_vis and crop_says_philippines and not has_foreign_corroboration:
+            # Country-contradiction guard: never assign a foreign HCB (e.g., Indonesia BPJPH)
+            # when the seal rim itself explicitly prints 'PHILIPPINES' without foreign text.
+            logo_result["logoBody"] = "Halal Certification Seal"
+            logo_result["logoConfidence"] = round(visual_conf, 1)
+            logo_result["isAmbiguousHcb"] = True
+            logo_result["sealStatus"] = "AMBIGUOUS_HCB_SEAL"
+            logo_result["evidenceSource"] = "foreign_country_contradiction_guard"
+            logo_result["detectedLogos"] = [
+                {
+                    "label": "Halal Certification Seal",
+                    "confidence": round(visual_conf, 1),
+                    "is_invalid": False,
+                    "class_name": "Halal_Seal",
+                    "class_id": 0,
                     "box": base_box,
                     "norm_box": base_norm,
                     "crop_ocr_text": crop_ocr_text,
