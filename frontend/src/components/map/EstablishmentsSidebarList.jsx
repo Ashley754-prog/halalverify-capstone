@@ -3,7 +3,6 @@ import {
     Loader2,
     MapPin,
     ChevronRight,
-    Navigation,
 } from 'lucide-react';
 import { getStatusConfig, resolveZamboangaDistrict, cleanAmenities } from '../../data/constants';
 import { extractMenuHighlights } from '../../utils/verificationNotes';
@@ -22,7 +21,7 @@ export default function EstablishmentsSidebarList({
         <div
             className={`
                 ${mobileTab === 'list' ? 'flex' : 'hidden'} lg:flex
-                bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm flex-col justify-between space-y-3
+                bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm flex-col
                 w-full h-full min-h-0 flex-1 overflow-hidden
             `}
         >
@@ -164,11 +163,6 @@ export default function EstablishmentsSidebarList({
                         })
                     )}
                 </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-slate-100/80 border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
-                <Navigation size={14} className="text-emerald-600 shrink-0" />
-                <span>Click any establishment to center map and view full halal certificate & menu.</span>
             </div>
         </div>
     );
