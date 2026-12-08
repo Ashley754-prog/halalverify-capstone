@@ -29,11 +29,24 @@ import {
 import EstablishmentContributionForm from './EstablishmentContributionForm';
 import ProductContributionForm from './ProductContributionForm';
 
+function formatInlineDates(text) {
+  return String(text || '').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (_, y, m, d) => {
+    const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+    if (Number.isNaN(date.getTime())) return `${y}-${m}-${d}`;
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  });
+}
+
 function cleanReasonText(text) {
   if (!text) return '';
-  return String(text)
+  return formatInlineDates(text)
     .replace(/^Needs manual review:\s*/i, '')
-    .replace(/^Potential duplicate listing detected\s*/i, 'Potential duplicate: ')
+    .replace(/^Potential duplicate listing detected\s*/i, 'Similar place already listed: ')
     .replace(/\s*\([+-]?\d+\s*pts?\)\.?$/i, '')
     .replace(/^\w/, (c) => c.toUpperCase())
     .trim();
@@ -41,7 +54,7 @@ function cleanReasonText(text) {
 
 function cleanHighlightNote(note) {
   if (!note) return '';
-  return String(note)
+  return formatInlineDates(note)
     .replace(/\s*\([+-]?\d+\s*pts?\)\.?$/i, '')
     .trim();
 }
@@ -442,10 +455,10 @@ export default function ContributionModal({
     .filter(Boolean);
 
   const nextStepMessage = isAutoApproved
-    ? 'Published live to the public registry.'
+    ? 'Published live to the public directory.'
     : currentTierKey === 'halal_certified'
-      ? 'Pending moderator review of uploaded certificate details.'
-      : 'Pending moderator review before public listing.';
+      ? 'Waiting for an admin to review your certificate.'
+      : 'Waiting for an admin to review before listing.';
 
   return (
     <Modal
@@ -455,11 +468,12 @@ export default function ContributionModal({
       description={
         isSuccess
           ? ''
-          : 'Submit a local Zamboanga dining spot or packaged product for administrative Halal verification.'
+          : 'Submit a local Zamboanga dining spot or packaged product for admin verification.'
       }
       size={isSuccess ? 'md' : 'contribution'}
       compactOnMobile
       scrollContent={false}
+      floatingClose={isSuccess}
     >
       {isSuccess ? (
         <div className="flex flex-col flex-1 min-h-0">
@@ -480,7 +494,7 @@ export default function ContributionModal({
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/70 shadow-2xs">
                     <Clock size={12} className="text-amber-600" />
-                    Queued for Admin Review
+                    Pending Admin Review
                   </span>
                 )}
               </div>
@@ -491,8 +505,8 @@ export default function ContributionModal({
 
               <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
                 {isAutoApproved
-                  ? 'Your submission passed automated verification checks and has been published immediately to the public directory.'
-                  : 'Thank you for contributing! Your submission has been saved and scheduled for administrative verification.'}
+                  ? 'Your submission passed our checks and is now live in the directory.'
+                  : 'Thank you! Your submission was saved and will be checked by our admins.'}
               </p>
             </div>
 
@@ -517,7 +531,7 @@ export default function ContributionModal({
               {displayHighlights.length > 0 && (
                 <div className="space-y-1">
                   <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                    {isAutoApproved ? 'Verification Highlights' : 'Automated Pre-Check Summary'}
+                    {isAutoApproved ? 'Verification Highlights' : 'Quick Check Summary'}
                   </p>
                   <ul className="space-y-1">
                     {displayHighlights.slice(0, 4).map((note, idx) => (
@@ -530,10 +544,10 @@ export default function ContributionModal({
                 </div>
               )}
 
-              {/* Notable Auditor Review Notices (if any blocking reason triggered) */}
+              {/* Notable Review Notices (if any issue triggered) */}
               {!isAutoApproved && notableReasons.length > 0 && (
                 <div className={`space-y-1 ${displayHighlights.length > 0 ? 'pt-2 border-t border-slate-200/60' : ''}`}>
-                  <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wider">Auditor Review Notes</p>
+                  <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wider">Things to Check</p>
                   <ul className="space-y-1">
                     {notableReasons.slice(0, 3).map((reason, idx) => (
                       <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">

@@ -24,6 +24,7 @@ export default function Modal({
     maxHeightClass = 'max-h-[90dvh]',
     compactOnMobile = false,
     scrollContent = true,
+    floatingClose = false,
 }) {
     const titleId = useId();
 
@@ -41,6 +42,8 @@ export default function Modal({
     if (!isOpen) return null;
 
     const sizeClass = SIZE_CLASSES[size] || 'max-w-md';
+    const hasHeader = Boolean(title || description);
+    const bodyTopMargin = hasHeader ? 'mt-2.5 sm:mt-4' : floatingClose ? 'mt-0' : 'mt-1';
 
     return (
         <div
@@ -50,7 +53,7 @@ export default function Modal({
             className={`fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/65 ${compactOnMobile ? 'p-4 sm:p-4 md:p-6' : 'p-3 sm:p-4 md:p-6'} overflow-clip overscroll-contain`}
         >
             <div className={`relative w-full ${sizeClass} ${maxHeightClass} flex flex-col rounded-2xl border border-slate-200 bg-white text-slate-900 [color-scheme:light] ${compactOnMobile ? 'p-3 sm:p-6' : 'p-4 sm:p-6'} shadow-xl`}>
-                {(title || description) ? (
+                {hasHeader ? (
                     <div className="flex items-start justify-between gap-3 sm:gap-4 shrink-0 pb-2.5 sm:pb-3 border-b border-slate-100">
                         <div className="min-w-0 flex-1">
                             {title && (
@@ -79,6 +82,15 @@ export default function Modal({
                             </button>
                         )}
                     </div>
+                ) : onClose && floatingClose ? (
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                        aria-label="Close modal"
+                    >
+                        <X size={18} />
+                    </button>
                 ) : onClose ? (
                     <div className="flex justify-end shrink-0 -mb-2">
                         <button
@@ -93,9 +105,9 @@ export default function Modal({
                 ) : null}
 
                 {scrollContent ? (
-                    <div className="mt-2.5 sm:mt-4 overflow-y-auto overscroll-contain flex-1 pr-1 sm:pr-2">{children}</div>
+                    <div className={`${bodyTopMargin} overflow-y-auto overscroll-contain flex-1 pr-1 sm:pr-2`}>{children}</div>
                 ) : (
-                    <div className="mt-2.5 sm:mt-4 flex flex-col flex-1 min-h-0 overflow-clip">{children}</div>
+                    <div className={`${bodyTopMargin} flex flex-col flex-1 min-h-0 overflow-clip`}>{children}</div>
                 )}
 
                 {footer && (

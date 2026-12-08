@@ -320,7 +320,7 @@ export default function EstablishmentContributionForm({
                   Without a certificate
                 </p>
                 <p className="text-[11px] text-slate-500 leading-snug">
-                  For Muslim-owned eateries, carinderias, or pork-free kitchens. Moderators review these before listing.
+                  For Muslim-owned eateries, carinderias, or pork-free kitchens. Admins review these before listing.
                 </p>
                 <div className="space-y-2 pt-0.5">
                   {ESTABLISHMENT_HALAL_TIERS.filter((t) => t.id !== 'halal_certified').map(renderTierCard)}
@@ -352,7 +352,7 @@ export default function EstablishmentContributionForm({
                 {!estForm.certificate_url && (
                   <p className="flex items-start gap-1.5 text-[11px] text-amber-700 leading-snug">
                     <AlertTriangle size={13} className="shrink-0 mt-0.5" />
-                    <span>Without a certificate file, a moderator will review this listing manually.</span>
+                    <span>Without a certificate file, an admin will review this listing manually.</span>
                   </p>
                 )}
 
@@ -400,7 +400,7 @@ export default function EstablishmentContributionForm({
                   <span>No certificate required</span>
                 </p>
                 <p className="text-[11px] text-sky-800/80 mt-0.5 leading-snug">
-                  A clear storefront or menu photo helps moderators confirm the venue before publishing.
+                  A clear storefront or menu photo helps admins confirm the venue before publishing.
                 </p>
               </div>
             )}
@@ -450,7 +450,7 @@ export default function EstablishmentContributionForm({
             />
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed">
-              Every community and owner submission is screened by HalalVerify moderators before appearing publicly in the Zamboanga City directory and map.
+              Every community and owner submission is reviewed by HalalVerify admins before appearing publicly in the Zamboanga City directory and map.
             </div>
           </div>
         )}

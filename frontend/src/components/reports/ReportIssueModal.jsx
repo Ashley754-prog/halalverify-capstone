@@ -240,6 +240,7 @@ export default function ReportIssueModal({
           : 'Flag outdated details, closures, or questionable claims for administrator review.'
       }
       size="md"
+      floatingClose={isSuccess}
     >
       {isSuccess ? (
         <div className="py-6 text-center space-y-4">
@@ -250,7 +251,7 @@ export default function ReportIssueModal({
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-slate-900">Report Logged Successfully</h3>
             <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
-              Your report has been securely registered and queued for administrative compliance review. Thank you for protecting the halal integrity of Zamboanga City!
+              Your report was saved and will be reviewed by our admins. Thank you for helping keep Zamboanga City listings accurate!
             </p>
           </div>
 

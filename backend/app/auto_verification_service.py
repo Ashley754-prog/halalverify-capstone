@@ -279,6 +279,13 @@ def verify_url_liveness(url: str, timeout: float = 2.5) -> Tuple[bool, str]:
         return False, f"URL verification failed: {str(e)[:40]}"
 
 
+def format_friendly_date(d: Optional[datetime.date]) -> str:
+    """Formats a date cleanly as 'Dec 9, 2026' without OS-specific strftime flags."""
+    if not d:
+        return ""
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
 def parse_date_safe(date_str: Optional[str]) -> Optional[datetime.date]:
     """
     Safely parses various date formats (YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY).
@@ -342,11 +349,11 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
         clean_phone = re.sub(r"[\s\-\(\)\.]", "", contact_phone)
         if re.match(r"^(\+?639\d{9}|09\d{9}|062\d{7}|\+?6362\d{7})$", clean_phone):
             if is_dummy_or_sequential_phone(clean_phone):
-                reasons.append(f"Contact phone appears to be a sequential or dummy placeholder ({contact_phone})")
+                reasons.append(f"Phone number looks like a placeholder ({contact_phone})")
             else:
                 is_valid_phone = True
         else:
-            reasons.append(f"Phone number does not match valid Philippine mobile or Zamboanga landline format ({contact_phone})")
+            reasons.append(f"Phone number does not match Philippine mobile or landline format ({contact_phone})")
     else:
         reasons.append("No public contact phone number provided")
 
@@ -366,9 +373,9 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
             if is_alive:
                 has_social_link = True
             else:
-                reasons.append(f"Social media link unverified or unreachable ({live_note})")
+                reasons.append(f"Social media link could not be reached ({live_note})")
         else:
-            reasons.append("Social media URL has unrecognized domain structure")
+            reasons.append("Social media URL does not look like a valid website link")
 
     # 3. Local Zamboanga Geofence Check
     raw_address = address.lower()
@@ -408,7 +415,7 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
 
     if has_outside_location:
         is_zamboanga = False
-        reasons.append("Address is located outside Zamboanga City jurisdiction (HalalVerify is localized to Zamboanga City)")
+        reasons.append("Address is outside Zamboanga City (listings are limited to Zamboanga City)")
     else:
         zambo_patterns = (
             r"\bzamboanga\s+city\b|\bzamboanga\b|"
@@ -425,12 +432,12 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
             is_zamboanga = True
         elif raw_address:
             is_zamboanga = False
-            reasons.append("Address does not contain recognized Zamboanga City barangay, district, or street")
+            reasons.append("Address does not match a known Zamboanga City barangay or street")
         elif raw_city == "zamboanga city":
             is_zamboanga = True
         else:
             is_zamboanga = False
-            reasons.append("Address provided outside primary Zamboanga City municipal bounds")
+            reasons.append("Address appears outside Zamboanga City")
 
     # 4. Duplicate Listing Prevention
     is_duplicate = False
@@ -445,7 +452,7 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
                 sim = SequenceMatcher(None, norm_input, norm_existing).ratio()
                 if sim >= 0.88 and len(norm_input) > 3:
                     is_duplicate = True
-                    reasons.append(f"Potential duplicate listing detected ('{est.get('name')}', {int(sim*100)}% match)")
+                    reasons.append(f"Similar place already listed ('{est.get('name')}')")
                     break
     except Exception as dup_err:
         logger.warning("[AutoVerify] Duplicate check warning: %s", dup_err)
@@ -518,24 +525,24 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
 
         if hcb_matched and ocr_corroborated_hcb:
             score += 40
-            audit_notes.append(f"Accredited Halal Certifying Body corroborated on certificate: {hcb_name} (+40 pts)")
+            audit_notes.append(f"Certifying body matched on certificate: {hcb_name} (+40 pts)")
         elif hcb_matched:
             score += 15
-            audit_notes.append(f"Certifying body selected ({hcb_name}), awaiting document OCR corroboration (+15 pts)")
-            reasons.append("Selected certifying body could not be corroborated in certificate document OCR")
+            audit_notes.append(f"Certifying body selected: {hcb_name} (+15 pts)")
+            reasons.append("Certifying body name was not clearly read from the certificate photo")
         else:
-            reasons.append("No accredited Halal Certifying Body (HCB) verified on document")
+            reasons.append("No accredited certifying body found on the certificate")
 
         # Expiry Check (30 pts)
         if parsed_expiry:
             if parsed_expiry >= today:
                 score += 30
-                audit_notes.append(f"Certificate validity active until {parsed_expiry.isoformat()} (+30 pts)")
+                audit_notes.append(f"Certificate valid until {format_friendly_date(parsed_expiry)} (+30 pts)")
             else:
                 is_expired = True
-                reasons.append(f"Certificate expired on {parsed_expiry.isoformat()} (-30 pts)")
+                reasons.append(f"Certificate expired on {format_friendly_date(parsed_expiry)} (-30 pts)")
         else:
-            reasons.append("Valid certificate expiration date not detected")
+            reasons.append("Certificate expiry date could not be read")
 
         # Name Matching (20 pts)
         if ocr_text and name:
@@ -544,30 +551,30 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
             if normalized_name in normalized_ocr:
                 score += 20
                 name_matched_in_cert = True
-                audit_notes.append("Establishment name match confirmed in certificate document (+20 pts)")
+                audit_notes.append("Business name found on certificate (+20 pts)")
             else:
                 similarity = fuzzy_match_score(name, ocr_text)
                 if similarity >= 0.70:
                     score += 20
                     name_matched_in_cert = True
-                    audit_notes.append(f"Establishment name strong fuzzy match ({int(similarity*100)}%) (+20 pts)")
+                    audit_notes.append("Business name matched on certificate (+20 pts)")
                 elif similarity >= 0.50:
                     score += 10
                     name_matched_in_cert = True
-                    audit_notes.append(f"Establishment name partial fuzzy match ({int(similarity*100)}%) (+10 pts)")
+                    audit_notes.append("Business name partially matched on certificate (+10 pts)")
                 else:
-                    reasons.append("Establishment name not clearly found in certificate document")
+                    reasons.append("Business name was not clearly visible on the certificate photo")
         else:
-            reasons.append("Certificate document text not available to confirm establishment holder name")
+            reasons.append("Could not read business name from the certificate photo")
 
         # Contact Phone or Storefront Photo (10 pts)
         has_storefront_photo = bool(payload.get("logo_url") and payload.get("logo_url") != "none")
         if is_valid_phone:
             score += 10
-            audit_notes.append(f"Public contact validated: active PH format ({contact_phone}) (+10 pts)")
+            audit_notes.append(f"Valid contact number provided: {contact_phone} (+10 pts)")
         elif has_storefront_photo:
             score += 10
-            audit_notes.append("Visual evidence verified: Storefront photo attached (+10 pts)")
+            audit_notes.append("Storefront photo attached (+10 pts)")
 
         # Strict Invariant Guardrails for Certified Tier
         has_fatal_flaw = is_expired or (not hcb_matched) or is_duplicate or (not is_zamboanga)
@@ -600,9 +607,9 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
             is_auto_approved = False
             final_status = "needs_review"
             if not cert_url:
-                reasons.append("Certificate photo not uploaded for automated OCR verification")
+                reasons.append("Certificate photo not uploaded")
             if not cert_no:
-                reasons.append("Certificate number missing or unreadable")
+                reasons.append("Certificate number missing or could not be read")
             summary_note = (
                 f"AI AUDITED & QUEUED: Halal Certified claim scored {score}% audit readiness. "
                 f"Accredited HCB: {hcb_name}. Expiry: {parsed_expiry.isoformat() if parsed_expiry else 'N/A'}. "
@@ -622,26 +629,26 @@ def evaluate_establishment_submission(payload: Dict[str, Any]) -> Dict[str, Any]
         has_photo = bool((payload.get("logo_url") and payload.get("logo_url") != "none") or (payload.get("certificate_url") and payload.get("certificate_url") != "none"))
         if has_photo:
             score += 30
-            audit_notes.append("Visual evidence verified: Storefront or menu photo attached (+30 pts)")
+            audit_notes.append("Storefront or menu photo attached (+30 pts)")
         else:
             reasons.append("No physical storefront or menu photo attached")
 
         if is_valid_phone:
             score += 25
-            audit_notes.append(f"Active contact number validated: {contact_phone} (+25 pts)")
+            audit_notes.append(f"Valid contact number provided: {contact_phone} (+25 pts)")
 
         if payload.get("product_names") or payload.get("menu_highlights"):
             score += 20
-            audit_notes.append("Verified dishes / menu offerings specified (+20 pts)")
+            audit_notes.append("Dishes or menu highlights listed (+20 pts)")
 
         if has_social_link:
             score += 15
-            audit_notes.append(f"Public digital footprint verified: {live_note} (+15 pts)")
+            audit_notes.append(f"Social media link checked: {live_note} (+15 pts)")
 
         amenities = payload.get("amenities") or []
         if amenities:
             score += 10
-            audit_notes.append(f"Guest amenities declared: {', '.join(amenities)} (+10 pts)")
+            audit_notes.append(f"Amenities listed: {', '.join(amenities)} (+10 pts)")
 
         if not is_zamboanga or is_duplicate:
             score = 0
@@ -775,7 +782,7 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
                     sim = SequenceMatcher(None, norm_target, norm_cand).ratio()
                     if sim >= 0.88 and len(norm_target) >= 5:
                         is_duplicate = True
-                        reasons.append(f"Potential duplicate product in catalog ('{prod.get('name')}', {int(sim*100)}% match)")
+                        reasons.append(f"Similar product already in catalog ('{prod.get('name')}')")
                         break
     except Exception as dup_err:
         logger.warning("[AutoVerify] Product duplicate check warning: %s", dup_err)
@@ -825,7 +832,7 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
     visual_logo_detected = bool(logo_result.get("logoDetected") and not is_invalid_logo)
 
     if is_invalid_logo:
-        reasons.append("YOLOv8 detected an unaccredited or suspected counterfeit Halal logo on the packaging photo")
+        reasons.append("Unrecognized Halal logo detected on packaging photo")
 
     if halal_tier == "halal_certified":
         matched_hcb_code = None
@@ -900,51 +907,49 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
 
         if hcb_matched and evidence_corroborated_hcb:
             score += 35
-            audit_notes.append(f"Accredited Halal Certifying Body corroborated by visual seal/OCR: {hcb_name} (+35 pts)")
+            audit_notes.append(f"Certifying body matched on packaging: {hcb_name} (+35 pts)")
         elif hcb_matched:
             score += 15
             audit_notes.append(
-                f"Certifying body claimed in form ({hcb_name}), but no visual Halal seal or certificate number was detected on the photo (+15 pts)"
+                f"Certifying body selected ({hcb_name}), no seal or certificate number read on photo (+15 pts)"
             )
-            reasons.append("Claimed certifying body was not corroborated by YOLOv8 logo detection or label OCR")
+            reasons.append("Selected certifying body could not be matched on the packaging photo")
         else:
-            reasons.append("No accredited Halal Certifying Body verified")
+            reasons.append("No accredited certifying body found")
 
         # Expiry / Visual Seal Evidence Check (30 pts)
         if parsed_expiry:
             if parsed_expiry >= today:
                 score += 30
-                audit_notes.append(f"Certificate validity active until {parsed_expiry.isoformat()} (+30 pts)")
+                audit_notes.append(f"Certificate valid until {format_friendly_date(parsed_expiry)} (+30 pts)")
             else:
                 is_expired = True
-                reasons.append(f"Certificate has expired on {parsed_expiry.isoformat()} (-30 pts)")
+                reasons.append(f"Certificate expired on {format_friendly_date(parsed_expiry)} (-30 pts)")
         elif visual_logo_detected:
             score += 25
-            audit_notes.append(
-                f"YOLOv8 localized Halal certification seal on packaging ({logo_result.get('logoConfidence')}% confidence) (+25 pts)"
-            )
+            audit_notes.append("Halal seal detected on packaging (+25 pts)")
         elif image_url:
             score += 10
-            audit_notes.append("Packaging photo attached, but no Halal certification seal was detected by YOLOv8 (+10 pts)")
-            reasons.append("No Halal certification seal detected on uploaded product photo")
+            audit_notes.append("Packaging photo attached, no Halal seal detected (+10 pts)")
+            reasons.append("No Halal seal detected on the uploaded packaging photo")
         else:
-            reasons.append("Neither certificate expiry date nor packaging photo provided")
+            reasons.append("No certificate expiry date or packaging photo provided")
 
         # Chemical Additive Screening (35 pts)
         if haram_found:
-            reasons.append(f"Prohibited (Haram) additives detected: {', '.join(haram_found)}")
+            reasons.append(f"Prohibited ingredients found: {', '.join(haram_found)}")
         elif not effective_ingredients:
-            reasons.append("No ingredient declaration or readable label text provided for additive screening")
+            reasons.append("No ingredients list found in text or photo")
         elif doubtful_found and evidence_corroborated_hcb and not is_expired:
             score += 35
             audit_notes.append(
-                f"Additive screening: Ingredients ({', '.join(doubtful_found)}) authenticated under corroborated {hcb_name} certification (+35 pts)"
+                f"Listed ingredients ({', '.join(doubtful_found)}) are covered under {hcb_name} certification (+35 pts)"
             )
         elif doubtful_found:
-            reasons.append(f"Doubtful additives detected without corroborated certification: {', '.join(doubtful_found)}")
+            reasons.append(f"Doubtful ingredients found without verified Halal certification: {', '.join(doubtful_found)}")
         else:
             score += 35
-            audit_notes.append("Chemical screening: Zero prohibited (Haram) additives detected across declared ingredients (+35 pts)")
+            audit_notes.append("No prohibited ingredients found in ingredients list (+35 pts)")
 
         has_fatal_prod_flaw = (
             is_expired
@@ -992,7 +997,7 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
             is_auto_approved = False
             final_status = "PENDING_VERIFICATION"
             if haram_found:
-                reasons.append(f"Prohibited (Haram) ingredient detected: {', '.join(haram_found)}")
+                reasons.append(f"Prohibited ingredient found: {', '.join(haram_found)}")
             summary_note = (
                 f"FATAL INVARIANT FAILED: Prohibited ingredient or invalid seal detected in {tier_label} (Confidence: 0%). "
                 f"Issues: {'; '.join(reasons)}"
@@ -1002,8 +1007,8 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
             is_auto_approved = False
             final_status = "PENDING_VERIFICATION"
             reasons.append(
-                f"Doubtful ingredient detected ({', '.join(doubtful_found)}): "
-                f"Animal gelling agents and unspecified animal derivatives require official Halal certification to confirm non-porcine origin."
+                f"Doubtful ingredient found ({', '.join(doubtful_found)}): "
+                f"Animal ingredients require an official Halal certificate to confirm source."
             )
             summary_note = (
                 f"FATAL INVARIANT FAILED: Doubtful animal derivative detected in {tier_label} ({', '.join(doubtful_found)}). "
@@ -1012,20 +1017,20 @@ def evaluate_product_submission(payload: Dict[str, Any]) -> Dict[str, Any]:
         else:
             if effective_ingredients:
                 score += 40
-                audit_notes.append("Chemical screening: Zero prohibited or doubtful ingredients detected (+40 pts)")
+                audit_notes.append("No prohibited or doubtful ingredients found (+40 pts)")
             else:
-                reasons.append("Full ingredient declaration or clear label photo not provided")
+                reasons.append("Ingredients list or clear label photo not provided")
 
             has_prod_photo = bool(image_url)
             if has_prod_photo:
                 score += 40
-                audit_notes.append("Packaging photo verified (+40 pts)")
+                audit_notes.append("Packaging photo attached (+40 pts)")
             else:
-                reasons.append("Packaging photo not provided (required for community verification)")
+                reasons.append("Packaging photo missing")
 
             if brand:
                 score += 20
-                audit_notes.append(f"Brand / maker name provided: {brand} (+20 pts)")
+                audit_notes.append(f"Brand provided: {brand} (+20 pts)")
 
             # Policy: self-declared product tiers are never auto-published.
             # Ingredients and photos are screened, but a human must confirm the

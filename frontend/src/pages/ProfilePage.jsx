@@ -329,7 +329,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
 
             if (/^(?:AI\s+(?:AUDITED|VERIFIED|TRIAGED|AUTO-APPROVED)|FATAL INVARIANT)/i.test(seg)) {
                 if (/no blocking issues detected/i.test(seg)) {
-                    friendlyParts.push('Passed initial automated check — awaiting moderator confirmation.');
+                    friendlyParts.push('Passed initial check — waiting for admin approval.');
                 } else if (/issues:\s*/i.test(seg)) {
                     const reasonText = seg.split(/issues:\s*/i)[1]?.replace(/\.$/, '').trim();
                     if (reasonText) {
@@ -345,7 +345,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                 const tierName = tierMatch[1].trim();
                 const humanRemark = (tierMatch[2] || '').trim();
                 if (humanRemark) {
-                    friendlyParts.push(`${tierName} · Moderator note: ${humanRemark}`);
+                    friendlyParts.push(`${tierName} · Admin note: ${humanRemark}`);
                 } else {
                     friendlyParts.push(`Listed under ${tierName} tier.`);
                 }

@@ -18,6 +18,7 @@ export default function AuthPromptModal({
       onClose={onClose}
       title=""
       size="md"
+      floatingClose
     >
       <div className="text-center py-2 space-y-4">
         <div className="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 mx-auto">
@@ -29,14 +30,14 @@ export default function AuthPromptModal({
             {actionTitle ? `Account Required: ${actionTitle}` : 'Account Required to Contribute'}
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
-            To prevent spam and protect the Zamboanga City Halal directory, only registered users can submit new establishments or products for moderation.
+            To prevent spam and protect the Zamboanga City Halal directory, only signed-in users can submit new food places or products for admin review.
           </p>
         </div>
 
         <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-left flex items-start gap-2.5 text-xs text-slate-700">
           <Info size={16} className="shrink-0 text-emerald-700 mt-0.5" />
           <span>
-            Contributing takes under a minute! Every submission is reviewed by HalalVerify moderators before publication and credited to your account.
+            Contributing takes under a minute. Every submission is reviewed by HalalVerify admins before publication and credited to your account.
           </span>
         </div>
 
