@@ -145,17 +145,19 @@ export const AppTopbar = ({
                                     {initials}
                                 </div>
 
-                                {/* Name & Role indicator (responsive) */}
-                                <div className="hidden sm:flex flex-col text-left leading-tight min-w-0 max-w-[130px] md:max-w-[160px]">
+                                {/* Name & Role indicator (role badge shown only for Admin) */}
+                                <div className="hidden sm:flex flex-col justify-center text-left leading-tight min-w-0 max-w-[130px] md:max-w-[160px]">
                                     <span className="text-xs font-semibold text-white truncate">
                                         {displayName}
                                     </span>
-                                    <div className="flex items-center gap-1.5 mt-0.5">
-                                        <span className={`inline-block w-1.5 h-1.5 rounded-full ${isAdmin ? 'bg-emerald-400' : 'bg-sky-400'}`} />
-                                        <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                            {isAdmin ? 'Admin' : 'Member'}
-                                        </span>
-                                    </div>
+                                    {isAdmin && (
+                                        <div className="flex items-center gap-1.5 mt-0.5">
+                                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                                                Admin
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <ChevronDown
@@ -184,25 +186,14 @@ export const AppTopbar = ({
                                                         {displayEmail}
                                                     </p>
                                                 )}
-                                                <div className="mt-1.5 flex items-center">
-                                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold uppercase tracking-wider border ${
-                                                        isAdmin
-                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                            : 'bg-slate-100 text-slate-700 border-slate-200'
-                                                    }`}>
-                                                        {isAdmin ? (
-                                                            <>
-                                                                <ShieldCheck size={12} className="text-emerald-600" />
-                                                                <span>System Administrator</span>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <User size={12} className="text-slate-600" />
-                                                                <span>Community Member</span>
-                                                            </>
-                                                        )}
-                                                    </span>
-                                                </div>
+                                                {isAdmin && (
+                                                    <div className="mt-1.5 flex items-center">
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                                            <ShieldCheck size={12} className="text-emerald-600" />
+                                                            <span>System Administrator</span>
+                                                        </span>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
