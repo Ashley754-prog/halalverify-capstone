@@ -22,14 +22,11 @@ export default function ReportQueueCard({
             {/* Header */}
             <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                        #{String(rep.id || '').slice(0, 8)}
-                    </span>
                     <span className="text-xs font-black text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
                         {rep.issue_type}
                     </span>
                     <span className="text-xs font-bold text-slate-800">
-                        Subject: {subjectName}
+                        {subjectName}
                     </span>
                     <QueueStatusBadge status={rep.status || 'open'} />
                 </div>

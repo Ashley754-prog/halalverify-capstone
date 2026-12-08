@@ -48,7 +48,7 @@ export default function ReportAdjudicationModal({
     const handleAction = async (status) => {
         const cleanNotes = notes.trim();
         if ((status === 'dismissed' || status === 'resolved') && !cleanNotes) {
-            setActionError('Please enter brief administrative findings / notes before resolving or dismissing.');
+            setActionError('Please enter brief admin notes before resolving or dismissing.');
             return;
         }
 
@@ -66,7 +66,7 @@ export default function ReportAdjudicationModal({
             isOpen={isOpen}
             onClose={onClose}
             title="Review Issue Report"
-            description="Review user-submitted discrepancy, inspect photo evidence, and record administrator findings."
+            description="Review the reported issue, check attached photo proof, and record your admin notes."
             size="lg"
         >
             <div className="space-y-4 text-xs sm:text-sm">
@@ -91,9 +91,6 @@ export default function ReportAdjudicationModal({
                                 )}
                             </div>
                             <span className="font-bold text-slate-800 text-sm">{subjectName}</span>
-                            <span className="text-[10px] font-mono text-slate-400 bg-slate-200/70 px-1.5 py-0.5 rounded">
-                                #{String(report.id || '').slice(0, 8)}
-                            </span>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -171,7 +168,7 @@ export default function ReportAdjudicationModal({
                 <div>
                     <div className="flex items-center justify-between mb-1">
                         <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                            Administrative Findings & Notes <span className="text-red-500">*</span>
+                            Admin Notes <span className="text-red-500">*</span>
                         </label>
                         <span className="text-[10px] text-slate-400">
                             Saved in resolution audit history
@@ -181,7 +178,7 @@ export default function ReportAdjudicationModal({
                         rows={3}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        placeholder="Detail the investigation steps taken (e.g. contacted owner, reviewed HCB certificate registry, confirmed relocation, dismissed as unproven hearsay)..."
+                        placeholder="Write what you checked and the action taken (e.g., contacted store, verified certificate, or dismissed as unproven)..."
                         className="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm outline-none focus:border-emerald-500 resize-none"
                     />
                 </div>
@@ -219,15 +216,6 @@ export default function ReportAdjudicationModal({
                     </button>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            disabled={isProcessing}
-                            onClick={() => handleAction('reviewing')}
-                            className="px-3 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition cursor-pointer disabled:opacity-50"
-                        >
-                            Mark as Investigating
-                        </button>
-
                         <button
                             type="button"
                             disabled={isProcessing}

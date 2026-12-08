@@ -9,7 +9,13 @@ export default function QueueStatusBadge({ status, className = '' }) {
     let label = 'Pending';
     let style = 'bg-amber-50 text-amber-800 border-amber-200';
 
-    if (lower === 'needs_review' || lower.includes('review')) {
+    if (lower === 'open') {
+        label = 'Open';
+        style = 'bg-amber-50 text-amber-800 border-amber-200';
+    } else if (lower === 'reviewing') {
+        label = 'Under Review';
+        style = 'bg-amber-50 text-amber-800 border-amber-200';
+    } else if (lower === 'needs_review' || lower.includes('review')) {
         label = 'Needs Review';
         style = 'bg-amber-50 text-amber-800 border-amber-200';
     } else if (lower === 'pending_verification' || lower === 'pending') {

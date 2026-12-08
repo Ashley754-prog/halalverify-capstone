@@ -747,7 +747,13 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
     const handleResolveReport = async (report, resolutionStatus, suspendEstablishment = false, notesOverride = '') => {
         try {
             setProcessingId(report.id);
-            let finalNotes = (notesOverride || adminNotes || 'Resolved by administrator.').trim();
+            const defaultFallback =
+                resolutionStatus === 'resolved'
+                    ? 'Resolved by administrator.'
+                    : resolutionStatus === 'dismissed'
+                    ? 'Dismissed by administrator.'
+                    : '';
+            let finalNotes = (notesOverride || adminNotes || defaultFallback).trim();
             if (resolutionStatus === 'dismissed' && !finalNotes.toLowerCase().startsWith('dismissed')) {
                 finalNotes = `Dismissed: ${finalNotes}`;
             }
@@ -813,7 +819,7 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                 }
             }
 
-            const repLabel = report?.id ? `Report #${String(report.id).slice(0, 8)}` : 'Report';
+            const repLabel = report?.subject_name ? `Report for "${report.subject_name}"` : 'Report';
             const actionLabel = resolutionStatus.toLowerCase() === 'resolved' ? 'resolved' : `marked as ${resolutionStatus.toLowerCase()}`;
             setToast({
                 visible: true,

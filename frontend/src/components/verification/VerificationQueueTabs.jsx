@@ -306,7 +306,7 @@ export default function VerificationQueueTabs({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                         <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                            <span>Open User Issue Reports & Flags</span>
+                            <span>Open Issue Reports</span>
                             <QueueHeaderCountBadge
                                 loading={loading}
                                 refreshing={refreshing}
@@ -316,7 +316,7 @@ export default function VerificationQueueTabs({
                             />
                         </h3>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Authenticated reports flagged by community users regarding expired certificates or questionable ingredients.
+                            Community reports waiting for admin review.
                         </p>
                     </div>
 
