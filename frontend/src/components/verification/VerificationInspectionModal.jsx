@@ -263,10 +263,10 @@ export default function VerificationInspectionModal({
                             </span>
                             <span className="hidden sm:inline truncate">
                                 {inspectingType === 'product'
-                                    ? 'Submitted Product Packaging / Label'
+                                    ? 'Submitted Product Photo'
                                     : isFormallyCertified && inspectingItem.certificate_url
                                     ? 'Submitted Certificate Document'
-                                    : 'Submitted Storefront / Venue Photo'}
+                                    : 'Submitted Storefront Photo'}
                             </span>
                         </span>
 
@@ -482,18 +482,12 @@ export default function VerificationInspectionModal({
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-slate-600 font-semibold block text-[11px] mb-1">Barcode</span>
-                                    <span className="font-mono text-slate-800 block py-1.5">
-                                        {inspectingItem.barcode || 'None registered'}
-                                    </span>
-                                </div>
-                                <div>
                                     <span className="text-slate-600 font-semibold block text-[11px] mb-1">Linked Venue</span>
                                     <span className="font-semibold text-slate-800 block py-1.5">
                                         {inspectingItem.establishments?.name || 'Standalone Product'}
                                     </span>
                                 </div>
-                                <div>
+                                <div className="sm:col-span-2">
                                     <span className="text-slate-600 font-semibold block text-[11px] mb-1">Source</span>
                                     <span className="text-slate-700 block py-1.5">
                                         {inspectingItem.source || 'Community User Submission'}
@@ -504,7 +498,7 @@ export default function VerificationInspectionModal({
                             {/* Declared Ingredients List */}
                             <div className="pt-2 border-t border-slate-100 space-y-1.5">
                                 <span className="text-slate-700 font-bold block text-xs">
-                                    Declared Ingredients & Chemical Additives
+                                    Submitted Ingredients
                                 </span>
                                 {inspectingItem.ingredients_summary || inspectingItem.ingredients_text ? (
                                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 font-mono leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap select-text">
@@ -692,7 +686,7 @@ export default function VerificationInspectionModal({
                     {/* Verification & Classification Fields */}
                     <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3.5">
                         <span className="font-bold text-slate-800 text-xs block border-b border-slate-100 pb-2">
-                            Verification Credentials & Ledgers
+                            Verification Details
                         </span>
 
                         {inspectingType !== 'product' && (
