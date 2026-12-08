@@ -18,21 +18,16 @@ export const ScanMobileCard = ({ item, onClick }) => {
             onClick={() => onClick(item)}
             className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs active:scale-[0.99] hover:border-emerald-300 transition-all cursor-pointer group"
         >
-            {/* Card Header: Mode, Scan ID, Verdict */}
+            {/* Card Header: Mode & Verdict */}
             <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                    <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0 ${
-                        item.mode === 'label'
-                            ? 'bg-blue-50 text-blue-700'
-                            : 'bg-emerald-50 text-emerald-800 border border-emerald-200/80'
-                    }`}>
-                        {item.mode === 'label' ? <ScanSearch size={11} /> : <FileText size={11} />}
-                        {item.mode === 'label' ? 'Label' : 'Certificate'}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-400 truncate">
-                        #{String(item.id).slice(0, 8)}
-                    </span>
-                </div>
+                <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0 ${
+                    item.mode === 'label'
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'bg-emerald-50 text-emerald-800 border border-emerald-200/80'
+                }`}>
+                    {item.mode === 'label' ? <ScanSearch size={11} /> : <FileText size={11} />}
+                    {item.mode === 'label' ? 'Label' : 'Certificate'}
+                </span>
                 <VerdictBadge verdict={item.verdict} mode={item.mode} />
             </div>
 

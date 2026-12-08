@@ -9,7 +9,6 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                 <table className="w-full text-left text-xs sm:text-sm">
                     <thead>
                         <tr className="bg-slate-50/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                            <th className="hidden xl:table-cell px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[90px]">Scan ID</th>
                             <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[170px]">Scanned Item</th>
                             <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[95px]">Mode</th>
                             <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[115px]">Verdict</th>
@@ -33,10 +32,6 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                                     onClick={() => onSelectItem(item)}
                                     className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
                                 >
-                                    <td className="hidden xl:table-cell px-3.5 xl:px-5 py-3.5 font-mono text-xs text-slate-500 whitespace-nowrap">
-                                        #{String(item.id).slice(0, 8)}
-                                    </td>
-
                                     <td className="px-3.5 xl:px-5 py-3.5">
                                         <p className="font-semibold text-slate-800 text-xs sm:text-sm group-hover:text-emerald-700 transition">
                                             {item.image_name || (item.mode === 'label' ? 'Product Label Scan' : 'Certificate Scan')}
