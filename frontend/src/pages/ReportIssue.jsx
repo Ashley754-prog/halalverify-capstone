@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Flag, ScanSearch, FileText, Store, CheckCircle, Upload, X, FileImage, ShieldCheck, Lock } from 'lucide-react';
+import { Flag, ScanSearch, Package, Store, CheckCircle, Upload, X, FileImage, ShieldCheck, Lock } from 'lucide-react';
 import Modal from '../components/ui/Modal';
 import Toast from '../components/ui/Toast';
 import { supabase } from '../lib/supabaseClient';
@@ -48,8 +48,8 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
 
     const availableCategories = useMemo(() => {
         const mappedTarget = form.relatedTo === 'logo' ? 'scanner' : form.relatedTo;
-        return getCategoriesForTarget(mappedTarget);
-    }, [form.relatedTo]);
+        return getCategoriesForTarget(mappedTarget, initialParams?.halalTier);
+    }, [form.relatedTo, initialParams?.halalTier]);
 
     useEffect(() => {
         if (!form.issueType || !availableCategories.includes(form.issueType)) {
@@ -288,7 +288,7 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
             <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6 flex-1 max-w-4xl mx-auto w-full">
                 <div>
                     <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800">Report an Issue</h1>
-                    <p className="text-xs sm:text-sm text-slate-500">Flag incorrect scanner results, non-compliant venues, or database inaccuracies for administrative audit under Zamboanga Ordinance No. 489.</p>
+                    <p className="text-xs sm:text-sm text-slate-500">Flag incorrect scanner results, outdated venue details, or catalog inaccuracies for administrator review.</p>
                 </div>
 
                 <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-lg mx-auto space-y-4 shadow-sm my-6">
@@ -326,7 +326,7 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
         <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6 flex-1">
             <div>
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800">Report an Issue</h1>
-                <p className="text-xs sm:text-sm text-slate-500">Flag incorrect scanner results, non-compliant venues, or database inaccuracies for administrative audit under Zamboanga Ordinance No. 489.</p>
+                <p className="text-xs sm:text-sm text-slate-500">Flag incorrect scanner results, outdated venue details, or catalog inaccuracies for administrator review.</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -344,9 +344,9 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                             {[
-                                { value: 'product', label: 'Packaged Product', icon: <ScanSearch size={18} /> },
+                                { value: 'product', label: 'Packaged Product', icon: <Package size={18} /> },
                                 { value: 'establishment', label: 'Establishment', icon: <Store size={18} /> },
-                                { value: 'logo', label: 'Scanner / Logo', icon: <FileText size={18} /> },
+                                { value: 'logo', label: 'Scanner / Logo', icon: <ScanSearch size={18} /> },
                             ].map(opt => (
                                 <button
                                     type="button"
@@ -492,15 +492,16 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                             <ShieldCheck size={16} className="text-emerald-600 shrink-0" /> Why Report?
                         </h4>
                         <p className="text-xs text-slate-500 leading-relaxed">
-                            Your reports directly protect HalalVerify's authenticity and compliance in Zamboanga City. Each submission is carefully reviewed by administrators before any directory modifications are made.
+                            Your reports help keep HalalVerify&apos;s product catalog, map directory, and scanner accurate in Zamboanga City. Every submission is reviewed by administrators before any directory updates are made.
                         </p>
                     </div>
 
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-2">
                         <h5 className="font-bold text-xs text-slate-700 uppercase tracking-wide">Report Scope Guidelines</h5>
                         <ul className="text-xs text-slate-500 space-y-1.5 list-disc list-inside">
-                            <li>Report expired or fraudulent certificates</li>
-                            <li>Report permanently closed or relocated venues</li>
+                            <li>Report expired or questionable Halal certificates</li>
+                            <li>Report missed or misread Halal logos and ingredients</li>
+                            <li>Report permanently closed, relocated, or inaccurate venues</li>
                             <li>Report non-halal ingredients or cross-contamination</li>
                             <li>Do not use for personal disputes or food taste complaints</li>
                         </ul>

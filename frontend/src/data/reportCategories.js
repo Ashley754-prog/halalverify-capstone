@@ -26,6 +26,7 @@ export const CATEGORIES_BY_TARGET = {
     'Other',
   ],
   scanner: [
+    'Halal Logo Missed or Misidentified',
     'Safe Ingredient Falsely Flagged as Haram',
     'Haram Ingredient Missed by Scanner',
     'Text Recognition / Image Crop Failure',
@@ -36,7 +37,8 @@ export const CATEGORIES_BY_TARGET = {
 export function getCategoriesForTarget(relatedTo, halalTier) {
   if (relatedTo === 'product') return CATEGORIES_BY_TARGET.product;
   if (relatedTo === 'scanner') return CATEGORIES_BY_TARGET.scanner;
-  const tierLower = String(halalTier || '').toLowerCase();
-  const isCertified = tierLower.includes('cert') || tierLower === 'halal_certified' || tierLower === 'certified';
+  const tierRaw = String(halalTier || '').trim().toLowerCase();
+  if (!tierRaw) return CATEGORIES_BY_TARGET.establishment_certified;
+  const isCertified = tierRaw.includes('cert') || tierRaw === 'halal_certified' || tierRaw === 'certified';
   return isCertified ? CATEGORIES_BY_TARGET.establishment_certified : CATEGORIES_BY_TARGET.establishment_community;
 }
