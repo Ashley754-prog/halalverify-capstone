@@ -19,7 +19,7 @@ export const CATEGORIES_BY_TARGET = {
   ],
   product: [
     'Haram Ingredient Found',
-    'Suspicious Halal Logo',
+    'Questionable Halal Claim',
     'Wrong Product Details',
     'Product No Longer Sold',
     'Duplicate Listing',
