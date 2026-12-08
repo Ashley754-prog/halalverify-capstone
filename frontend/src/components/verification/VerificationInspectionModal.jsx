@@ -149,7 +149,9 @@ export default function VerificationInspectionModal({
                             <span className="truncate">
                                 {inspectingItem.establishments?.name
                                     ? `Linked: ${inspectingItem.establishments.name}`
-                                    : 'Standalone Product'}
+                                    : inspectingItem.establishment_id && !inspectingItem.brand
+                                    ? 'Menu Dish'
+                                    : 'Packaged Product'}
                             </span>
                         </span>
                     ) : (
@@ -480,7 +482,7 @@ export default function VerificationInspectionModal({
                                 <div>
                                     <span className="text-slate-600 font-semibold block text-[11px] mb-1">Linked Venue</span>
                                     <span className="font-semibold text-slate-800 block py-1.5">
-                                        {inspectingItem.establishments?.name || 'Standalone Product'}
+                                        {inspectingItem.establishments?.name || 'No linked venue'}
                                     </span>
                                 </div>
                                 <div className="sm:col-span-2">

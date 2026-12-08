@@ -1,4 +1,4 @@
-import { FileText, ShieldCheck, XCircle, Loader2, Package, Store } from 'lucide-react';
+import { FileText, XCircle, Package, Store } from 'lucide-react';
 import { getSafeUrl } from '../../utils/security';
 import { formatShortDate } from '../../utils/verificationNotes';
 import QueueStatusBadge from './QueueStatusBadge';
@@ -7,14 +7,10 @@ import AiTriageBadge from './AiTriageBadge';
 export default function ProductQueueRow({
     prod,
     openInspection,
-    autoVerifyingId,
     processingId,
-    handleAutoVerifyProduct,
     onRequestReject,
 }) {
-    const isAutoVerifying = autoVerifyingId === prod.id;
     const isProcessing = processingId === prod.id;
-    const isAnyActionBusy = isAutoVerifying || isProcessing;
 
     const imgUrl = prod.image_url || prod.front_label_url || prod.logo_url;
     const hasIngredients = Boolean(prod.ingredients_summary || prod.ingredients_text);
@@ -92,7 +88,7 @@ export default function ProductQueueRow({
                                     )}
                                 </span>
                             ) : (
-                                <span className="text-slate-500">Standalone Item</span>
+                                <span className="text-slate-500">No linked venue</span>
                             )}
                         </span>
                         {prod.created_at && (
@@ -113,9 +109,9 @@ export default function ProductQueueRow({
                 <button
                     type="button"
                     onClick={() => openInspection(prod, 'product')}
-                    disabled={isAnyActionBusy}
+                    disabled={isProcessing}
                     className="min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] border border-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                    title="Inspect packaging photos, declared additives, and certification records"
+                    title="Inspect packaging photos, submitted ingredients, and certification records"
                     aria-label={`Inspect ${prod.name}`}
                 >
                     <FileText size={13} />
@@ -124,23 +120,7 @@ export default function ProductQueueRow({
 
                 <button
                     type="button"
-                    disabled={isAnyActionBusy || isDish}
-                    onClick={() => handleAutoVerifyProduct(prod.id, false)}
-                    className="min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] border border-emerald-200 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                    title={isDish ? 'Restaurant dishes should be managed via establishment menu highlights' : 'Run AI pre-check on ingredients and packaging seal (does not publish)'}
-                    aria-label={`Run pre-screen on ${prod.name}`}
-                >
-                    {isAutoVerifying ? (
-                        <Loader2 size={13} className="animate-spin text-emerald-600" />
-                    ) : (
-                        <ShieldCheck size={13} className="text-emerald-600" />
-                    )}
-                    <span>Pre-Screen</span>
-                </button>
-
-                <button
-                    type="button"
-                    disabled={isAnyActionBusy}
+                    disabled={isProcessing}
                     onClick={() => onRequestReject(prod)}
                     className="min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 active:scale-[0.98] border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-rose-500/40 focus-visible:outline-none"
                     aria-label={`Reject submission for ${prod.name}`}

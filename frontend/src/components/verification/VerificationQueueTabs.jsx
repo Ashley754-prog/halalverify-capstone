@@ -37,11 +37,7 @@ export default function VerificationQueueTabs({
     reports = [],
     onViewChange,
     openInspection,
-    autoVerifyingId,
     processingId,
-    handleAutoVerifyEstablishment,
-    handleAutoVerifyProduct,
-    handleVerifyProduct,
     handleResolveReport,
     onInspectReport,
     loading = false,
@@ -166,8 +162,6 @@ export default function VerificationQueueTabs({
                                 key={est.id}
                                 est={est}
                                 openInspection={openInspection}
-                                autoVerifyingId={autoVerifyingId}
-                                handleAutoVerifyEstablishment={handleAutoVerifyEstablishment}
                             />
                         ))}
                     </div>
@@ -265,10 +259,7 @@ export default function VerificationQueueTabs({
                                 key={prod.id}
                                 prod={prod}
                                 openInspection={openInspection}
-                                autoVerifyingId={autoVerifyingId}
                                 processingId={processingId}
-                                handleAutoVerifyProduct={handleAutoVerifyProduct}
-                                handleVerifyProduct={handleVerifyProduct}
                                 onRequestReject={onRequestRejectProduct}
                             />
                         ))}

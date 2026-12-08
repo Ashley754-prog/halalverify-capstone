@@ -1,4 +1,4 @@
-import { ShieldCheck, FileText, AlertTriangle, MapPin, Loader2, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, FileText, AlertTriangle, MapPin } from 'lucide-react';
 import { ESTABLISHMENT_HALAL_TIERS, getSubmitterRoleLabel } from '../../data/constants';
 import { deriveEstablishmentTier, formatShortDate, extractMenuHighlights } from '../../utils/verificationNotes';
 import QueueStatusBadge from './QueueStatusBadge';
@@ -11,10 +11,7 @@ const TIER_MAP = Object.fromEntries(
 export default function EstablishmentQueueCard({
     est,
     openInspection,
-    autoVerifyingId,
-    handleAutoVerifyEstablishment,
 }) {
-    const isAutoVerifying = autoVerifyingId === est.id;
     const tierId = deriveEstablishmentTier(est);
     const tierConfig = TIER_MAP[tierId] || TIER_MAP.halal_certified;
     const isCertified = tierId === 'halal_certified';
@@ -135,23 +132,6 @@ export default function EstablishmentQueueCard({
                     <ShieldCheck size={14} />
                     <span>Inspect & Verify</span>
                 </button>
-                {hasCertDoc && (
-                    <button
-                        type="button"
-                        disabled={isAutoVerifying}
-                        onClick={() => handleAutoVerifyEstablishment(est.id, false)}
-                        className="py-2 px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-[0.98] transition flex items-center justify-center gap-1 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                        title="Run AI pre-screen on uploaded certificate"
-                        aria-label={`Pre-screen ${est.name}`}
-                    >
-                        {isAutoVerifying ? (
-                            <Loader2 size={13} className="animate-spin text-emerald-600" />
-                        ) : (
-                            <CheckCircle2 size={13} className="text-emerald-600" />
-                        )}
-                        <span className="hidden sm:inline">Pre-Screen</span>
-                    </button>
-                )}
             </div>
         </div>
     );

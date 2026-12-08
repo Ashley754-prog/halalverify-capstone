@@ -1020,11 +1020,7 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                     reports={reports}
                     onViewChange={onViewChange}
                     openInspection={openInspection}
-                    autoVerifyingId={autoVerifyingId}
                     processingId={processingId}
-                    handleAutoVerifyEstablishment={handleAutoVerifyEstablishment}
-                    handleAutoVerifyProduct={handleAutoVerifyProduct}
-                    handleVerifyProduct={handleVerifyProduct}
                     handleResolveReport={handleResolveReport}
                     onInspectReport={(rep) => setAdjudicatingReport(rep)}
                     loading={loading}
