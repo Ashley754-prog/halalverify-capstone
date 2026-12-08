@@ -29,7 +29,7 @@ export default function UploadBox({
                 </label>
                 {badge && <span className="text-[11px] text-slate-400 font-normal shrink-0">{badge}</span>}
             </div>
-            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-3 text-center hover:border-emerald-500 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
+            <div className="relative overflow-clip rounded-xl border-2 border-dashed border-slate-300 bg-white p-3 text-center hover:border-emerald-500 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
                 {url ? (
                     <div className={`flex items-center justify-between border rounded-lg p-2 ${toneAttached}`}>
                         <div className="flex items-center gap-2 truncate">
@@ -60,7 +60,7 @@ export default function UploadBox({
                     accept={accept}
                     disabled={uploading}
                     onChange={onPick}
-                    className="sr-only"
+                    className="sr-only top-1/2 left-1/2"
                 />
             </div>
         </div>
