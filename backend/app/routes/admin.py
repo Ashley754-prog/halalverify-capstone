@@ -445,6 +445,9 @@ def verify_product(
         update_fields["name"] = payload.name.strip()
     if payload.brand is not None and payload.brand.strip():
         update_fields["brand"] = payload.brand.strip()
+    if payload.ingredients_summary is not None:
+        cleaned_ingredients = payload.ingredients_summary.strip()
+        update_fields["ingredients_summary"] = cleaned_ingredients or None
     if payload.certificate_no and payload.certificate_no.strip():
         update_fields["certificate_no"] = payload.certificate_no.strip()
     if payload.expiry_date and payload.expiry_date.strip():

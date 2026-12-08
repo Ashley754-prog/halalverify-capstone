@@ -495,18 +495,27 @@ export default function VerificationInspectionModal({
 
                             {/* Declared Ingredients List */}
                             <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                                <span className="text-slate-700 font-bold block text-xs">
+                                <label htmlFor="inspect-product-ingredients" className="text-slate-700 font-bold block text-xs">
                                     Submitted Ingredients
-                                </span>
-                                {inspectingItem.ingredients_summary || inspectingItem.ingredients_text ? (
-                                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 font-mono leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap select-text">
-                                        {inspectingItem.ingredients_summary || inspectingItem.ingredients_text}
-                                    </div>
-                                ) : (
-                                    <p className="text-[11px] text-slate-400 italic">
-                                        No ingredient declaration or text provided with this submission.
-                                    </p>
-                                )}
+                                </label>
+                                <textarea
+                                    id="inspect-product-ingredients"
+                                    rows={3}
+                                    value={inspectingItem.ingredients_summary ?? inspectingItem.ingredients_text ?? ''}
+                                    placeholder="Add or edit the product ingredients list (e.g. Wheat Flour, Sugar, Salt)..."
+                                    onChange={(e) =>
+                                        setInspectingItem?.((prev) =>
+                                            prev
+                                                ? {
+                                                      ...prev,
+                                                      ingredients_summary: e.target.value,
+                                                      ingredients_text: e.target.value,
+                                                  }
+                                                : prev
+                                        )
+                                    }
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 bg-slate-50/60 focus:bg-white focus:border-emerald-500 focus:outline-none leading-relaxed resize-y"
+                                />
                             </div>
                         </div>
                     ) : (

@@ -691,6 +691,13 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
             };
 
             if (isModalTarget) {
+                const rawIngredients =
+                    product.ingredients_summary !== undefined && product.ingredients_summary !== null
+                        ? product.ingredients_summary
+                        : product.ingredients_text;
+                if (rawIngredients !== undefined && rawIngredients !== null) {
+                    payload.ingredients_summary = String(rawIngredients).trim();
+                }
                 if (certNumber) payload.certificate_no = certNumber;
                 if (expiryDate) payload.expiry_date = expiryDate;
                 if (selectedHcbId) payload.certifying_body_id = selectedHcbId;
