@@ -22,7 +22,13 @@ import {
     resolveReferenceLogoSrc,
 } from './scanHistoryUtils';
 
-const formatFriendlyPipelineStage = (stage) => {
+const formatLatency = (ms) => {
+    const n = Number(ms);
+    if (!n || Number.isNaN(n)) return 'Fast';
+    return n >= 1000 ? `${(n / 1000).toFixed(1)}s` : `${Math.round(n)} ms`;
+};
+
+const formatFriendlyPipelineStage = (stage, { ingredientMissing = false } = {}) => {
     const step = stage?.step || 1;
     const name = (stage?.name || '').toLowerCase();
     const details = stage?.details || '';
@@ -38,25 +44,90 @@ const formatFriendlyPipelineStage = (stage) => {
     }
 
     if (name.includes('logo') || name.includes('localization') || step === 2) {
-        const isDetected = rawStatus.includes('detect') || rawStatus.includes('success');
+        const isCounterfeit = rawStatus.includes('counterfeit') || rawStatus.includes('unaccredited') || rawStatus.includes('invalid');
+        const isTextOnly = rawStatus.includes('text_claim');
+        const isAmbiguous = rawStatus.includes('ambiguous');
+        const isNoSeal = rawStatus === 'none' || rawStatus.includes('no_seal');
+        const isDetected = !isNoSeal && !isCounterfeit && !isTextOnly && (
+            rawStatus.includes('verified') ||
+            rawStatus.includes('disambiguated') ||
+            rawStatus.includes('ambiguous') ||
+            rawStatus === 'detected' ||
+            rawStatus === 'success' ||
+            details.includes('Localized:')
+        );
+
         let logoSummary = 'Scanned packaging for recognized Philippine Halal logos (IDCP, HDIP, NCMF).';
-        if (details.includes('Localized:')) {
-            const parts = details.split('|');
-            logoSummary = parts[0].replace('Localized:', 'Detected').trim();
-        } else if (details.includes('No visual seal')) {
+        if (isCounterfeit) {
+            logoSummary = 'Flagged an unrecognized or unaccredited Halal mark on the packaging.';
+        } else if (isTextOnly) {
+            logoSummary = 'Halal text was found, but no official certification seal was detected.';
+        } else if (details.includes('Localized:')) {
+            const withoutPrefix = details.replace(/^Localized:\s*/i, '').trim();
+            const matchConfidence = withoutPrefix.match(/\(([\d.]+)%\s*\|[^)]*\)/);
+            const bodyName = withoutPrefix
+                .replace(/\s*\([\d.]+%\s*\|[^)]*\)\s*/g, ' ')
+                .replace(/\s*\|\s*ROI Crop OCR:.*$/i, '')
+                .trim();
+            if (matchConfidence) {
+                const roundedPct = Math.round(Number(matchConfidence[1]));
+                logoSummary = `Detected ${bodyName} — ${roundedPct}% match.`;
+            } else {
+                logoSummary = `Detected ${bodyName}.`;
+            }
+        } else if (isNoSeal || details.includes('No visual seal') || details.includes('No recognized certification')) {
             logoSummary = 'No official certification seal was found in this photo.';
         }
+
+        let badgeLabel = 'None';
+        let badgeColor = 'bg-slate-200 text-slate-700';
+        if (isCounterfeit) {
+            badgeLabel = 'Flagged';
+            badgeColor = 'bg-red-100 text-red-800';
+        } else if (isTextOnly) {
+            badgeLabel = 'Text Only';
+            badgeColor = 'bg-amber-100 text-amber-800';
+        } else if (isAmbiguous) {
+            badgeLabel = 'Unclear Seal';
+            badgeColor = 'bg-amber-100 text-amber-800';
+        } else if (isDetected) {
+            badgeLabel = 'Detected';
+            badgeColor = 'bg-emerald-100 text-emerald-800';
+        }
+
         return {
             title: '2. Halal Seal Detection',
             summary: logoSummary,
-            status: isDetected ? 'Detected' : 'None',
-            statusColor: isDetected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700',
+            status: badgeLabel,
+            statusColor: badgeColor,
         };
     }
 
     if (name.includes('text') || name.includes('ocr') || name.includes('section') || step === 3) {
+        const charMatch = details.match(/Extracted\s+(\d+)\s+chars/i);
+        const charCount = charMatch ? Number(charMatch[1]) : 0;
+        const missingPanel =
+            ingredientMissing ||
+            rawStatus.includes('missing') ||
+            rawStatus.includes('no text') ||
+            details.toLowerCase().includes('missing_or_unreadable');
+
+        if (missingPanel) {
+            return {
+                title: '3. Reading Ingredients',
+                summary:
+                    charCount > 0
+                        ? `Read ${charCount} characters from the photo, but no ingredient list was found on this side.`
+                        : 'No readable ingredient list was found in this photo.',
+                status: 'No Ingredient List',
+                statusColor: 'bg-amber-100 text-amber-800',
+            };
+        }
+
         let textSummary = 'Read printed ingredient words and numbers from the packaging.';
-        if (details.includes('Extracted')) {
+        if (charCount > 0) {
+            textSummary = `Read ${charCount} characters from the ingredient panel.`;
+        } else if (details.includes('Extracted')) {
             textSummary = details.split('(')[0].trim() + '.';
         }
         return {
@@ -68,7 +139,15 @@ const formatFriendlyPipelineStage = (stage) => {
     }
 
     if (name.includes('additive') || name.includes('screening') || name.includes('lexicon') || step === 4) {
-        const isFlagged = rawStatus.includes('flag');
+        const isFlagged = rawStatus.includes('flag') && !rawStatus.startsWith('0 ');
+        if (!isFlagged && ingredientMissing) {
+            return {
+                title: '4. Screening Additives & Ingredients',
+                summary: 'Waiting for a photo of the ingredient list before additives can be screened.',
+                status: 'Waiting',
+                statusColor: 'bg-slate-200 text-slate-700',
+            };
+        }
         return {
             title: '4. Screening Additives & Ingredients',
             summary: isFlagged
@@ -175,6 +254,11 @@ export const ScanDetailModal = ({ scan, onClose }) => {
     const recommendations = Array.isArray(raw?.recommendations) ? raw.recommendations : [];
     const capturedImages = Array.isArray(raw?.images) ? raw.images : [];
     const pipelineStages = Array.isArray(raw?.pipelineStages) ? raw.pipelineStages : [];
+    const step3Stage = pipelineStages.find((s) => s?.step === 3);
+    const ingredientMissing =
+        raw?.ingredientStatus === 'MISSING_OR_UNREADABLE' ||
+        String(step3Stage?.status || '').toLowerCase().includes('missing') ||
+        String(step3Stage?.details || '').toLowerCase().includes('missing_or_unreadable');
 
     return (
         <Modal
@@ -358,7 +442,11 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                         ) : (
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 flex items-center gap-2">
                                 <Info size={16} className="text-slate-400 shrink-0" />
-                                <span>No additive breakdown available for this {simplified.toLowerCase()} scan.</span>
+                                <span>
+                                    {ingredientMissing
+                                        ? 'No ingredient list was captured in this scan yet.'
+                                        : `No additive breakdown available for this ${simplified.toLowerCase()} scan.`}
+                                </span>
                             </div>
                         )
                     ) : (
@@ -439,7 +527,7 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                                     <span className="text-slate-400 block font-medium">Processing Speed</span>
                                     <span className="font-bold text-slate-800 text-xs">
-                                        {raw?.totalLatencyMs ? `${Math.round(raw.totalLatencyMs)} ms` : 'Fast'}
+                                        {formatLatency(raw?.totalLatencyMs)}
                                     </span>
                                 </div>
                                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
@@ -458,7 +546,7 @@ export const ScanDetailModal = ({ scan, onClose }) => {
                                     </span>
                                     <div className="space-y-1.5">
                                         {pipelineStages.map((stage, idx) => {
-                                            const friendly = formatFriendlyPipelineStage(stage);
+                                            const friendly = formatFriendlyPipelineStage(stage, { ingredientMissing });
                                             return (
                                                 <div
                                                     key={idx}
