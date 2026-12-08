@@ -195,14 +195,14 @@ export default function EstablishmentsRegistryTab({
 
     return (
         <div className="bg-white p-3 sm:p-6 rounded-2xl shadow-sm border border-slate-200 w-full">
-            {/* Header Toolbar: Ordinance Standard and Controls */}
+            {/* Header Toolbar: Directory Heading and Controls */}
             <div className="flex flex-col gap-3 mb-4 sm:mb-6 shrink-0">
                 <div>
                     <h3 className="font-bold text-slate-900 text-sm sm:text-lg">
-                        Zamboanga Ordinance No. 489 Registers
+                        Zamboanga City Halal Registry
                     </h3>
                     <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
-                        Active certificates, business clearances, and inspection audits in Zamboanga City.
+                        Curated Halal-certified, Muslim-owned, and Muslim-friendly establishments in Zamboanga City.
                     </p>
                 </div>
 

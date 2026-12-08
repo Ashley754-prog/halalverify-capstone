@@ -1,6 +1,6 @@
 export const SYSTEM_TITLE = "HalalVerify";
 export const PROPONENTS = ["Cuento, Collen B.", "Mira, Kenneth Q.", "Villanueva, Ashley Nicole N."];
-export const JURISDICTION = "Zamboanga City (Ordinance No. 489)";
+export const JURISDICTION = "Zamboanga City, Philippines";
 
 export const ZAMBOANGA_DISTRICTS = [
   { id: 'all', label: 'All Zamboanga Districts' },

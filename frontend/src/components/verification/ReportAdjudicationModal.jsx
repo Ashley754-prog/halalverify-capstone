@@ -65,8 +65,8 @@ export default function ReportAdjudicationModal({
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="Review Compliance Report"
-            description="Review user-submitted discrepancy, inspect evidence, and record administrative findings under Zamboanga Ordinance No. 489."
+            title="Review Issue Report"
+            description="Review user-submitted discrepancy, inspect photo evidence, and record administrator findings."
             size="lg"
         >
             <div className="space-y-4 text-xs sm:text-sm">

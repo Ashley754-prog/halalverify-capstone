@@ -237,7 +237,7 @@ export default function ReportIssueModal({
       description={
         isSuccess
           ? ''
-          : 'Flag compliance concerns, closures, or incorrect information for administrative audit under Zamboanga Ordinance No. 489.'
+          : 'Flag outdated details, closures, or questionable claims for administrator review.'
       }
       size="md"
     >

@@ -137,7 +137,7 @@ export default function HcbsRegistryTab({
                         <Award className="text-emerald-600 shrink-0" size={18} /> Accredited Halal Certifying Bodies (HCB)
                     </h3>
                     <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
-                        Recognized by Philippine National Standards, NCMF, DTI Halal Board, and Zamboanga City Ordinance No. 489.
+                        Recognized under RA 10817, RA 9997 (NCMF), DTI Halal Board, and international Halal standards (OIC/SMIIC 1:2019).
                     </p>
                 </div>
 

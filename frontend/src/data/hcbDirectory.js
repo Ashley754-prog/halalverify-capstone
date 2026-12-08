@@ -273,9 +273,8 @@ export const HCB_DIRECTORY = {
         headquarters: 'Isabela City, Basilan / Zamboanga City (Region IX)',
         legalMandate: 'Accredited by the National Commission on Muslim Filipinos (NCMF) under RA 9997. Official Halal authority across Western Mindanao and the Zamboanga Peninsula.',
         standards: [
-            'PNS 2067:2008 (Philippine Halal Standard)',
+            'OIC / SMIIC 1:2019 (General Requirements for Halal Food)',
             'NCMF Halal Guidelines for Food Establishments & MSMEs',
-            'Zamboanga City Ordinance No. 489 (Halal Food Segregation)',
         ],
         affiliations: [
             'National Commission on Muslim Filipinos (NCMF Region IX)',
@@ -291,7 +290,7 @@ export const HCB_DIRECTORY = {
             'Local MSME Packaged Agro-Products (Calamansi Juice, Coco Sugar, Cassava)',
         ],
         overview:
-            'The Basilan Ulama Supreme Council (BUSC) is the leading Shari\'ah Halal certifying authority for Zamboanga City, Region IX, and Basilan. BUSC conducts direct quadrimester audits of regional restaurants, hospital kitchens, bakeries, and gourmet sardine producers to guarantee compliance with Islamic dietary principles and local ordinances.',
+            'The Basilan Ulama Supreme Council (BUSC) is a regional Shari\'ah Halal certifying body serving Zamboanga City, Region IX, and Basilan. BUSC conducts audits of local restaurants, hospital kitchens, bakeries, and gourmet sardine producers to verify adherence to Islamic dietary principles.',
         consumerAssurance:
             'A BUSC certificate confirms that local food processors use 100% Halal-compliant cooking oils, verified raw ingredients, and segregated preparation surfaces free from non-halal contamination.',
         website: 'https://buschalal.org',
@@ -349,10 +348,10 @@ export const HCB_DIRECTORY = {
         status: 'Local Council (Non-NCMF Listed)',
         founded: 'Local Council',
         headquarters: 'Zamboanga City (Region IX)',
-        legalMandate: 'Zamboanga City local Ulama Halal certification authority recognized under City Ordinance No. 489. Note: Not included in the 12-body NCMF-accredited slide list provided by NCMF Region IX.',
+        legalMandate: 'Zamboanga City local Ulama Halal certification council serving local food establishments and MSMEs. Note: Not included in the 12-body NCMF-accredited list provided by NCMF Region IX.',
         standards: [
-            'Zamboanga City Ordinance No. 489',
-            'PNS 2067:2008 (Philippine Halal Standard)',
+            'OIC / SMIIC 1:2019 (General Requirements for Halal Food)',
+            'Local Ulama Shari\'ah Audit Guidelines',
         ],
         affiliations: [
             'City Government of Zamboanga Local Halal Registry',

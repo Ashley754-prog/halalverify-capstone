@@ -450,7 +450,7 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                                 </div>
                                 <ul className="list-disc pl-4 text-xs sm:text-sm text-slate-600 space-y-1.5 pt-1">
                                     <li><span className="font-semibold text-slate-700">OCR Extraction:</span> Parses establishment name, certificate number, accrediting body, and expiry date.</li>
-                                    <li><span className="font-semibold text-slate-700">Fuzzy Matching:</span> Cross-references parsed credentials against the Zamboanga Ordinance No. 489 directory.</li>
+                                    <li><span className="font-semibold text-slate-700">Fuzzy Matching:</span> Cross-references parsed credentials against the curated Zamboanga City Halal directory.</li>
                                     <li><span className="font-semibold text-slate-700">Validity Assessment:</span> Flags expired, unaccredited, or unverified establishment claims.</li>
                                 </ul>
                             </div>

@@ -294,7 +294,7 @@ export default function AnalyticsSurveillanceSections({
                     <div className="p-3 rounded border border-slate-200 bg-slate-50 text-[11px] text-slate-700 space-y-1">
                         <span className="font-bold flex items-center gap-1 text-slate-800">
                             <AlertTriangle size={13} className="text-amber-600" />
-                            City Ordinance No. 489 Reference
+                            Zamboanga City Registry Reference
                         </span>
                         <p className="text-slate-600 leading-relaxed">
                             Consumer scans and submitted reports support Halal compliance monitoring across Zamboanga City.

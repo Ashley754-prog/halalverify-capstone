@@ -287,7 +287,7 @@ export const CertifyingBodyDetailModal = ({ profile, onClose }) => {
                 {/* Footer */}
                 <div className="p-4 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between gap-3">
                     <span className="text-[11px] text-slate-400">
-                        PNS 2067:2008 Standard
+                        RA 10817 &middot; OIC/SMIIC 1:2019
                     </span>
                     <button
                         type="button"
