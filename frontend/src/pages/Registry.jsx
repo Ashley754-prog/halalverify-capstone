@@ -1044,14 +1044,14 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                         <button
                             type="button"
                             onClick={() => openModal('add-establishment')}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-sm font-bold text-slate-700 shadow-xs hover:bg-slate-50 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-sm font-bold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
                         >
                             <Plus size={14} />
                             <span>Add <span className="hidden sm:inline">Establishment</span></span>
                         </button>
                     )}
 
-                    {registryMode === 'establishments' && (
+                    {!isAdmin && registryMode === 'establishments' && (
                         <button
                             type="button"
                             onClick={handleOpenContribution}

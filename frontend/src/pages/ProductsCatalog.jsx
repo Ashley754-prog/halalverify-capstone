@@ -634,29 +634,30 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                         className="w-full lg:w-auto lg:flex-1 min-w-0"
                     />
 
-                    {isAdmin && (
+                    {isAdmin ? (
                         <button
                             type="button"
                             onClick={() => openModal('add-product')}
-                            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition active:scale-[0.98] shrink-0 whitespace-nowrap"
+                            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl bg-emerald-600 px-2.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-500 transition active:scale-[0.98] shrink-0 whitespace-nowrap"
                             title="Add Product to Registry"
                         >
                             <Plus size={15} className="sm:w-4 sm:h-4" />
                             <span className="hidden sm:inline">Add Product</span>
+                            <span className="sm:hidden">Add</span>
+                        </button>
+                    ) : (
+                        /* Community Submit Button (Accessible to regular users; triggers auth prompt if guest) */
+                        <button
+                            type="button"
+                            onClick={handleOpenContribution}
+                            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl bg-emerald-600 px-2.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-500 transition active:scale-[0.98] shrink-0 whitespace-nowrap"
+                            title="Submit Missing Product"
+                        >
+                            <Plus size={15} className="sm:w-4 sm:h-4" />
+                            <span className="hidden sm:inline">Submit Missing Product</span>
+                            <span className="sm:hidden">Submit</span>
                         </button>
                     )}
-
-                    {/* Community Submit Button (Accessible to all users; triggers auth prompt if guest) */}
-                    <button
-                        type="button"
-                        onClick={handleOpenContribution}
-                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl bg-emerald-600 px-2.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-500 transition active:scale-[0.98] shrink-0 whitespace-nowrap"
-                        title="Submit Missing Product"
-                    >
-                        <Plus size={15} className="sm:w-4 sm:h-4" />
-                        <span className="hidden sm:inline">Submit Missing Product</span>
-                        <span className="sm:hidden">Submit</span>
-                    </button>
                 </div>
 
                 {/* Fast 1-Tap Category Pills */}
