@@ -301,13 +301,13 @@ export const CertResultsSheet = ({
                                         onViewChange?.('report-issue', {
                                             relatedTo: 'establishment',
                                             subjectName: certResult.establishmentName || 'Scanned Certificate',
-                                            issueType: statusMeta.key === 'Unverified' || statusMeta.key === 'Invalid' ? 'Establishment Status Incorrect' : 'Wrong Verdict (Scanner Error)',
+                                            issueType: statusMeta.key === 'Unverified' || statusMeta.key === 'Invalid' ? 'Expired or Questionable Halal Certificate' : 'Scanner Could Not Read the Label',
                                             description: `Certificate Verification: ${statusMeta.key}\nEstablishment: ${certResult.establishmentName || 'N/A'}\nCertifier: ${certResult.certifyingBody || 'N/A'}\nCertificate Number: ${certResult.certificateNumber || 'N/A'}\nExpiry Date: ${certResult.expirationDate || 'N/A'}`
                                         });
                                     }}
                                     className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-2 active:scale-95 transition"
                                 >
-                                    <Flag size={15} /> Report Discrepancy
+                                    <Flag size={15} /> Report an Issue
                                 </button>
                             </div>
                         </div>

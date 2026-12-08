@@ -131,7 +131,7 @@ export default function EstablishmentDetailModal({
                         className="w-full sm:w-auto px-3 py-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center justify-center gap-1.5 transition"
                     >
                         <Flag size={13} className="text-amber-600" />
-                        <span>Flag / Report Discrepancy</span>
+                        <span>Report an Issue</span>
                     </button>
 
                     <div className="w-full sm:w-auto flex items-center gap-2">
@@ -296,7 +296,7 @@ export default function EstablishmentDetailModal({
                         </div>
 
                         <p className="text-slate-600 text-[11px] leading-relaxed">
-                            Operated by Muslim proprietors stating a halal food offering. Because this venue operates without formal third-party audit, patrons are encouraged to confirm specific kitchen practices and ingredient sourcing directly.
+                            Owned and operated by Muslims serving Halal food. No third-party Halal certificate is on file, so please confirm directly when dining.
                         </p>
                     </div>
                 ) : statusConfig.key === 'muslim_friendly' ? (

@@ -424,7 +424,7 @@ export const CameraViewfinder = ({
                                 <span className={`w-2 h-2 rounded-full shrink-0 ${isCapturing ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
                                 <span className="truncate">
                                     {selectedImage && !isCapturing
-                                        ? 'Captured Packaging Evidence'
+                                        ? 'Captured Photo'
                                         : (scannerMode === 'label'
                                             ? 'Point at ingredients or Halal logo'
                                             : 'Point at Halal Certificate')}

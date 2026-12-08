@@ -233,7 +233,7 @@ export default function ProductFormModal({
                     <div className="sm:col-span-2 space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <div className="flex items-center justify-between gap-2">
                             <label className="text-xs font-bold text-slate-700">
-                                Product Photo / Packaging Evidence <span className="font-normal text-slate-400">(Optional)</span>
+                                Product or Packaging Photo <span className="font-normal text-slate-400">(Optional)</span>
                             </label>
                             {safeImageUrl && (
                                 <a

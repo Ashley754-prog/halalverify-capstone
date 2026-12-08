@@ -173,12 +173,12 @@ export const Dashboard = ({ userRole, onViewChange }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                 <div>
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        {isAdmin ? 'Operations & Telemetry Dashboard' : 'Halal Verification Hub'}
+                        {isAdmin ? 'Admin Dashboard' : 'Halal Verification Hub'}
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                         {isAdmin
-                            ? 'Real-time inspection telemetry, verification backlog, and regulatory registry for Zamboanga City.'
-                            : 'AI-assisted Halal food safety, product directory, and Zamboanga certified dining guide.'}
+                            ? 'Live scan activity, pending reviews, and curated Zamboanga City Halal directory.'
+                            : 'AI-assisted Halal food screening, product directory, and Zamboanga City dining guide.'}
                     </p>
                 </div>
                 <div className="flex items-center gap-2">

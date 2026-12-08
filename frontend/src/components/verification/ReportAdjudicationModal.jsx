@@ -121,7 +121,7 @@ export default function ReportAdjudicationModal({
                 {/* Reported Description */}
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Reported Claim / Discrepancy
+                        Reported Issue
                     </label>
                     <div className="p-3 bg-white border border-slate-200 rounded-xl text-slate-700 leading-relaxed text-xs sm:text-sm">
                         &quot;{report.description}&quot;

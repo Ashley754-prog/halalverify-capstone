@@ -72,7 +72,7 @@ export default function ReportQueueCard({
                         ) : (
                             <ShieldAlert size={13} className="text-emerald-200" />
                         )}
-                        <span>Review &amp; Adjudicate</span>
+                        <span>Review Report</span>
                     </button>
                 ) : (
                     <button

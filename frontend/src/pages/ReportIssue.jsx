@@ -426,7 +426,7 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                             required
                             value={form.description}
                             onChange={e => handleChange('description', e.target.value)}
-                            placeholder="Describe the discrepancy clearly (minimum 4 characters). What did you observe? What information needs correction?"
+                            placeholder="Tell us what's wrong (minimum 4 characters). What did you notice and what needs fixing?"
                             rows={4}
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 sm:py-3 px-3.5 sm:px-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-emerald-500 transition resize-none"
                         />

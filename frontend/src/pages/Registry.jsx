@@ -1129,7 +1129,7 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                     <MapPin size={14} className={`shrink-0 ${registryMode === 'establishments' ? 'text-emerald-600' : 'text-slate-400'}`} />
                     <span className="whitespace-nowrap">
                         <span className="sm:hidden">Venues</span>
-                        <span className="hidden sm:inline">Audited Venues</span>
+                        <span className="hidden sm:inline">Listed Venues</span>
                     </span>
                     <span className={`hidden min-[360px]:inline-flex text-[9px] sm:text-[10px] font-mono px-1 sm:px-1.5 py-0.2 rounded-full shrink-0 ${
                         registryMode === 'establishments' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-600'
@@ -1192,7 +1192,7 @@ export const Registry = ({ userRole, onViewChange, initialMode = 'additives', in
                             <MapPin size={18} className="text-emerald-700 shrink-0 mt-0.5 sm:mt-0" />
                             <div>
                                 <h4 className="text-xs sm:text-sm font-bold text-slate-800">Looking for nearby dining on the GPS Map?</h4>
-                                <p className="text-[11px] sm:text-xs text-slate-500">This registry records formal regulatory audit documents. For live distances, menus, and directions, open the Establishments Map.</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500">Browse certifying bodies, food additives, and listed Zamboanga City venues. For live distances, menus, and directions, open the Establishments Map.</p>
                             </div>
                         </div>
                         {onViewChange && (

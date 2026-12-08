@@ -80,10 +80,10 @@ export default function AnalyticsSurveillanceSections({
                         <div className="p-3.5 sm:p-4 border-b border-slate-200/90 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
                             <div>
                                 <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
-                                    High-Risk &amp; Questionable Additive Surveillance
+                                    Most Frequently Flagged Additives
                                 </h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">
-                                    Ranked by trigger frequency in Philippine market packaging (PNS/BAFS 101:2018).
+                                    Ranked by how often each additive is flagged during product scans.
                                 </p>
                             </div>
                             <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
