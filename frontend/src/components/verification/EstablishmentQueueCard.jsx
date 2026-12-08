@@ -139,17 +139,17 @@ export default function EstablishmentQueueCard({
                     <button
                         type="button"
                         disabled={isAutoVerifying}
-                        onClick={() => handleAutoVerifyEstablishment(est.id, true)}
+                        onClick={() => handleAutoVerifyEstablishment(est.id, false)}
                         className="py-2 px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-[0.98] transition flex items-center justify-center gap-1 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                        title="Run certificate OCR & auto-approve if accredited"
-                        aria-label={`Run automated verification check on ${est.name}`}
+                        title="Run AI pre-screen on uploaded certificate"
+                        aria-label={`Pre-screen ${est.name}`}
                     >
                         {isAutoVerifying ? (
                             <Loader2 size={13} className="animate-spin text-emerald-600" />
                         ) : (
                             <CheckCircle2 size={13} className="text-emerald-600" />
                         )}
-                        <span className="hidden sm:inline">Auto-Verify</span>
+                        <span className="hidden sm:inline">Pre-Screen</span>
                     </button>
                 )}
             </div>

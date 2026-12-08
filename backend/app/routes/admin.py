@@ -1313,9 +1313,14 @@ def auto_verify_all_pending(
         except Exception as e:
             logger.error("Error auto-verifying product %s: %s", prod.get("id"), e)
 
+    msg = (
+        f"Pre-screened {audited_est_count} establishments and {audited_prod_count} products for admin review."
+        if not auto_approve
+        else f"Processed {audited_est_count} establishments ({approved_est_count} auto-approved) and {audited_prod_count} products ({approved_prod_count} auto-approved)."
+    )
     return {
         "success": True,
-        "message": f"Processed {audited_est_count} establishments ({approved_est_count} auto-approved) and {audited_prod_count} products ({approved_prod_count} auto-approved).",
+        "message": msg,
         "summary": {
             "establishments_audited": audited_est_count,
             "establishments_approved": approved_est_count,

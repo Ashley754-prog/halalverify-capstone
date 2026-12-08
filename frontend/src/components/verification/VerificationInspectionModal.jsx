@@ -126,10 +126,6 @@ export default function VerificationInspectionModal({
                             <Clock size={11} className="text-amber-600 shrink-0" />
                             <span>Pending Review</span>
                         </span>
-                        <span className="text-[11px] text-slate-400 font-mono truncate">
-                            <span className="sm:hidden">#{String(inspectingItem.id || '').slice(0, 8)}</span>
-                            <span className="hidden sm:inline">ID: {inspectingItem.id}</span>
-                        </span>
                     </div>
 
                     <h2 className="text-base sm:text-2xl font-black text-slate-900 tracking-tight truncate">
