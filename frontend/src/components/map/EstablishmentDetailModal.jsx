@@ -55,7 +55,7 @@ export default function EstablishmentDetailModal({
         : establishment.submitter_role === 'community'
         ? 'Community Submission'
         : establishment.submitter_role === 'owner'
-        ? 'Owner / Staff'
+        ? 'Business Owner'
         : isDirectoryVenue
         ? 'Owner Declared'
         : (
@@ -279,7 +279,7 @@ export default function EstablishmentDetailModal({
                             </div>
                             <div>
                                 <span className="text-slate-500 block">Standing:</span>
-                                <span className="font-bold text-rose-700">Expired / Unrenewed</span>
+                                <span className="font-bold text-rose-700">Expired</span>
                             </div>
                         </div>
                     </div>
@@ -361,8 +361,8 @@ export default function EstablishmentDetailModal({
                                     <Camera size={14} className="text-slate-600 shrink-0" />
                                 )}
                                 {isActualCertDoc
-                                    ? 'Halal Certificate / Audit Document'
-                                    : 'Storefront / Signboard Photo'}
+                                    ? 'Halal Certificate'
+                                    : 'Storefront Photo'}
                             </span>
                             <a
                                 href={evidenceUrl}

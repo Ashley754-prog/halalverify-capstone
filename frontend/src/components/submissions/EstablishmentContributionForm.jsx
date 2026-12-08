@@ -237,7 +237,7 @@ export default function EstablishmentContributionForm({
                 />
               </div>
               <div>
-                <label htmlFor="submit-est-category" className={styles.label}>Category / Type</label>
+                <label htmlFor="submit-est-category" className={styles.label}>Business Type</label>
                 <CategorySelect
                   variant="form"
                   id="submit-est-category"
@@ -408,7 +408,7 @@ export default function EstablishmentContributionForm({
             <UploadBox
               id="submit-est-photo"
               tone="sky"
-              label="Storefront or Signboard Photo"
+              label="Storefront Photo"
               badge={isCertifiedTier ? 'Optional' : 'Recommended'}
               prompt="Click to select storefront photo"
               hint="PNG, JPG up to 10MB"

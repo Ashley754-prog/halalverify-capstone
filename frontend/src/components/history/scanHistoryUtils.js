@@ -146,9 +146,9 @@ export const MODE_FILTERS = [
 ];
 
 export const VERDICT_FILTERS = [
-    { id: 'all', label: 'All Verdicts' },
-    { id: 'halal', label: 'Clean / Valid' },
+    { id: 'all', label: 'All Results' },
+    { id: 'halal', label: 'Passed' },
     { id: 'doubtful', label: 'Doubtful' },
     { id: 'unverified', label: 'Unverified' },
-    { id: 'prohibited', label: 'Flagged / Expired' },
+    { id: 'prohibited', label: 'Flagged' },
 ];

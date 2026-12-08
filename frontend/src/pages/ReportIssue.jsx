@@ -307,7 +307,7 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                             onClick={() => onViewChange?.('login')}
                             className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer active:scale-95"
                         >
-                            Sign In / Register
+                            Sign In
                         </button>
                         <button
                             type="button"
@@ -346,7 +346,7 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                             {[
                                 { value: 'product', label: 'Packaged Product', icon: <Package size={18} /> },
                                 { value: 'establishment', label: 'Establishment', icon: <Store size={18} /> },
-                                { value: 'logo', label: 'Scanner / Logo', icon: <ScanSearch size={18} /> },
+                                { value: 'logo', label: 'Halal Scanner', icon: <ScanSearch size={18} /> },
                             ].map(opt => (
                                 <button
                                     type="button"
@@ -418,7 +418,9 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                                 Description <span className="text-red-500">*</span>
                             </label>
                             <span className={`text-[10px] font-semibold ${form.description.trim().length >= 4 ? 'text-emerald-600' : 'text-slate-400'}`}>
-                                {form.description.trim().length} / 4 min chars
+                                {form.description.trim().length >= 4
+                                    ? 'Minimum met'
+                                    : `${form.description.trim().length} of 4+ chars`}
                             </span>
                         </div>
                         <textarea
@@ -499,10 +501,10 @@ export const ReportIssue = ({ userRole, onViewChange, initialParams = {} }) => {
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-2">
                         <h5 className="font-bold text-xs text-slate-700 uppercase tracking-wide">Report Scope Guidelines</h5>
                         <ul className="text-xs text-slate-500 space-y-1.5 list-disc list-inside">
-                            <li>Report expired or questionable Halal certificates</li>
-                            <li>Report missed or misread Halal logos and ingredients</li>
-                            <li>Report permanently closed, relocated, or inaccurate venues</li>
-                            <li>Report non-halal ingredients or cross-contamination</li>
+                            <li>Report expired or fake Halal certificates</li>
+                            <li>Report wrong scanner or logo results</li>
+                            <li>Report closed or inaccurate food places</li>
+                            <li>Report non-halal ingredients or food handling issues</li>
                             <li>Do not use for personal disputes or food taste complaints</li>
                         </ul>
                     </div>

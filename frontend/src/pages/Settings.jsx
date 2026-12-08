@@ -129,7 +129,7 @@ export const Settings = () => {
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 hover:border-slate-400 bg-white text-slate-700 font-bold text-xs shadow-2xs hover:bg-slate-50 transition cursor-pointer active:scale-95 disabled:opacity-50"
                             >
                                 <RefreshCw size={13} className={clearing ? 'animate-spin' : ''} />
-                                <span>{clearing ? 'Clearing...' : 'Purge Cached Data'}</span>
+                                <span>{clearing ? 'Clearing...' : 'Clear Cache'}</span>
                             </button>
                         </div>
                     </div>
@@ -137,7 +137,7 @@ export const Settings = () => {
                     {/* Camera Diagnostics */}
                     <div className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
                         <div>
-                            <h4 className="text-sm font-bold text-slate-800">Camera Hardware Diagnostic</h4>
+                            <h4 className="text-sm font-bold text-slate-800">Camera Access Check</h4>
                             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
                                 Tests whether your browser and operating system permit optical label and certificate scanning.
                             </p>

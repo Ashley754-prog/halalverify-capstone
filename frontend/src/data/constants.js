@@ -241,17 +241,17 @@ export const getAmenityShortLabel = (amenity) => {
 };
 
 export const SUBMITTER_ROLES = [
-  { id: 'owner', label: 'Owner / Staff' },
-  { id: 'community', label: 'Customer / Community' },
+  { id: 'owner', label: 'Business Owner' },
+  { id: 'community', label: 'Community Member' },
 ];
 
 export const getSubmitterRoleLabel = (roleOrEst) => {
-  if (!roleOrEst) return 'Customer / Community';
+  if (!roleOrEst) return 'Community Member';
   const role = typeof roleOrEst === 'object'
     ? (roleOrEst.submitter_role || (roleOrEst.source && roleOrEst.source.toLowerCase().includes('owner') ? 'owner' : 'community'))
     : String(roleOrEst).toLowerCase();
   const match = SUBMITTER_ROLES.find((r) => r.id === role);
-  return match ? match.label : 'Customer / Community';
+  return match ? match.label : 'Community Member';
 };
 
 /** Philippine phone check. Accepts mobile and landline formats, ignores spaces and dashes. */
@@ -322,7 +322,7 @@ export const getStatusConfig = (statusOrEst, rawNotes = '') => {
     if (status.includes('relocat') || status.includes('moved')) {
         return {
             key: 'relocated',
-            label: 'Relocated / Moved',
+            label: 'Relocated',
             color: '#f97316',
             badgeBg: 'bg-orange-50 text-orange-700 border-orange-200',
             weight: 0.2,
@@ -359,7 +359,7 @@ export const getStatusConfig = (statusOrEst, rawNotes = '') => {
     if (status.includes('expir') || (isPastExpiry && !terminalNonCert)) {
         return {
             key: 'expired',
-            label: status.includes('renewal') ? 'Expired (For Renewal)' : 'Expired Certificate',
+            label: 'Expired Certificate',
             color: '#e11d48',
             badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
             weight: 0.2,
@@ -420,7 +420,7 @@ export const getStatusConfig = (statusOrEst, rawNotes = '') => {
     if (tier === 'vegetarian_vegan' || (!tier && (status === 'vegetarian_vegan' || notes.includes('[tier: vegetarian_vegan]') || notes.includes('plant-based')))) {
         return {
             key: 'vegetarian_vegan',
-            label: 'Vegetarian / Vegan',
+            label: 'Vegetarian & Vegan',
             color: '#0d9488',
             badgeBg: 'bg-teal-50 text-teal-800 border-teal-200',
             weight: 0.8,
@@ -440,7 +440,7 @@ export const getStatusConfig = (statusOrEst, rawNotes = '') => {
     if (tier === 'vegetarian_vegan' || status === 'vegetarian_vegan' || notes.includes('[tier: vegetarian_vegan]') || notes.includes('plant-based')) {
         return {
             key: 'vegetarian_vegan',
-            label: 'Vegetarian / Vegan',
+            label: 'Vegetarian & Vegan',
             color: '#0d9488',
             badgeBg: 'bg-teal-50 text-teal-800 border-teal-200',
             weight: 0.8,
@@ -470,7 +470,7 @@ export const getStatusConfig = (statusOrEst, rawNotes = '') => {
     if (notes.includes('community listed - vegetarian') || notes.includes('vegetarian')) {
         return {
             key: 'vegetarian_vegan',
-            label: 'Vegetarian / Vegan',
+            label: 'Vegetarian & Vegan',
             color: '#0d9488',
             badgeBg: 'bg-teal-50 text-teal-800 border-teal-200',
             weight: 0.8,
@@ -480,7 +480,7 @@ export const getStatusConfig = (statusOrEst, rawNotes = '') => {
     if (status.includes('community') || notes.includes('community listed')) {
         return {
             key: 'community',
-            label: 'Muslim-Owned / Community',
+            label: 'Community Listed',
             color: '#0284c7',
             badgeBg: 'bg-sky-50 text-sky-800 border-sky-200',
             weight: 0.8,

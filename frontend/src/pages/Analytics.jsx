@@ -209,7 +209,7 @@ export default function Analytics({ onViewChange }) {
                         title="Print or Save Report as PDF"
                     >
                         <Printer size={13} className="text-slate-600" />
-                        <span>Print / PDF</span>
+                        <span>Print Report</span>
                     </button>
 
                     <button
@@ -256,7 +256,7 @@ export default function Analytics({ onViewChange }) {
                 <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors">
                     <div className="flex items-center justify-between">
                         <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                            Total Scans Audited
+                            Total Scans
                         </span>
                         <div className="p-1 rounded bg-slate-100 text-slate-600">
                             <BarChart2 size={15} />
@@ -267,7 +267,7 @@ export default function Analytics({ onViewChange }) {
                             <span className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 tracking-tight">
                                 {(totals.total_scans || 0).toLocaleString()}
                             </span>
-                            <span className="text-[11px] text-slate-500 font-medium">pipeline runs</span>
+                            <span className="text-[11px] text-slate-500 font-medium">total scans</span>
                         </div>
                     </div>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
@@ -302,7 +302,7 @@ export default function Analytics({ onViewChange }) {
                         </div>
                     </div>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>{halalCount} clean / valid scans</span>
+                        <span>{halalCount} passed scans</span>
                         <span className="font-mono text-[10px] text-slate-400">{doubtfulCount + haramCount} flagged</span>
                     </div>
                 </div>

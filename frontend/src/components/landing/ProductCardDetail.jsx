@@ -39,7 +39,7 @@ function getStatusMeta(product) {
   }
   if (isVegetarian) {
     return {
-      label: 'Vegetarian / Vegan',
+      label: 'Vegetarian & Vegan',
       badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
       Icon: Leaf,
     };
@@ -163,7 +163,7 @@ export default function ProductCardDetail({ product, onClose }) {
                   ? 'Certificate Expired:'
                   : statusMeta.flag === 'for_renewal'
                   ? 'Certificate Flagged for Renewal:'
-                  : 'Doubtful / Review Advised:'}
+                  : 'Review Advised:'}
               </strong>{' '}
               {statusMeta.flag === 'expired'
                 ? 'This product’s recorded Halal certificate has expired. Verify an updated certificate on the physical packaging before consuming.'

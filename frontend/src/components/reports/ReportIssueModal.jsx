@@ -289,7 +289,7 @@ export default function ReportIssueModal({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-                    Reporting {relatedTo === 'product' ? 'Product' : relatedTo === 'scanner' ? 'Scanner Verdict' : 'Establishment'}
+                    Reporting {relatedTo === 'product' ? 'Product' : (relatedTo === 'scanner' || relatedTo === 'logo') ? 'Halal Scanner' : 'Establishment'}
                   </p>
                   <p className="font-bold text-slate-800 text-xs sm:text-sm truncate">
                     {subjectName}
@@ -318,7 +318,7 @@ export default function ReportIssueModal({
           {/* Violation Category Selector */}
           <div>
             <label htmlFor="modal-report-issue-type" className="block font-semibold text-slate-700 mb-1">
-              Violation / Issue Category <span className="text-red-500">*</span>
+              Issue Category <span className="text-red-500">*</span>
             </label>
             <select
               id="modal-report-issue-type"
@@ -359,7 +359,9 @@ export default function ReportIssueModal({
                 Description of Issue <span className="text-red-500">*</span>
               </label>
               <span className={`text-[10px] font-semibold ${description.trim().length >= 4 ? 'text-emerald-600' : 'text-slate-400'}`}>
-                {description.trim().length} / 4 min chars
+                {description.trim().length >= 4
+                  ? 'Minimum met'
+                  : `${description.trim().length} of 4+ chars`}
               </span>
             </div>
             <textarea

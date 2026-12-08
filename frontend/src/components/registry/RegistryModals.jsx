@@ -15,7 +15,7 @@ const ADDITIVE_ORIGINS = ['Plant', 'Animal', 'Insect', 'Synthetic / Mineral', 'M
 const HCB_CATEGORIES = ['Local & Regional HCB', 'National HCB', 'Government Oversight', 'International Authority'];
 
 const ESTABLISHMENT_STATUS_OPTIONS = [
-    { value: 'verified', label: 'Operational / Verified' },
+    { value: 'verified', label: 'Verified' },
     { value: 'for_renewal', label: 'For Renewal' },
     { value: 'needs_review', label: 'Needs Review' },
     { value: 'pending_review', label: 'Pending Review' },
@@ -189,7 +189,7 @@ export default function RegistryModals({
                         </div>
                         <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Acronym / Code</label>
+                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Short Code</label>
                                 <input
                                     placeholder="e.g. IDCP"
                                     value={modalForm.code || ''}
@@ -198,7 +198,7 @@ export default function RegistryModals({
                                 />
                             </div>
                             <div>
-                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Country / Jurisdiction</label>
+                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Country</label>
                                 <input
                                     placeholder="Philippines"
                                     value={modalForm.country || 'Philippines'}
@@ -269,7 +269,7 @@ export default function RegistryModals({
                     <>
                         <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Code / Identifier (E-Number or Code) *</label>
+                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Additive Code (E-Number) *</label>
                                 <input
                                     required
                                     placeholder="e.g. E120, 120, or custom code"
@@ -305,7 +305,7 @@ export default function RegistryModals({
 
                         <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Common / Scientific Name *</label>
+                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Additive Name *</label>
                                 <input
                                     required
                                     placeholder="e.g. Carmine, Lecithin, Gelatin"
@@ -338,7 +338,7 @@ export default function RegistryModals({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Islamic Jurisprudence / Ruling Notes</label>
+                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Halal Ruling Notes</label>
                             <textarea
                                 placeholder="Islamic jurisprudence basis for classification..."
                                 value={modalForm.reason || ''}
@@ -366,7 +366,7 @@ export default function RegistryModals({
                             </select>
                         </div>
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Review Reason / Reference</label>
+                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Source Reference</label>
                             <textarea
                                 required
                                 value={modalForm.reason || ''}
@@ -646,7 +646,7 @@ export default function RegistryModals({
                             </select>
                         </div>
                         <div>
-                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Reason / Review Note</label>
+                            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600">Review Note</label>
                             <textarea value={modalForm.reason || ''} onChange={(e) => setModalForm(prev => ({ ...prev, reason: e.target.value }))} rows={4} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none" placeholder="Describe the compliance flag..." />
                         </div>
                     </>

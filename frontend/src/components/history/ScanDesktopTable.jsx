@@ -10,7 +10,7 @@ export const ScanDesktopTable = ({ items, onSelectItem }) => {
                     <thead>
                         <tr className="bg-slate-50/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                             <th className="hidden xl:table-cell px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[90px]">Scan ID</th>
-                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[170px]">Product / Certificate</th>
+                            <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[170px]">Scanned Item</th>
                             <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[95px]">Mode</th>
                             <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[115px]">Verdict</th>
                             <th className="px-3.5 xl:px-5 py-3.5 font-bold whitespace-nowrap min-w-[110px]">Confidence</th>

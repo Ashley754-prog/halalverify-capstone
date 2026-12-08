@@ -30,10 +30,10 @@ export default function AnalyticsSurveillanceSections({
                 <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs print-break-avoid">
                     <div className="flex items-center justify-between mb-3">
                         <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                            Scan Velocity &amp; Pipeline Load
+                            Daily Scan Activity
                         </h3>
                         <span className="text-[11px] text-slate-400 font-mono">
-                            Recent evaluation volume by date
+                            Scans per day
                         </span>
                     </div>
 
@@ -227,7 +227,7 @@ export default function AnalyticsSurveillanceSections({
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="font-semibold text-slate-800 flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                                        Clean / Valid
+                                        Passed
                                     </span>
                                     <div className="flex items-baseline gap-1.5">
                                         <span className="font-mono font-bold text-slate-900">{halalCount}</span>
@@ -259,7 +259,7 @@ export default function AnalyticsSurveillanceSections({
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="font-semibold text-slate-800 flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-red-500" />
-                                        Prohibited / Non-Halal
+                                        Non-Halal
                                     </span>
                                     <div className="flex items-baseline gap-1.5">
                                         <span className="font-mono font-bold text-slate-900">{haramCount}</span>
@@ -276,7 +276,7 @@ export default function AnalyticsSurveillanceSections({
                                     <div className="flex justify-between items-center text-xs">
                                         <span className="font-semibold text-slate-800 flex items-center gap-1.5">
                                             <span className="w-2 h-2 rounded-full bg-slate-400" />
-                                            Unverified / Neutral
+                                            Unverified
                                         </span>
                                         <div className="flex items-baseline gap-1.5">
                                             <span className="font-mono font-bold text-slate-900">{unverifiedCount}</span>

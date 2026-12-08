@@ -89,7 +89,7 @@ export default function VerificationInspectionModal({
         imagesList.push({
             id: 'signage',
             type: 'storefront',
-            label: inspectingType === 'product' ? 'Packaging / Label Photo' : 'Storefront Photo',
+            label: inspectingType === 'product' ? 'Packaging Photo' : 'Storefront Photo',
             url: secondaryPhoto,
         });
     }
@@ -236,7 +236,7 @@ export default function VerificationInspectionModal({
                                     : selectedStatus === 'muslim_friendly'
                                     ? 'Approve as Muslim-Friendly'
                                     : selectedStatus === 'vegetarian_vegan'
-                                    ? 'Approve as Vegetarian / Vegan'
+                                    ? 'Approve as Vegetarian & Vegan'
                                     : 'Approve & Publish'}
                             </span>
                         </button>
@@ -710,7 +710,7 @@ export default function VerificationInspectionModal({
                                     <option value="verified">Halal Certified</option>
                                     <option value="muslim_owned">Muslim-Owned</option>
                                     <option value="muslim_friendly">Muslim-Friendly</option>
-                                    <option value="vegetarian_vegan">Vegetarian / Vegan</option>
+                                    <option value="vegetarian_vegan">Vegetarian &amp; Vegan</option>
                                 </select>
                             </div>
                         )}
@@ -792,7 +792,7 @@ export default function VerificationInspectionModal({
                                         {selectedStatus === 'muslim_owned'
                                             ? 'Muslim-Owned'
                                             : selectedStatus === 'vegetarian_vegan'
-                                            ? 'Vegetarian / Vegan'
+                                            ? 'Vegetarian & Vegan'
                                             : 'Muslim-Friendly'}
                                     </span>
                                 </div>

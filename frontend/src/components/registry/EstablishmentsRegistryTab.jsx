@@ -245,7 +245,7 @@ export default function EstablishmentsRegistryTab({
                         className="col-span-2 h-9 min-w-0 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none sm:w-auto shrink-0 whitespace-nowrap"
                         aria-label="Filter by registry status"
                     >
-                        <option value="all_active">Operational / Published</option>
+                        <option value="all_active">Active Listings</option>
                         <option value="for_renewal">For Renewal</option>
                         {isAdmin && (
                             <>

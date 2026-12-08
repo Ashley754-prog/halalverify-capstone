@@ -143,7 +143,7 @@ export default function ProductFormModal({
                         >
                             {statuses.filter((s) => s !== 'All Statuses').map((st) => (
                                 <option key={st} value={st}>
-                                    {st}
+                                    {st === 'Vegetarian / Vegan' ? 'Vegetarian & Vegan' : st}
                                 </option>
                             ))}
                         </select>

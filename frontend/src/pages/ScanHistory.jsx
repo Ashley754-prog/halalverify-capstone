@@ -246,7 +246,7 @@ export const ScanHistory = ({ userRole, onViewChange }) => {
                             onClick={() => onViewChange?.('login')}
                             className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer active:scale-95"
                         >
-                            Sign In / Register
+                            Sign In
                         </button>
                         <button
                             type="button"

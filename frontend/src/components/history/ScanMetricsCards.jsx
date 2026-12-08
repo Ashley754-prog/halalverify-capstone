@@ -12,32 +12,32 @@ export const ScanMetricsCards = ({ stats }) => {
                 subtitle="Recorded scan events"
             />
             <KpiCard
-                title="Clean / Valid"
+                title="Passed"
                 value={stats.halal}
                 icon={<CheckCircle2 />}
                 color="emerald"
-                subtitle="No prohibited / valid cert"
+                subtitle="Safe labels & valid certs"
             />
             <KpiCard
                 title="Doubtful Scans"
                 value={stats.doubtful}
                 icon={<AlertTriangle />}
                 color="amber"
-                subtitle="Require origin review"
+                subtitle="Needs ingredient check"
             />
             <KpiCard
                 title="Unverified"
                 value={stats.unverified || 0}
                 icon={<Info />}
                 color="gray"
-                subtitle="Incomplete or unmatched"
+                subtitle="Incomplete scan photo"
             />
             <KpiCard
-                title="Flagged / Expired"
+                title="Flagged"
                 value={stats.prohibited}
                 icon={<XCircle />}
                 color="rose"
-                subtitle="Haram / expired / invalid"
+                subtitle="Haram or expired items"
             />
         </div>
     );

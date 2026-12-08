@@ -57,10 +57,10 @@ const STATUS_FILTER_OPTIONS = [
     { label: 'All Halal Statuses', value: 'All Statuses' },
     { label: 'Certified Halal', value: 'Halal' },
     { label: 'For Renewal', value: 'For Renewal' },
-    { label: 'Pork-Free / Self-Declared', value: 'Pork-Free Declared' },
-    { label: 'Vegetarian / Plant-Based', value: 'Vegetarian / Vegan' },
+    { label: 'Pork-Free Declared', value: 'Pork-Free Declared' },
+    { label: 'Vegetarian & Vegan', value: 'Vegetarian / Vegan' },
     { label: 'Expired Certificate', value: 'Expired' },
-    { label: 'Doubtful / Needs Check', value: 'Doubtful' },
+    { label: 'Doubtful', value: 'Doubtful' },
 ];
 
 const CERTIFIER_ORIGINS = [

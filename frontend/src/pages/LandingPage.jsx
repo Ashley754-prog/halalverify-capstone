@@ -981,7 +981,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                       </div>
                       <div className="min-w-0">
                         <span className="block text-xs sm:text-sm font-bold text-emerald-900 truncate">
-                          Submit Establishment / Product
+                          Submit Entry
                         </span>
                         <span className="block text-[11px] text-emerald-700/80 truncate">
                           Add a dining spot or packaged item
@@ -1019,7 +1019,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                       }}
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white hover:bg-[#EAF3ED] border border-[#DCE7E0] text-[#17251F] font-semibold text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer"
                     >
-                      <span>Sign In / Register</span>
+                      <span>Sign In</span>
                     </button>
                   )}
                 </div>
@@ -1568,7 +1568,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                 </div>
                 <dl className="mt-4 rounded-lg border border-[#DCE7E0] bg-[#F4F8F5] p-3 text-xs space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[#52645B]">Prohibited / Doubtful</dt>
+                    <dt className="text-[#52645B]">Flagged Additives</dt>
                     <dd className="font-semibold text-[#17251F]">0 Haram &middot; 0 Doubtful</dd>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-t border-[#DCE7E0] pt-1.5">

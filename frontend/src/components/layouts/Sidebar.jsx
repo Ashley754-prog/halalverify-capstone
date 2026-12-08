@@ -256,7 +256,7 @@ export const Sidebar = ({ children, currentView, onViewChange, userRole, onSignO
                                 title="Sign In"
                             >
                                 <LogIn size={18} className="shrink-0" />
-                                {isOpen && <span className="font-medium truncate">Sign In / Register</span>}
+                                {isOpen && <span className="font-medium truncate">Sign In</span>}
                             </button>
                         )}
                     </div>

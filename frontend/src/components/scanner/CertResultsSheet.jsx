@@ -301,7 +301,7 @@ export const CertResultsSheet = ({
                                         onViewChange?.('report-issue', {
                                             relatedTo: 'establishment',
                                             subjectName: certResult.establishmentName || 'Scanned Certificate',
-                                            issueType: statusMeta.key === 'Unverified' || statusMeta.key === 'Invalid' ? 'Expired or Questionable Halal Certificate' : 'Scanner Could Not Read the Label',
+                                            issueType: statusMeta.key === 'Unverified' || statusMeta.key === 'Invalid' ? 'Questionable Halal Certificate' : 'Cannot Read Label',
                                             description: `Certificate Verification: ${statusMeta.key}\nEstablishment: ${certResult.establishmentName || 'N/A'}\nCertifier: ${certResult.certifyingBody || 'N/A'}\nCertificate Number: ${certResult.certificateNumber || 'N/A'}\nExpiry Date: ${certResult.expirationDate || 'N/A'}`
                                         });
                                     }}

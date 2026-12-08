@@ -193,8 +193,8 @@ export const Dashboard = ({ userRole, onViewChange }) => {
                                 : 'bg-emerald-600'
                         }`} />
                         {loadError || (typeof navigator !== 'undefined' && !navigator.onLine)
-                            ? 'Offline / Reconnecting'
-                            : 'Vision Pipeline Online'}
+                            ? 'Offline'
+                            : 'Scanner Online'}
                     </span>
                 </div>
             </div>
@@ -276,13 +276,13 @@ export const Dashboard = ({ userRole, onViewChange }) => {
             {/* KPI Summary Cards */}
             <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                    {isAdmin ? 'System Metrics & Registry Ledgers' : 'Verified Halal Data Ledgers'}
+                    {isAdmin ? 'System Overview' : 'Directory Summary'}
                 </h3>
                 <div className={`grid gap-3 sm:gap-4 ${isAdmin ? 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
                     <KpiCard title={isAdmin ? 'All Catalog Products' : 'Verified Products'} value={totals ? Number(totals.products ?? 0).toLocaleString() : '...'} icon={<Package />} color="emerald" />
                     <KpiCard title="Dining Venues" value={totals ? Number(totals.establishments ?? 0).toLocaleString() : '...'} icon={<Store />} color="blue" />
                     <KpiCard title="Flagged Additives" value={totals ? Number(totals.flagged_additives ?? 0).toLocaleString() : '...'} icon={<ShieldAlert />} color="red" />
-                    <KpiCard title="Accredited HCBs" value={totals ? Number(totals.certifiers ?? 0).toLocaleString() : '...'} icon={<Award />} color="teal" />
+                    <KpiCard title="Certifying Bodies" value={totals ? Number(totals.certifiers ?? 0).toLocaleString() : '...'} icon={<Award />} color="teal" />
                     {isAdmin && (
                         <KpiCard title="Open Reports" value={totals ? Number(totals.open_reports ?? 0).toLocaleString() : '...'} icon={<Flag />} color="yellow" />
                     )}

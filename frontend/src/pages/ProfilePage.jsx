@@ -220,7 +220,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                 'relocated',
             ].includes(rawStatus)) {
                 badgeType = 'rejected';
-                badgeLabel = 'Declined / Inactive';
+                badgeLabel = rawStatus === 'rejected' ? 'Declined' : 'Inactive';
             }
             return {
                 uid: `est-${est.id}`,
@@ -253,7 +253,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                 badgeLabel = 'For Renewal';
             } else if (['EXPIRED', 'REJECTED', 'NON_HALAL', 'HARAM', 'SUSPENDED', 'FLAGGED'].includes(rawStatus)) {
                 badgeType = 'rejected';
-                badgeLabel = 'Declined / Flagged';
+                badgeLabel = rawStatus === 'REJECTED' ? 'Declined' : rawStatus === 'EXPIRED' ? 'Expired' : 'Flagged';
             }
             return {
                 uid: `prod-${prod.id}`,

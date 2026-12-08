@@ -39,7 +39,7 @@ const MODERATION_PILLS = [
     { key: 'needs_review', label: 'Pending Verification' },
     { key: 'for_renewal', label: 'For Renewal' },
     { key: 'expired', label: 'Expired' },
-    { key: 'flagged', label: 'Flagged / Suspended' },
+    { key: 'flagged', label: 'Suspended' },
 ];
 
 const AMENITY_PILLS = [

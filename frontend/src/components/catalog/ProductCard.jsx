@@ -182,7 +182,7 @@ export default function ProductCard({
                             {isPorkFree
                                 ? 'Pork-Free Declared'
                                 : isVegetarian
-                                ? 'Vegetarian / Vegan'
+                                ? 'Vegetarian & Vegan'
                                 : isCommunityListed
                                 ? 'Community Listed'
                                 : isExpired
@@ -208,7 +208,7 @@ export default function ProductCard({
                                 <>
                                     <Building2 size={12} className="text-slate-400 shrink-0" />
                                     <span className="truncate">
-                                        {product.manufacturers?.name || product.brand || 'Local / Regional Producer'}
+                                        {product.manufacturers?.name || product.brand || 'Local Producer'}
                                     </span>
                                 </>
                             )}
@@ -226,7 +226,7 @@ export default function ProductCard({
                     ) : isVegetarian ? (
                         <div className="flex items-center gap-1.5 text-teal-800 font-medium text-xs">
                             <Leaf size={12} className="text-teal-600 shrink-0" />
-                            <span className="truncate">Dietary Standard: Vegetarian / Vegan</span>
+                            <span className="truncate">Vegetarian &amp; Vegan</span>
                         </div>
                     ) : product.certifying_bodies?.name ? (
                         <div className={`flex items-center gap-1.5 font-medium text-xs ${

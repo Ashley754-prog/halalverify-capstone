@@ -63,7 +63,7 @@ function getTierBadgeInfo(tier) {
     case 'muslim_friendly':
       return { label: 'Muslim-Friendly', color: 'bg-sky-50 text-sky-800 border-sky-200' };
     case 'vegetarian_vegan':
-      return { label: 'Vegetarian / Vegan', color: 'bg-lime-50 text-lime-800 border-lime-200' };
+      return { label: 'Vegetarian & Vegan', color: 'bg-lime-50 text-lime-800 border-lime-200' };
     case 'pork_free_declared':
       return { label: 'Pork-Free Declared', color: 'bg-blue-50 text-blue-800 border-blue-200' };
     default:

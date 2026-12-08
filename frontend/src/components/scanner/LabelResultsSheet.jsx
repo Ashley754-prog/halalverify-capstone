@@ -329,7 +329,7 @@ export const LabelResultsSheet = ({
                                         </div>
                                         <strong className="text-white font-bold text-sm sm:text-base leading-snug block break-words group-hover:text-emerald-200 transition">
                                             {hasInvalidSeal
-                                                ? 'Unrecognized / Suspected Counterfeit Logo'
+                                                ? 'Unrecognized Halal Logo'
                                                 : formatCertifierHeading(scanResult.logoBody).name}
                                         </strong>
                                         {scanResult.logoConfidence > 0 && (
@@ -344,7 +344,7 @@ export const LabelResultsSheet = ({
                                                     }`}
                                                 >
                                                     {hasInvalidSeal ? (
-                                                        <span>Unaccredited / Invalid Logo · {scanResult.logoConfidence}% Match</span>
+                                                        <span>Unrecognized Logo · {scanResult.logoConfidence}% Match</span>
                                                     ) : hasAmbiguousSeal ? (
                                                         <span>Halal Logo · Certifier Unclear</span>
                                                     ) : formatCertifierHeading(scanResult.logoBody).isForeign ? (
