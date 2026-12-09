@@ -436,7 +436,7 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                     const firstReason = evalData.audit_trail?.reasons?.[0];
                     setToast({
                         visible: true,
-                        message: `Pre-screen finished (${data.score}% readiness). ${firstReason || 'Form updated for review.'}`,
+                        message: `Auto-check finished (${data.score}% readiness). ${firstReason || 'Form updated for review.'}`,
                         type: 'info',
                     });
                     fetchQueueData({ background: true });
@@ -483,7 +483,7 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                 } else {
                     setToast({
                         visible: true,
-                        message: `Pre-screen finished (${data.score}% readiness). Open Inspect to review.`,
+                        message: `Auto-check finished (${data.score}% readiness). Open Inspect to review.`,
                         type: 'info',
                     });
                     fetchQueueData({ background: true });
@@ -509,18 +509,18 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                 const data = await res.json();
                 setToast({
                     visible: true,
-                    message: data.message || 'Batch pre-screen complete.',
+                    message: data.message || 'Batch auto-check complete.',
                     type: 'success',
                 });
                 window.dispatchEvent(new CustomEvent('verification-queue-changed'));
             window.dispatchEvent(new CustomEvent('notifications-updated'));
                 fetchQueueData({ background: true });
             } else {
-                setToast({ visible: true, message: 'Batch pre-screen failed.', type: 'error' });
+                setToast({ visible: true, message: 'Batch auto-check failed.', type: 'error' });
             }
         } catch (err) {
             console.error('Batch auto-verify error:', err);
-            setToast({ visible: true, message: 'Batch pre-screen encountered an error.', type: 'error' });
+            setToast({ visible: true, message: 'Batch auto-check encountered an error.', type: 'error' });
         } finally {
             setAutoVerifyingAll(false);
             setConfirmBatchModalOpen(false);
@@ -856,11 +856,11 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                             onClick={() => setConfirmBatchModalOpen(true)}
                             disabled={autoVerifyingAll || (establishments.length === 0 && products.length === 0)}
                             className="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition flex items-center gap-1 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                            title="Run AI pre-screen on all pending items"
-                            aria-label="Pre-screen all pending submissions"
+                            title="Run auto-check on all pending items"
+                            aria-label="Auto-check all pending submissions"
                         >
                             <ShieldCheck size={13} className={autoVerifyingAll ? 'animate-spin' : ''} />
-                            <span>{autoVerifyingAll ? 'Checking...' : 'Pre-Screen'}</span>
+                            <span>{autoVerifyingAll ? 'Checking...' : 'Auto-Check'}</span>
                         </button>
 
                         <button
@@ -983,11 +983,11 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                         onClick={() => setConfirmBatchModalOpen(true)}
                         disabled={autoVerifyingAll || (establishments.length === 0 && products.length === 0)}
                         className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white transition flex items-center gap-1.5 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none cursor-pointer"
-                        title="Run AI pre-screen on all pending establishments and products"
-                        aria-label="Pre-screen all pending submissions"
+                        title="Run auto-check on all pending establishments and products"
+                        aria-label="Auto-check all pending submissions"
                     >
                         <ShieldCheck size={14} className={autoVerifyingAll ? 'animate-spin' : ''} />
-                        <span>{autoVerifyingAll ? 'Checking All...' : 'Pre-Screen All'}</span>
+                        <span>{autoVerifyingAll ? 'Checking All...' : 'Auto-Check All'}</span>
                     </button>
 
                     <button
@@ -1114,13 +1114,13 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                 }}
             />
 
-            {/* Bulk AI Pre-Screen Confirmation Dialog */}
+            {/* Bulk Auto-Check Confirmation Dialog */}
             <ConfirmActionModal
                 isOpen={confirmBatchModalOpen}
                 onClose={() => setConfirmBatchModalOpen(false)}
-                title="Pre-Screen All Pending Items"
-                description={`Run an AI pre-check on all ${establishments.length} pending establishments and ${products.length} pending products? Everything stays in the queue until an admin reviews and approves it.`}
-                confirmText="Run Pre-Screen All"
+                title="Auto-Check All Pending Items"
+                description={`Run an automated check on all ${establishments.length} pending establishments and ${products.length} pending products? Everything stays in the queue until an admin reviews and approves it.`}
+                confirmText="Run Auto-Check All"
                 confirmVariant="primary"
                 isProcessing={autoVerifyingAll}
                 onConfirm={() => executeAutoVerifyAll()}

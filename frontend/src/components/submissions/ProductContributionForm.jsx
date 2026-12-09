@@ -230,7 +230,7 @@ export default function ProductContributionForm({
           label="Product Packaging Photo"
           badge="Recommended"
           prompt="Click to upload packaging or Halal seal photo"
-          hint="PNG, JPG up to 10MB (ingredients and seals are pre-screened)"
+          hint="PNG, JPG up to 10MB (ingredients and seals are auto-checked)"
           attachedLabel="Package photo uploaded"
           accept="image/*"
           url={prodForm.image_url}
