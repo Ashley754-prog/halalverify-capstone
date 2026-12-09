@@ -826,10 +826,10 @@ export default function LandingPage({ onViewChange, userRole }) {
               type="button"
               onClick={() => handleOpenContribution('establishment')}
               className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAF3ED] px-3 xl:px-3.5 py-1.5 min-h-9 text-xs xl:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 hover:text-emerald-900 transition active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-              title="Add an establishment or food place"
+              title="Submit a place or product to the registry"
             >
               <Plus size={14} strokeWidth={2.5} className="text-emerald-800" />
-              <span>Add a Place</span>
+              <span>Submit Entry</span>
             </button>
 
             {userRole ? (
@@ -1159,7 +1159,7 @@ export default function LandingPage({ onViewChange, userRole }) {
                           onClick={() => handleOpenContribution('establishment')}
                           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#EAF3ED] text-[#17251F] font-semibold text-xs sm:text-sm border border-[#DCE7E0] transition cursor-pointer"
                         >
-                          <Building2 size={16} className="text-teal-700" />
+                          <Plus size={16} className="text-teal-700" />
                           <span>Submit to Registry</span>
                         </button>
                       </div>
