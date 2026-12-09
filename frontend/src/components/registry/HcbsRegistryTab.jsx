@@ -222,24 +222,30 @@ export default function HcbsRegistryTab({
                                     </p>
                                 )}
 
-                                <div className="space-y-1 text-xs text-slate-600 bg-slate-100/70 p-2.5 rounded-xl border border-slate-200/60 font-mono">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] uppercase font-sans text-slate-400 flex items-center gap-1">
-                                            <Calendar size={12} /> Validity:
+                                <div className="space-y-1.5 text-xs text-slate-600 bg-slate-100/70 p-3 rounded-xl border border-slate-200/60">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-[10px] uppercase tracking-wide font-semibold text-slate-500 flex items-center gap-1.5 shrink-0 pt-0.5">
+                                            <Calendar size={12} className="shrink-0 text-slate-400" /> Validity
                                         </span>
-                                        <span className="font-bold text-slate-800 text-[11px]">{body.validity_period || 'Continuous Audit'}</span>
+                                        <span className="font-semibold text-slate-800 text-[11px] leading-snug text-right min-w-0">
+                                            {body.validity_period || 'Continuous Audit'}
+                                        </span>
                                     </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] uppercase font-sans text-slate-400 flex items-center gap-1">
-                                            <FileText size={12} /> Registry Ref:
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-[10px] uppercase tracking-wide font-semibold text-slate-500 flex items-center gap-1.5 shrink-0 pt-0.5">
+                                            <FileText size={12} className="shrink-0 text-slate-400" /> Registry Reference
                                         </span>
-                                        <span className="font-bold text-slate-800 text-[11px] truncate max-w-[180px]">{body.registry_reference || 'N/A'}</span>
+                                        <span className="font-mono font-bold text-slate-800 text-[11px] leading-snug text-right break-all min-w-0">
+                                            {body.registry_reference || 'N/A'}
+                                        </span>
                                     </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] uppercase font-sans text-slate-400 flex items-center gap-1">
-                                            <Globe size={12} /> Jurisdiction:
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-[10px] uppercase tracking-wide font-semibold text-slate-500 flex items-center gap-1.5 shrink-0 pt-0.5">
+                                            <Globe size={12} className="shrink-0 text-slate-400" /> Coverage
                                         </span>
-                                        <span className="font-semibold text-slate-700 text-[11px]">{body.country || 'Philippines'}</span>
+                                        <span className="font-semibold text-slate-700 text-[11px] leading-snug text-right min-w-0">
+                                            {body.country || 'Philippines'}
+                                        </span>
                                     </div>
                                 </div>
 
@@ -382,18 +388,18 @@ export default function HcbsRegistryTab({
                                 </p>
                             )}
 
-                            <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-100/70 p-3 rounded-xl border border-slate-200/60 font-mono">
+                            <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs bg-slate-100/70 p-3 rounded-xl border border-slate-200/60">
                                 <div>
-                                    <span className="text-[10px] uppercase font-sans text-slate-400 block">Validity</span>
-                                    <span className="font-bold text-slate-800 text-[11px]">{previewHcb.validity_period || 'Continuous Audit'}</span>
+                                    <span className="text-[10px] uppercase tracking-wide font-semibold text-slate-500 block mb-0.5">Validity</span>
+                                    <span className="font-semibold text-slate-800 text-[11px] leading-snug block">{previewHcb.validity_period || 'Continuous Audit'}</span>
                                 </div>
                                 <div>
-                                    <span className="text-[10px] uppercase font-sans text-slate-400 block">Registry Ref</span>
-                                    <span className="font-bold text-slate-800 text-[11px] truncate block">{previewHcb.registry_reference || 'N/A'}</span>
+                                    <span className="text-[10px] uppercase tracking-wide font-semibold text-slate-500 block mb-0.5">Registry Reference</span>
+                                    <span className="font-mono font-bold text-slate-800 text-[11px] break-all block">{previewHcb.registry_reference || 'N/A'}</span>
                                 </div>
                                 <div>
-                                    <span className="text-[10px] uppercase font-sans text-slate-400 block">Jurisdiction</span>
-                                    <span className="font-semibold text-slate-700 text-[11px]">{previewHcb.country || 'Philippines'}</span>
+                                    <span className="text-[10px] uppercase tracking-wide font-semibold text-slate-500 block mb-0.5">Coverage</span>
+                                    <span className="font-semibold text-slate-700 text-[11px] leading-snug block">{previewHcb.country || 'Philippines'}</span>
                                 </div>
                             </div>
                         </div>
