@@ -1495,9 +1495,9 @@ def explain_label_verdict(
         return {
             "verdict": "Neutral",
             "riskLevel": "Unverified",
-            "analysisSummary": "Scan the ingredient list on the back to finish.",
+            "analysisSummary": "Scan the ingredient list on the package to finish.",
             "recommendations": [
-                "Tap '+ Scan Ingredients' to capture the ingredient list on the back.",
+                "Tap '+ Scan Ingredients' to capture the ingredient list on the package.",
             ],
         }
 

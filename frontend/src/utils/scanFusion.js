@@ -170,9 +170,9 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
                 "Tap '+ Scan Logo' to capture the Halal logo on the packaging."
             ];
         } else if (logoDetected && !hasReadableIngredients) {
-            analysisSummary = "Scan the ingredient list on the back to finish.";
+            analysisSummary = "Scan the ingredient list on the package to finish.";
             recommendations = [
-                "Tap '+ Scan Ingredients' to capture the ingredient list on the back."
+                "Tap '+ Scan Ingredients' to capture the ingredient list on the package."
             ];
         } else if (logoDetected && isAmbiguousHcb) {
             analysisSummary = "Move closer and retake a clearer photo of the Halal logo.";

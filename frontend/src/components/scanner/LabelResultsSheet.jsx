@@ -344,13 +344,13 @@ export const LabelResultsSheet = ({
                                                     }`}
                                                 >
                                                     {hasInvalidSeal ? (
-                                                        <span>Unrecognized Logo · {scanResult.logoConfidence}% Match</span>
+                                                        <span>Unrecognized Logo</span>
                                                     ) : hasAmbiguousSeal ? (
                                                         <span>Halal Logo · Certifier Unclear</span>
                                                     ) : formatCertifierHeading(scanResult.logoBody).isForeign ? (
-                                                        <span>Recognized Foreign Seal · {scanResult.logoConfidence}% Match</span>
+                                                        <span>Recognized Foreign Seal</span>
                                                     ) : (
-                                                        <span>Recognized Seal · {scanResult.logoConfidence}% Match</span>
+                                                        <span>Recognized Seal</span>
                                                     )}
                                                 </span>
                                             </div>
