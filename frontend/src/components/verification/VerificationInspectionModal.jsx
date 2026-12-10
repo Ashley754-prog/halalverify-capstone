@@ -368,8 +368,8 @@ export default function VerificationInspectionModal({
 
                 {/* Right Column: Clean Review Form */}
                 <div className="lg:col-span-6 flex flex-col space-y-4">
-                    {/* System Review Notice (if auto-approval was skipped) */}
-                    {systemNotice && (
+                    {/* System Review Notice (hidden when Auto-Check UI is disabled) */}
+                    {false && systemNotice && (
                         <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-start gap-2.5">
                             <AlertTriangle size={15} className="text-amber-600 shrink-0 mt-0.5" />
                             <div>
@@ -379,8 +379,8 @@ export default function VerificationInspectionModal({
                         </div>
                     )}
 
-                    {/* Optional Document Auto-Fill Helper */}
-                    {((isFormallyCertified && inspectingItem.certificate_url) || inspectingType === 'product') && (
+                    {/* Optional Document Auto-Fill Helper (hidden when Auto-Check UI is disabled) */}
+                    {false && ((isFormallyCertified && inspectingItem.certificate_url) || inspectingType === 'product') && (
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-3">
                             <div className="text-xs">
                                 <span className="font-bold text-slate-800 block">
@@ -409,7 +409,7 @@ export default function VerificationInspectionModal({
                         </div>
                     )}
 
-                    {aiEvalResult && (
+                    {false && aiEvalResult && (
                         <div className="rounded-xl bg-white p-3 border border-emerald-200 text-xs space-y-1">
                             <p className="font-bold text-slate-800 flex items-center gap-1.5">
                                 {aiEvalResult.is_auto_approved ? (

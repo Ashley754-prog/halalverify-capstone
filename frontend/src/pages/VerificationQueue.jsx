@@ -35,6 +35,7 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
     const [processingId, setProcessingId] = useState(null);
     const [autoVerifyingId, setAutoVerifyingId] = useState(null);
     const [autoVerifyingAll, setAutoVerifyingAll] = useState(false);
+    const SHOW_AUTO_CHECK_UI = false;
     const [aiEvalResult, setAiEvalResult] = useState(null);
     const [newMenuItemName, setNewMenuItemName] = useState('');
     const [addingMenuItem, setAddingMenuItem] = useState(false);
@@ -851,17 +852,19 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                            type="button"
-                            onClick={() => setConfirmBatchModalOpen(true)}
-                            disabled={autoVerifyingAll || (establishments.length === 0 && products.length === 0)}
-                            className="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition flex items-center gap-1 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
-                            title="Run auto-check on all pending items"
-                            aria-label="Auto-check all pending submissions"
-                        >
-                            <ShieldCheck size={13} className={autoVerifyingAll ? 'animate-spin' : ''} />
-                            <span>{autoVerifyingAll ? 'Checking...' : 'Auto-Check'}</span>
-                        </button>
+                        {SHOW_AUTO_CHECK_UI && (
+                            <button
+                                type="button"
+                                onClick={() => setConfirmBatchModalOpen(true)}
+                                disabled={autoVerifyingAll || (establishments.length === 0 && products.length === 0)}
+                                className="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition flex items-center gap-1 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
+                                title="Run auto-check on all pending items"
+                                aria-label="Auto-check all pending submissions"
+                            >
+                                <ShieldCheck size={13} className={autoVerifyingAll ? 'animate-spin' : ''} />
+                                <span>{autoVerifyingAll ? 'Checking...' : 'Auto-Check'}</span>
+                            </button>
+                        )}
 
                         <button
                             type="button"
@@ -978,17 +981,19 @@ export default function VerificationQueue({ onViewChange, initialTab = 'establis
 
                 {/* Actions on desktop */}
                 <div className="hidden md:flex items-center gap-2 shrink-0">
-                    <button
-                        type="button"
-                        onClick={() => setConfirmBatchModalOpen(true)}
-                        disabled={autoVerifyingAll || (establishments.length === 0 && products.length === 0)}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white transition flex items-center gap-1.5 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none cursor-pointer"
-                        title="Run auto-check on all pending establishments and products"
-                        aria-label="Auto-check all pending submissions"
-                    >
-                        <ShieldCheck size={14} className={autoVerifyingAll ? 'animate-spin' : ''} />
-                        <span>{autoVerifyingAll ? 'Checking All...' : 'Auto-Check All'}</span>
-                    </button>
+                    {SHOW_AUTO_CHECK_UI && (
+                        <button
+                            type="button"
+                            onClick={() => setConfirmBatchModalOpen(true)}
+                            disabled={autoVerifyingAll || (establishments.length === 0 && products.length === 0)}
+                            className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white transition flex items-center gap-1.5 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none cursor-pointer"
+                            title="Run auto-check on all pending establishments and products"
+                            aria-label="Auto-check all pending submissions"
+                        >
+                            <ShieldCheck size={14} className={autoVerifyingAll ? 'animate-spin' : ''} />
+                            <span>{autoVerifyingAll ? 'Checking All...' : 'Auto-Check All'}</span>
+                        </button>
+                    )}
 
                     <button
                         type="button"

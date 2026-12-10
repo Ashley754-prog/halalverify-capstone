@@ -5,7 +5,10 @@ import { parseAiTriage } from '../../utils/verificationNotes';
  * Standardized AI triage status badge for both Establishments cards and Community Products rows.
  * Replaces hardcoded strings and displays dynamic confidence scores and invariant statuses.
  */
+const SHOW_AUTO_CHECK_UI = false;
+
 export default function AiTriageBadge({ adminNotes, className = '', compact = false }) {
+    if (!SHOW_AUTO_CHECK_UI) return null;
     const triage = parseAiTriage(adminNotes);
     if (!triage || !triage.kind) return null;
 
