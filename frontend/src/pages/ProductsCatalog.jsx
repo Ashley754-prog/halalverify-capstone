@@ -123,6 +123,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
     const [showReportModal, setShowReportModal] = useState(false);
     const [reportingTarget, setReportingTarget] = useState(null);
     const [optionalStatusesPresent, setOptionalStatusesPresent] = useState(() => new Set());
+    const [hasHdipProducts, setHasHdipProducts] = useState(false);
     const isAdmin = userRole === 'admin';
 
     const handleOpenContribution = () => {
@@ -167,11 +168,18 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
             establishmentsMapRef.current = seedMap;
 
             try {
-                const [mfgRes, cbRes, estRes, optStatusRes] = await Promise.all([
+                const todayIso = getTodayIsoDate();
+                const [mfgRes, cbRes, estRes, optStatusRes, hdipCountRes] = await Promise.all([
                     supabase.from('manufacturers').select('*').order('name').limit(200),
                     supabase.from('certifying_bodies').select('*').order('name'),
                     supabase.from('establishments').select('id, name, address, city, latitude, longitude'),
                     supabase.from('products').select('status').in('status', ['Pork-Free Declared', 'Vegetarian / Vegan', 'Doubtful']).limit(50),
+                    supabase
+                        .from('products')
+                        .select('id', { count: 'exact', head: true })
+                        .eq('certifying_body_id', CB_UUID_MAP.HDIP)
+                        .in('status', ['Halal', 'VERIFIED', 'Verified', 'For Renewal', 'for_renewal'])
+                        .or(`expiry_date.is.null,expiry_date.gte.${todayIso}`),
                 ]);
                 if (isMounted) {
                     if (mfgRes.data) setManufacturers(mfgRes.data);
@@ -179,6 +187,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                     if (optStatusRes.data) {
                         setOptionalStatusesPresent(new Set(optStatusRes.data.map((r) => r.status).filter(Boolean)));
                     }
+                    setHasHdipProducts((hdipCountRes.count || 0) > 0);
                     if (estRes.data && estRes.data.length > 0) {
                         const merged = { ...seedMap };
                         estRes.data.forEach((e) => {
@@ -730,7 +739,7 @@ export default function ProductsCatalog({ userRole, onViewChange, initialSearchQ
                         className="h-8.5 sm:h-9 min-w-[140px] flex-1 sm:flex-initial rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:text-xs text-slate-700 font-medium focus:outline-none focus:border-emerald-500 sm:max-w-[210px] truncate whitespace-nowrap"
                         title="Filter by certifying body or registry origin"
                     >
-                        {CERTIFIER_ORIGINS.map((c) => (
+                        {CERTIFIER_ORIGINS.filter((c) => c.value !== 'HDIP' || hasHdipProducts || selectedCertifier === 'HDIP').map((c) => (
                             <option key={c.value} value={c.value}>
                                 {c.label}
                             </option>
