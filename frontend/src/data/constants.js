@@ -76,6 +76,20 @@ export const resolveZamboangaDistrict = (itemOrAddress, fallbackLng = null) => {
     text = primaryAddressText.toLowerCase();
   }
 
+  const primaryLower = String(primaryAddressText || '').toLowerCase();
+  const isOutsideZamboangaCity =
+    !primaryLower.includes('zamboanga city') &&
+    /(zamboanga\s+del\s+(?:norte|sur)|zamboanga\s+sibugay|isabela\s+city|basilan|dipolog|pagadian|gingoog|midsalip)/i.test(primaryLower);
+
+  if (isOutsideZamboangaCity) {
+    return {
+      id: 'commercial',
+      label: 'National / Commercial',
+      shortLabel: 'National Catalog',
+      badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+    };
+  }
+
   const explicitBrgy = findZamboangaBarangay(primaryAddressText, false);
   if (explicitBrgy) {
     if (explicitBrgy.district === 'district_2') {
@@ -133,7 +147,7 @@ export const resolveZamboangaDistrict = (itemOrAddress, fallbackLng = null) => {
     };
   }
 
-  if (text.includes('zamboanga') || text.includes('zampen') || text.includes('satti') || text.includes('tausug')) {
+  if (text.includes('zamboanga city') || text.includes('satti') || text.includes('tausug')) {
     return {
       id: 'district_1',
       label: 'District 1 (West / Downtown)',

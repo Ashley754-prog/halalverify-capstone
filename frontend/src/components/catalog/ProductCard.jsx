@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { getSafeUrl } from '../../utils/security';
 import { parseProductLines, parseProductVariants, simplifyStatus } from '../../utils/textFormatters';
-import { formatPlainCalendarDate, isDateExpired, resolveZamboangaDistrict } from '../../data/constants';
+import { findZamboangaBarangay, formatPlainCalendarDate, isDateExpired, resolveZamboangaDistrict } from '../../data/constants';
 import ProductImage from './ProductImage';
 
 function getProductCertifierBadge(product) {
@@ -115,7 +115,20 @@ export default function ProductCard({
     const isCommunityListed = statusLower === 'community_listed' && !isPorkFree && !isVegetarian;
 
     const certBadge = !isPorkFree && !isVegetarian ? getProductCertifierBadge(product) : null;
-    const districtInfo = resolveZamboangaDistrict(product);
+    const productAddress = [
+        product.establishments?.address,
+        product.manufacturers?.address,
+        product.address,
+    ]
+        .filter(Boolean)
+        .join(', ');
+    const hasExplicitZamboangaCity =
+        Boolean(product.establishments?.address) ||
+        productAddress.toLowerCase().includes('zamboanga city');
+    const matchedZamboangaBrgy = hasExplicitZamboangaCity
+        ? findZamboangaBarangay(productAddress, false)
+        : null;
+    const districtInfo = matchedZamboangaBrgy ? resolveZamboangaDistrict(productAddress) : null;
     const variants = parseProductVariants(product.admin_notes);
     const productLines = parseProductLines(product.admin_notes);
     const isDtiDirectory =
