@@ -514,6 +514,32 @@ def _fuzzy_match_term_in_tokens(candidate_norm: str, text_tokens: list, min_len:
     return ""
 
 
+_EXPLICIT_HALAL_GELATIN_RE = re.compile(
+    r"(?:"
+    r"\bhalal(?:[\s-]+certified)?[\s-]+(?:(?:beef|bovine|fish|poultry|chicken)[\s-]+)?(?:gelatin|gelatine|geltin)\b"
+    r"|\b(?:fish|plant|plant[\s-]+based|vegetable|vegan)[\s-]+(?:gelatin|gelatine|geltin)\b"
+    r"|\b(?:gelatin|gelatine|geltin)\s*\(\s*(?:halal(?:[\s-]+(?:beef|bovine|fish|poultry|chicken))?|fish|plant|plant[\s-]+based|vegetable|vegan)\s*\)"
+    r")",
+    flags=re.IGNORECASE,
+)
+
+
+def _has_only_explicit_halal_gelatin(raw_text: str) -> bool:
+    """
+    Returns True ONLY when every occurrence of gelatin/gelatine/geltin in `raw_text`
+    is explicitly qualified as Halal (e.g., 'Halal Beef Gelatin', 'Halal Bovine Gelatin',
+    'Halal Gelatin', 'Gelatin (Halal Beef)') or inherently permissible non-mammalian/plant
+    source ('Fish Gelatin', 'Plant-Based Gelatin', 'Vegan Gelatin').
+    Never exempts unspecified 'Gelatin', plain 'Beef Gelatin', or 'Pork/Porcine Gelatin'.
+    """
+    if not raw_text or not _EXPLICIT_HALAL_GELATIN_RE.search(raw_text):
+        return False
+    stripped = _EXPLICIT_HALAL_GELATIN_RE.sub(" ", raw_text)
+    if re.search(r"\b(?:pork|porcine|swine|baboy|babi)\b", raw_text, flags=re.IGNORECASE):
+        return False
+    return not bool(re.search(r"\b(?:gelatin|gelatine|geltin)\b", stripped, flags=re.IGNORECASE))
+
+
 def match_additives_from_text(extracted_text: str):
     if not extracted_text or not extracted_text.strip():
         return []
@@ -576,6 +602,10 @@ def match_additives_from_text(extracted_text: str):
                 if not re.search(r"\b(?:glycerin|glycerine|glycerol)\b", stripped_veg):
                     continue
 
+        # Exempt explicitly declared Halal / fish / plant-based gelatin from E441 uncertified gelatin flag
+        if norm_code == "E441" and _has_only_explicit_halal_gelatin(screening_text):
+            continue
+
         flagged_items.append({
             "additive_id": additive_id,
             "ingredient": f"{name} ({code})" if code else name,
@@ -635,6 +665,8 @@ def match_additives_from_text(extracted_text: str):
 
         if exact_hit or fuzzy_hit:
             if is_ingredient_negated(term, extracted_text):
+                continue
+            if term in ("gelatin", "gelatine", "geltin") and _has_only_explicit_halal_gelatin(screening_text):
                 continue
             if not any(term in prev for prev in matched_primary_terms) and not any(
                 term in (f.get("matched_text") or "").lower() or term in (f.get("ingredient") or "").lower()
