@@ -65,13 +65,9 @@ const STATUS_FILTER_OPTIONS = [
 
 const CERTIFIER_ORIGINS = [
     { label: 'All Certifiers', value: 'ALL' },
-    { label: 'Local & Zampen HCBs (BUSC, UCZP, BPCC, DTI)', value: 'REGION_IX' },
     { label: 'IDCP Certified', value: 'IDCP' },
     { label: 'HDIP Certified', value: 'HDIP' },
-    { label: 'BUSC Regional Certified', value: 'BUSC' },
-    { label: 'UCZP Regional Certified', value: 'UCZP' },
-    { label: 'BPCC Regional Certified', value: 'BPCC' },
-    { label: 'DTI Zampen Local MSMEs', value: 'ZAMPEN' },
+    { label: 'Local ZAMPEN (BUSC, UCZP, BPCC)', value: 'REGION_IX' },
 ];
 
 const CB_UUID_MAP = {
