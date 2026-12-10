@@ -9,6 +9,7 @@ import {
     Navigation,
     UtensilsCrossed,
     Phone,
+    Flame,
 } from 'lucide-react';
 import { escapeHtml } from '../utils/security';
 import Toast from '../components/ui/Toast';
@@ -23,6 +24,7 @@ import { API_BASE_URL, authFetch } from '../utils/api';
 import { supabase } from '../lib/supabaseClient';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { createHeatLayer } from '../utils/leafletHeatLayer';
 
 import { SEED_ESTABLISHMENTS } from '../data/seedEstablishments';
 
@@ -74,6 +76,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
     const mapContainerRef = useRef(null);
     const mapInstanceRef = useRef(null);
     const markersLayerRef = useRef(null);
+    const heatLayerRef = useRef(null);
     const userMarkerRef = useRef(null);
     const fetchSeqRef = useRef(0);
 
@@ -81,6 +84,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
     const [loading, setLoading] = useState(true);
     const [mobileTab, setMobileTab] = useState(initialSearchQuery ? 'list' : 'map');
     const [showMarkers, setShowMarkers] = useState(true);
+    const [showHeatmap, setShowHeatmap] = useState(false);
 
     // Filters (Certifier filter removed per instructions)
     const [selectedStatus, setSelectedStatus] = useState('all');
@@ -474,6 +478,10 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
             clearTimeout(timer1);
             clearTimeout(timer2);
             if (resizeObserver) resizeObserver.disconnect();
+            if (heatLayerRef.current && mapInstanceRef.current) {
+                mapInstanceRef.current.removeLayer(heatLayerRef.current);
+                heatLayerRef.current = null;
+            }
             if (mapInstanceRef.current) {
                 mapInstanceRef.current.remove();
                 mapInstanceRef.current = null;
@@ -549,6 +557,29 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
 
                 userPinGroup.addTo(map);
                 userMarkerRef.current = userPinGroup;
+            }
+
+            if (heatLayerRef.current) {
+                map.removeLayer(heatLayerRef.current);
+                heatLayerRef.current = null;
+            }
+
+            if (showHeatmap) {
+                const heatPoints = filteredList
+                    .filter((e) => Number.isFinite(Number(e.latitude)) && Number.isFinite(Number(e.longitude)))
+                    .map((e) => [Number(e.latitude), Number(e.longitude), 0.9]);
+
+                if (heatPoints.length > 0) {
+                    const heatLayer = createHeatLayer(heatPoints, {
+                        radius: 28,
+                        blur: 22,
+                        maxZoom: 13,
+                        max: 2.2,
+                        minOpacity: 0.34,
+                    });
+                    heatLayer.addTo(map);
+                    heatLayerRef.current = heatLayer;
+                }
             }
 
             if (markersLayerRef.current) {
@@ -648,7 +679,7 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
         } catch (e) {
             console.warn('Map layer update handled:', e);
         }
-    }, [filteredList, showMarkers, userLocation, mobileTab, activePreviewEst]);
+    }, [filteredList, showMarkers, showHeatmap, userLocation, mobileTab, activePreviewEst]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -866,9 +897,9 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                     {/* Map Canvas rendered FIRST in DOM */}
                     <div ref={mapContainerRef} className="w-full h-full min-h-0 flex-1 z-0" />
 
-                    {/* Top-left Pins toggle */}
-                    <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-[1000] bg-white/95 rounded-xl border border-slate-300 p-1.5 sm:p-2 shadow-md flex items-center text-[11px] sm:text-xs">
-                        <label className="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                    {/* Top-left Map Layer Toggles (Pins & Heatmap) */}
+                    <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-[1000] bg-white/95 rounded-xl border border-slate-300 px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-md flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs">
+                        <label className="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700 select-none">
                             <input
                                 type="checkbox"
                                 checked={showMarkers}
@@ -878,29 +909,64 @@ export default function EstablishmentsMap({ userRole, onViewChange, initialSearc
                             <MapPin size={13} className="text-emerald-600 shrink-0" />
                             <span>Pins ({filteredList.length})</span>
                         </label>
+                        <span aria-hidden="true" className="h-3.5 w-px bg-slate-200 shrink-0" />
+                        <label
+                            className="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700 select-none"
+                            title="Highlight areas with the highest concentration of Halal establishments"
+                        >
+                            <input
+                                type="checkbox"
+                                checked={showHeatmap}
+                                onChange={(e) => setShowHeatmap(e.target.checked)}
+                                className="rounded text-orange-500 focus:ring-orange-500"
+                            />
+                            <Flame size={13} className={showHeatmap ? 'text-orange-500 shrink-0' : 'text-slate-400 shrink-0'} />
+                            <span>Heatmap</span>
+                        </label>
                     </div>
 
-                    {/* Compact Bottom-Left Map Pin Legend (hidden when preview card is docked to prevent overlap) */}
-                    {showMarkers && !activePreviewEst && (
+                    {/* Compact Bottom-Left Map Legend (hidden when preview card is docked to prevent overlap) */}
+                    {(showMarkers || showHeatmap) && !activePreviewEst && (
                         <div
                             className="flex absolute bottom-7 left-2.5 sm:bottom-3 sm:left-3 z-[999] bg-white/95 rounded-xl border border-slate-200 px-2.5 py-1.5 shadow-md flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] font-semibold text-slate-700 pointer-events-none max-w-[calc(100%-1.25rem)]"
                         >
-                            <span className="inline-flex items-center gap-1">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shrink-0" />
-                                Certified
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] shrink-0" />
-                                Muslim-Owned
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#6366f1] shrink-0" />
-                                Muslim-Friendly
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#d97706] shrink-0" />
-                                Renewal
-                            </span>
+                            {showMarkers && (
+                                <>
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shrink-0" />
+                                        Certified
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] shrink-0" />
+                                        Muslim-Owned
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-[#6366f1] shrink-0" />
+                                        Muslim-Friendly
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-[#d97706] shrink-0" />
+                                        Renewal
+                                    </span>
+                                </>
+                            )}
+                            {showMarkers && showHeatmap && (
+                                <span aria-hidden="true" className="hidden sm:inline-block h-3 w-px bg-slate-200 shrink-0" />
+                            )}
+                            {showHeatmap && (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <span className="text-slate-500">Density:</span>
+                                    <span className="text-[10px] text-slate-500 font-medium">Low</span>
+                                    <span
+                                        aria-hidden="true"
+                                        className="w-16 sm:w-20 h-2 rounded-full border border-slate-200/80 shrink-0"
+                                        style={{
+                                            background: 'linear-gradient(to right, #38bdf8 0%, #34d399 35%, #facc15 65%, #fb923c 85%, #ef4444 100%)',
+                                        }}
+                                    />
+                                    <span className="text-[10px] text-slate-500 font-medium">High</span>
+                                </span>
+                            )}
                         </div>
                     )}
 
