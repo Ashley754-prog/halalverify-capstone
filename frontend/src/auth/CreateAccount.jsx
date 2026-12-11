@@ -253,8 +253,8 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
         </button>
 
         {/* Form Panel */}
-        <div className={`relative flex min-h-0 items-center justify-center overflow-hidden bg-white p-5 sm:p-8 md:p-10 transition-all duration-500 ${layout === 'create' ? 'md:order-1' : 'md:order-2'} ${mounted ? 'opacity-100 translate-x-0' : layout === 'create' ? 'opacity-0 -translate-x-8' : 'opacity-0 translate-x-8'}`}>
-          <form onSubmit={handleCreateAccount} className="flex w-full max-w-md flex-col justify-start md:h-full md:min-h-0 md:overflow-y-auto overscroll-contain py-1">
+        <div className={`relative flex min-h-0 items-center justify-center overflow-hidden bg-white p-5 sm:p-7 md:p-8 transition-all duration-500 ${layout === 'create' ? 'md:order-1' : 'md:order-2'} ${mounted ? 'opacity-100 translate-x-0' : layout === 'create' ? 'opacity-0 -translate-x-8' : 'opacity-0 translate-x-8'}`}>
+          <form onSubmit={handleCreateAccount} className="flex w-full max-w-md flex-col justify-start md:h-full md:min-h-0 md:overflow-y-auto overscroll-contain py-1 pr-1.5 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
             {/* Mobile Brand Header */}
             <div className="md:hidden flex items-center justify-center gap-2 mb-3">
               <img src="/halalverify-logo.png" alt="HalalVerify Logo" className="h-8 w-8 rounded-full object-cover shadow-xs" />
@@ -263,32 +263,39 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
 
             {/* Title and Subtitle matching benchmark accessibility */}
             <div className="mb-4 text-center">
-              <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight text-emerald-950">Access Your Account</h3>
+              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-emerald-950">Create Your Account</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Your details stay private and are used only for your HalalVerify profile.
+              </p>
             </div>
 
             {/* Benchmark Pill Toggle Switch */}
-            <div className="mb-6 flex rounded-full bg-slate-100 p-1.5 border border-slate-200">
+            <div className="mb-5 flex rounded-full bg-slate-100 p-1 border border-slate-200/80">
               <button
                 type="button"
                 onClick={() => onViewChange?.('login')}
-                className="flex-1 rounded-full py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                className="flex-1 rounded-full py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
               >
                 Sign In
               </button>
               <button
                 type="button"
-                className="flex-1 rounded-full py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white bg-emerald-800 shadow-xs cursor-default"
+                className="flex-1 rounded-full py-2 text-sm font-bold text-white bg-emerald-800 shadow-xs cursor-default"
               >
                 Register
               </button>
             </div>
 
-            {/* Large, User-Friendly Input Fields for Easy Reading */}
+            {/* Section 1: Personal Details */}
             <div className="space-y-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800/80">
+                Personal Information
+              </p>
+
               {/* Name Row: First Name, M.I., Last Name */}
-              <div className="grid grid-cols-12 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-12 gap-2.5">
                 <div className="col-span-5">
-                  <label htmlFor="signup-first-name" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                  <label htmlFor="signup-first-name" className="mb-1 block text-xs font-semibold text-slate-700">
                     First Name
                   </label>
                   <input
@@ -301,11 +308,11 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     value={form.firstName}
                     onChange={e => handleChange('firstName', e.target.value)}
                     placeholder="Juan"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label htmlFor="signup-middle-initial" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                  <label htmlFor="signup-middle-initial" className="mb-1 block text-xs font-semibold text-slate-700">
                     M.I.
                   </label>
                   <input
@@ -319,11 +326,11 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     onChange={e => handleChange('middleInitial', e.target.value)}
                     placeholder="D."
                     aria-label="Middle Initial (optional)"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-2 text-center text-sm font-medium uppercase text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-1.5 text-center text-sm font-medium uppercase text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
                 <div className="col-span-5">
-                  <label htmlFor="signup-last-name" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                  <label htmlFor="signup-last-name" className="mb-1 block text-xs font-semibold text-slate-700">
                     Last Name
                   </label>
                   <input
@@ -336,57 +343,52 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     value={form.lastName}
                     onChange={e => handleChange('lastName', e.target.value)}
                     placeholder="Dela Cruz"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
               </div>
 
-              {/* Contact Number & Gender Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="signup-contact" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
-                    Contact Number
-                  </label>
-                  <input
-                    id="signup-contact"
-                    name="tel"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    enterKeyHint="next"
-                    required
-                    value={form.contactNumber}
-                    onChange={e => handleChange('contactNumber', e.target.value)}
-                    placeholder="0917 123 4567"
-                    maxLength={20}
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
-                  />
+              {/* Gender Segmented Radio Group (No native select dropdown) */}
+              <fieldset className="border-0 p-0 m-0">
+                <legend className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Gender
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { value: 'Male', label: 'Male' },
+                    { value: 'Female', label: 'Female' },
+                    { value: 'Prefer not to say', label: 'Prefer not to say' },
+                  ].map((option) => {
+                    const isSelected = form.gender === option.value;
+                    return (
+                      <label
+                        key={option.value}
+                        className={`flex h-10 items-center justify-center rounded-xl border px-2 text-center text-xs font-semibold transition cursor-pointer select-none ${
+                          isSelected
+                            ? 'border-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-600/15'
+                            : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-900'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="gender"
+                          value={option.value}
+                          checked={isSelected}
+                          onChange={e => handleChange('gender', e.target.value)}
+                          required
+                          className="sr-only"
+                        />
+                        <span className="leading-tight">{option.label}</span>
+                      </label>
+                    );
+                  })}
                 </div>
-                <div>
-                  <label htmlFor="signup-gender" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
-                    Gender
-                  </label>
-                  <select
-                    id="signup-gender"
-                    name="sex"
-                    autoComplete="sex"
-                    required
-                    value={form.gender}
-                    onChange={e => handleChange('gender', e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
-                  >
-                    <option value="" disabled>Select gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Prefer not to say">Prefer not to say</option>
-                  </select>
-                </div>
-              </div>
+              </fieldset>
 
               {/* Birthdate & Auto-Calculated Age Row */}
-              <div className="grid grid-cols-12 gap-3">
+              <div className="grid grid-cols-12 gap-2.5">
                 <div className="col-span-8">
-                  <label htmlFor="signup-birthdate" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                  <label htmlFor="signup-birthdate" className="mb-1 block text-xs font-semibold text-slate-700">
                     Birthdate
                   </label>
                   <input
@@ -399,30 +401,58 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     max={todayIso}
                     value={form.birthdate}
                     onChange={e => handleChange('birthdate', e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
                 <div className="col-span-4">
-                  <label htmlFor="signup-age" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                  <label htmlFor="signup-age" className="mb-1 block text-xs font-semibold text-slate-700">
                     Age
                   </label>
                   <input
                     id="signup-age"
                     name="age"
-                    type="number"
+                    type="text"
                     inputMode="numeric"
                     readOnly
-                    value={form.age}
-                    placeholder="Auto"
+                    value={form.age ? `${form.age} yrs` : ''}
+                    placeholder="—"
                     aria-label="Age (auto-calculated from birthdate)"
                     title="Automatically calculated from your birthdate"
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 text-center text-sm font-bold text-slate-700 placeholder:text-slate-400 outline-none cursor-default"
+                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-slate-100/90 px-2 text-center text-sm font-bold text-slate-700 placeholder:text-slate-400 outline-none cursor-default"
                   />
                 </div>
               </div>
 
+              {/* Contact Number */}
               <div>
-                <label htmlFor="signup-email" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                <label htmlFor="signup-contact" className="mb-1 block text-xs font-semibold text-slate-700">
+                  Contact Number
+                </label>
+                <input
+                  id="signup-contact"
+                  name="tel"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  enterKeyHint="next"
+                  required
+                  value={form.contactNumber}
+                  onChange={e => handleChange('contactNumber', e.target.value)}
+                  placeholder="0917 123 4567"
+                  maxLength={20}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
+                />
+              </div>
+
+              {/* Divider to Account Credentials */}
+              <div className="pt-2 border-t border-slate-100">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800/80">
+                  Account Credentials
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="signup-email" className="mb-1 block text-xs font-semibold text-slate-700">
                   Email Address
                 </label>
                 <input
@@ -435,68 +465,66 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                   required
                   value={form.email}
                   onChange={e => handleChange('email', e.target.value)}
-                  placeholder="your@email.com"
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  placeholder="name@example.com"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="signup-password" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="signup-password"
-                      name="new-password"
-                      autoComplete="new-password"
-                      enterKeyHint="next"
-                      required
-                      minLength={8}
-                      type={showPassword ? 'text' : 'password'}
-                      value={form.password}
-                      onChange={e => handleChange('password', e.target.value)}
-                      placeholder="Min. 8 chars"
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(prev => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none cursor-pointer"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
-                    </button>
-                  </div>
+              <div>
+                <label htmlFor="signup-password" className="mb-1 block text-xs font-semibold text-slate-700">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="signup-password"
+                    name="new-password"
+                    autoComplete="new-password"
+                    enterKeyHint="next"
+                    required
+                    minLength={8}
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={e => handleChange('password', e.target.value)}
+                    placeholder="At least 8 characters"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                  </button>
                 </div>
+              </div>
 
-                <div>
-                  <label htmlFor="signup-confirm-password" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="signup-confirm-password"
-                      name="confirm-password"
-                      autoComplete="new-password"
-                      enterKeyHint="done"
-                      required
-                      minLength={8}
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      value={form.confirmPassword}
-                      onChange={e => handleChange('confirmPassword', e.target.value)}
-                      placeholder="Re-enter password"
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(prev => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none cursor-pointer"
-                      aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
-                    </button>
-                  </div>
+              <div>
+                <label htmlFor="signup-confirm-password" className="mb-1 block text-xs font-semibold text-slate-700">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="signup-confirm-password"
+                    name="confirm-password"
+                    autoComplete="new-password"
+                    enterKeyHint="done"
+                    required
+                    minLength={8}
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={form.confirmPassword}
+                    onChange={e => handleChange('confirmPassword', e.target.value)}
+                    placeholder="Re-enter your password"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(prev => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer"
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                  </button>
                 </div>
               </div>
             </div>
