@@ -14,7 +14,7 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
   const oauthTimerRef = useRef(null);
   const [form, setForm] = useState({
     firstName: '',
-    middleInitial: '',
+    middleName: '',
     lastName: '',
     contactNumber: '',
     gender: '',
@@ -25,9 +25,9 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
     confirmPassword: '',
   });
 
-  const todayIso = (() => {
+  const maxBirthdateIso = (() => {
     const now = new Date();
-    const y = now.getFullYear();
+    const y = now.getFullYear() - 18;
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
@@ -87,23 +87,18 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
       setForm(prev => ({ ...prev, birthdate: value, age: calculatedAge }));
       return;
     }
-    if (field === 'middleInitial') {
-      const cleaned = value.replace(/[^a-zA-Z.\s]/g, '').toUpperCase().slice(0, 3);
-      setForm(prev => ({ ...prev, middleInitial: cleaned }));
-      return;
-    }
     setForm(prev => ({ ...prev, [field]: value }));
   };
 
-  const formatMiddleInitial = (raw) => {
-    const letters = String(raw || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
-    if (!letters) return '';
-    return `${letters}.`;
+  const getMiddleInitial = (rawMiddleName) => {
+    const trimmed = String(rawMiddleName || '').trim();
+    if (!trimmed) return '';
+    const firstLetter = trimmed.replace(/[^a-zA-Z]/g, '').charAt(0).toUpperCase();
+    return firstLetter ? `${firstLetter}.` : '';
   };
 
   const getFullName = () => {
-    const mi = formatMiddleInitial(form.middleInitial);
-    return [form.firstName, mi, form.lastName]
+    return [form.firstName, form.middleName, form.lastName]
       .map(value => value.trim())
       .filter(Boolean)
       .join(' ');
@@ -123,15 +118,15 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
     }
 
     if (!form.gender) {
-      setErrorMessage('Please select your gender.');
+      setErrorMessage('Please choose your gender.');
       setIsLoading(false);
       return;
     }
 
     const computedAgeStr = form.birthdate ? computeAgeFromBirthdate(form.birthdate) : form.age;
     const numericAge = Number(computedAgeStr);
-    if (!form.birthdate || !Number.isInteger(numericAge) || numericAge < 10 || numericAge > 120) {
-      setErrorMessage('Please enter a valid birthdate (age must be between 10 and 120).');
+    if (!form.birthdate || !Number.isInteger(numericAge) || numericAge < 18 || numericAge > 120) {
+      setErrorMessage('You must be at least 18 years old to create an account.');
       setIsLoading(false);
       return;
     }
@@ -148,7 +143,8 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
       return;
     }
 
-    const formattedMi = formatMiddleInitial(form.middleInitial);
+    const cleanMiddleName = form.middleName.trim();
+    const derivedMi = getMiddleInitial(cleanMiddleName);
     const fullName = getFullName();
 
     const { data, error } = await supabase.auth.signUp({
@@ -158,7 +154,8 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
         data: {
           full_name: fullName,
           first_name: form.firstName.trim(),
-          middle_initial: formattedMi || null,
+          middle_name: cleanMiddleName || null,
+          middle_initial: derivedMi || null,
           last_name: form.lastName.trim(),
           contact_number: form.contactNumber.trim(),
           gender: form.gender,
@@ -292,9 +289,9 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                 Personal Information
               </p>
 
-              {/* Name Row: First Name, M.I., Last Name */}
-              <div className="grid grid-cols-12 gap-2.5">
-                <div className="col-span-5">
+              {/* Name Row 1: First Name & Middle Name */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
                   <label htmlFor="signup-first-name" className="mb-1 block text-xs font-semibold text-slate-700">
                     First Name
                   </label>
@@ -305,31 +302,35 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     enterKeyHint="next"
                     required
                     type="text"
+                    maxLength={50}
                     value={form.firstName}
                     onChange={e => handleChange('firstName', e.target.value)}
                     placeholder="Juan"
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
-                <div className="col-span-2">
-                  <label htmlFor="signup-middle-initial" className="mb-1 block text-xs font-semibold text-slate-700">
-                    M.I.
+                <div>
+                  <label htmlFor="signup-middle-name" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Middle Name <span className="font-normal text-slate-400">(Optional)</span>
                   </label>
                   <input
-                    id="signup-middle-initial"
+                    id="signup-middle-name"
                     name="additional-name"
                     autoComplete="additional-name"
                     enterKeyHint="next"
                     type="text"
-                    maxLength={3}
-                    value={form.middleInitial}
-                    onChange={e => handleChange('middleInitial', e.target.value)}
-                    placeholder="D."
-                    aria-label="Middle Initial (optional)"
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-1.5 text-center text-sm font-medium uppercase text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
+                    maxLength={50}
+                    value={form.middleName}
+                    onChange={e => handleChange('middleName', e.target.value)}
+                    placeholder="Santos"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
-                <div className="col-span-5">
+              </div>
+
+              {/* Row 2: Last Name & Contact Number */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
                   <label htmlFor="signup-last-name" className="mb-1 block text-xs font-semibold text-slate-700">
                     Last Name
                   </label>
@@ -340,15 +341,35 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     enterKeyHint="next"
                     required
                     type="text"
+                    maxLength={50}
                     value={form.lastName}
                     onChange={e => handleChange('lastName', e.target.value)}
                     placeholder="Dela Cruz"
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
+                <div>
+                  <label htmlFor="signup-contact" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Contact Number
+                  </label>
+                  <input
+                    id="signup-contact"
+                    name="tel"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    required
+                    value={form.contactNumber}
+                    onChange={e => handleChange('contactNumber', e.target.value)}
+                    placeholder="0917 123 4567"
+                    maxLength={20}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
+                  />
+                </div>
               </div>
 
-              {/* Gender Dropdown & Birthdate Row */}
+              {/* Row 3: Gender Dropdown & Birthdate (18+ Only) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="signup-gender" className="mb-1 block text-xs font-semibold text-slate-700">
@@ -374,7 +395,7 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
 
                 <div>
                   <label htmlFor="signup-birthdate" className="mb-1 block text-xs font-semibold text-slate-700">
-                    Birthdate
+                    Birthdate <span className="font-normal text-slate-400">(18+ only)</span>
                   </label>
                   <input
                     id="signup-birthdate"
@@ -383,33 +404,12 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     autoComplete="bday"
                     required
                     min="1900-01-01"
-                    max={todayIso}
+                    max={maxBirthdateIso}
                     value={form.birthdate}
                     onChange={e => handleChange('birthdate', e.target.value)}
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
-              </div>
-
-              {/* Contact Number */}
-              <div>
-                <label htmlFor="signup-contact" className="mb-1 block text-xs font-semibold text-slate-700">
-                  Contact Number
-                </label>
-                <input
-                  id="signup-contact"
-                  name="tel"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  enterKeyHint="next"
-                  required
-                  value={form.contactNumber}
-                  onChange={e => handleChange('contactNumber', e.target.value)}
-                  placeholder="0917 123 4567"
-                  maxLength={20}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
-                />
               </div>
 
               {/* Divider to Account Credentials */}
@@ -538,7 +538,7 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
               </div>
 
               <p className="text-[11px] text-slate-500 text-center leading-relaxed px-1">
-                By creating an account, you consent to account and scan-history storage under the Philippine Data Privacy Act (RA 10173). Label scans are processed via Google Gemini Vision OCR with RapidOCR failover.
+                By creating an account, you confirm that you are at least 18 years old and consent to account and scan-history storage under the Philippine Data Privacy Act (RA 10173). Label scans are processed via Google Gemini Vision OCR with RapidOCR failover.
               </p>
 
               {/* Guest Access Option */}

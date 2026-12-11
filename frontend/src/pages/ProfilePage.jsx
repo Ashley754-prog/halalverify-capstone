@@ -27,16 +27,16 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
     const [role, setRole] = useState('user');
     const [name, setName] = useState('');
     const [firstName, setFirstName] = useState('');
-    const [middleInitial, setMiddleInitial] = useState('');
+    const [middleName, setMiddleName] = useState('');
     const [lastName, setLastName] = useState('');
     const [contactNumber, setContactNumber] = useState('');
     const [gender, setGender] = useState('');
     const [birthdate, setBirthdate] = useState('');
     const [age, setAge] = useState('');
 
-    const todayIso = (() => {
+    const maxBirthdateIso = (() => {
         const now = new Date();
-        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        return `${now.getFullYear() - 18}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     })();
 
     const computeAgeFromBirthdate = (dateStr) => {
@@ -51,9 +51,11 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
         return years >= 0 && years <= 120 ? String(years) : '';
     };
 
-    const formatMi = (raw) => {
-        const letters = String(raw || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
-        return letters ? `${letters}.` : '';
+    const getMiddleInitial = (rawMiddleName) => {
+        const trimmed = String(rawMiddleName || '').trim();
+        if (!trimmed) return '';
+        const firstLetter = trimmed.replace(/[^a-zA-Z]/g, '').charAt(0).toUpperCase();
+        return firstLetter ? `${firstLetter}.` : '';
     };
 
     // User Contributions & Issue Reports Tracker
@@ -104,7 +106,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
 
             const { data: profile, error: profileError } = await supabase
                 .from('profiles')
-                .select('full_name, first_name, middle_initial, last_name, contact_number, gender, birthdate, age, role, email')
+                .select('full_name, first_name, middle_name, middle_initial, last_name, contact_number, gender, birthdate, age, role, email')
                 .eq('id', user.id)
                 .maybeSingle();
 
@@ -113,7 +115,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
             const meta = user.user_metadata || {};
             const resolvedFullName = profile?.full_name || meta.full_name || meta.name || '';
             const resolvedFirst = profile?.first_name || meta.first_name || '';
-            const resolvedMi = profile?.middle_initial || meta.middle_initial || '';
+            const resolvedMiddle = profile?.middle_name || meta.middle_name || profile?.middle_initial || meta.middle_initial || '';
             const resolvedLast = profile?.last_name || meta.last_name || '';
             const resolvedBirthdate = profile?.birthdate || meta.birthdate || '';
             const resolvedAge = resolvedBirthdate
@@ -125,7 +127,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
             setRole(profile?.role || 'user');
             setName(resolvedFullName);
             setFirstName(resolvedFirst);
-            setMiddleInitial(resolvedMi);
+            setMiddleName(resolvedMiddle);
             setLastName(resolvedLast);
             setContactNumber(profile?.contact_number || meta.contact_number || '');
             setGender(profile?.gender || meta.gender || '');
@@ -209,20 +211,26 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
 
         try {
             const cleanFirst = firstName.trim();
-            const cleanMi = formatMi(middleInitial);
+            const cleanMiddle = middleName.trim();
+            const derivedMi = getMiddleInitial(cleanMiddle);
             const cleanLast = lastName.trim();
             const cleanContact = contactNumber.trim();
             const cleanGender = ['Male', 'Female', 'Prefer not to say'].includes(gender) ? gender : null;
             const cleanBirthdate = /^\d{4}-\d{2}-\d{2}$/.test(birthdate) ? birthdate : null;
             const computedAgeStr = cleanBirthdate ? computeAgeFromBirthdate(cleanBirthdate) : age;
-            const cleanAge = computedAgeStr !== '' && Number.isInteger(Number(computedAgeStr)) && Number(computedAgeStr) >= 1 && Number(computedAgeStr) <= 120
-                ? Number(computedAgeStr)
-                : null;
+            const parsedAge = computedAgeStr !== '' ? Number(computedAgeStr) : null;
 
-            const assembledName = [cleanFirst, cleanMi, cleanLast].filter(Boolean).join(' ');
+            if (cleanBirthdate && (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 120)) {
+                setErrorMessage('You must be at least 18 years old to use this system.');
+                setSaving(false);
+                return;
+            }
+
+            const cleanAge = Number.isInteger(parsedAge) && parsedAge >= 18 && parsedAge <= 120 ? parsedAge : null;
+
+            const assembledName = [cleanFirst, cleanMiddle, cleanLast].filter(Boolean).join(' ');
             const cleanName = assembledName || name.trim();
             setName(cleanName);
-            setMiddleInitial(cleanMi);
             if (cleanAge !== null) setAge(String(cleanAge));
 
             // 1. Update Supabase Auth user metadata
@@ -231,7 +239,8 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                     name: cleanName,
                     full_name: cleanName,
                     first_name: cleanFirst || null,
-                    middle_initial: cleanMi || null,
+                    middle_name: cleanMiddle || null,
+                    middle_initial: derivedMi || null,
                     last_name: cleanLast || null,
                     contact_number: cleanContact || null,
                     gender: cleanGender,
@@ -246,7 +255,8 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                 .update({
                     full_name: cleanName,
                     first_name: cleanFirst || null,
-                    middle_initial: cleanMi || null,
+                    middle_name: cleanMiddle || null,
+                    middle_initial: derivedMi || null,
                     last_name: cleanLast || null,
                     contact_number: cleanContact || null,
                     gender: cleanGender,
@@ -521,7 +531,7 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                                 )}
 
                                 <div className="grid grid-cols-12 gap-3.5 sm:gap-4">
-                                    <div className="col-span-12 sm:col-span-5 space-y-1.5">
+                                    <div className="col-span-12 sm:col-span-4 space-y-1.5">
                                         <label htmlFor="profile-first-name" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                                             First Name
                                         </label>
@@ -537,23 +547,23 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                                         />
                                     </div>
 
-                                    <div className="col-span-4 sm:col-span-2 space-y-1.5">
-                                        <label htmlFor="profile-middle-initial" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                                            M.I.
+                                    <div className="col-span-12 sm:col-span-4 space-y-1.5">
+                                        <label htmlFor="profile-middle-name" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            Middle Name
                                         </label>
                                         <input
-                                            id="profile-middle-initial"
+                                            id="profile-middle-name"
                                             type="text"
                                             autoComplete="additional-name"
-                                            value={middleInitial}
-                                            onChange={(e) => setMiddleInitial(e.target.value.replace(/[^a-zA-Z.\s]/g, '').toUpperCase().slice(0, 3))}
-                                            placeholder="D."
-                                            maxLength={3}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-center text-xs sm:text-sm uppercase text-slate-800 placeholder-slate-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            value={middleName}
+                                            onChange={(e) => setMiddleName(e.target.value)}
+                                            placeholder="Optional"
+                                            maxLength={50}
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                         />
                                     </div>
 
-                                    <div className="col-span-8 sm:col-span-5 space-y-1.5">
+                                    <div className="col-span-12 sm:col-span-4 space-y-1.5">
                                         <label htmlFor="profile-last-name" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                                             Last Name
                                         </label>
@@ -608,14 +618,14 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
 
                                     <div className="col-span-12 sm:col-span-6 space-y-1.5">
                                         <label htmlFor="profile-birthdate" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                                            Birthdate
+                                            Birthdate (18+ Only)
                                         </label>
                                         <input
                                             id="profile-birthdate"
                                             type="date"
                                             autoComplete="bday"
                                             min="1900-01-01"
-                                            max={todayIso}
+                                            max={maxBirthdateIso}
                                             value={birthdate}
                                             onChange={(e) => {
                                                 const nextVal = e.target.value;

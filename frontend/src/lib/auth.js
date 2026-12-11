@@ -40,7 +40,7 @@ export async function ensureUserProfile(user) {
         const fullName =
             meta.full_name ||
             meta.name ||
-            [meta.first_name, meta.middle_initial, meta.last_name].filter(Boolean).join(' ') ||
+            [meta.first_name, meta.middle_name || meta.middle_initial, meta.last_name].filter(Boolean).join(' ') ||
             (email ? email.split('@')[0] : 'Community User');
 
         const profilePayload = {
@@ -50,6 +50,7 @@ export async function ensureUserProfile(user) {
             role: 'user',
         };
         if (meta.first_name) profilePayload.first_name = String(meta.first_name).trim();
+        if (meta.middle_name) profilePayload.middle_name = String(meta.middle_name).trim();
         if (meta.middle_initial) profilePayload.middle_initial = String(meta.middle_initial).trim().slice(0, 5);
         if (meta.last_name) profilePayload.last_name = String(meta.last_name).trim();
         if (meta.contact_number) profilePayload.contact_number = String(meta.contact_number).trim();
@@ -60,7 +61,7 @@ export async function ensureUserProfile(user) {
             profilePayload.birthdate = meta.birthdate;
         }
         const parsedAge = Number(meta.age);
-        if (Number.isInteger(parsedAge) && parsedAge >= 1 && parsedAge <= 120) {
+        if (Number.isInteger(parsedAge) && parsedAge >= 18 && parsedAge <= 120) {
             profilePayload.age = parsedAge;
         }
 
