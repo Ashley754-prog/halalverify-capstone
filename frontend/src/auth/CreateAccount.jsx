@@ -348,46 +348,31 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                 </div>
               </div>
 
-              {/* Gender Segmented Radio Group (No native select dropdown) */}
-              <fieldset className="border-0 p-0 m-0">
-                <legend className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Gender
-                </legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { value: 'Male', label: 'Male' },
-                    { value: 'Female', label: 'Female' },
-                    { value: 'Prefer not to say', label: 'Prefer not to say' },
-                  ].map((option) => {
-                    const isSelected = form.gender === option.value;
-                    return (
-                      <label
-                        key={option.value}
-                        className={`flex h-10 items-center justify-center rounded-xl border px-2 text-center text-xs font-semibold transition cursor-pointer select-none ${
-                          isSelected
-                            ? 'border-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-600/15'
-                            : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-900'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="gender"
-                          value={option.value}
-                          checked={isSelected}
-                          onChange={e => handleChange('gender', e.target.value)}
-                          required
-                          className="sr-only"
-                        />
-                        <span className="leading-tight">{option.label}</span>
-                      </label>
-                    );
-                  })}
+              {/* Gender Dropdown & Birthdate Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="signup-gender" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Gender
+                  </label>
+                  <select
+                    id="signup-gender"
+                    name="sex"
+                    autoComplete="sex"
+                    required
+                    value={form.gender}
+                    onChange={e => handleChange('gender', e.target.value)}
+                    className={`h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15 ${
+                      form.gender ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    <option value="" disabled>Gender</option>
+                    <option value="Male" className="text-slate-900">Male</option>
+                    <option value="Female" className="text-slate-900">Female</option>
+                    <option value="Prefer not to say" className="text-slate-900">Prefer not to say</option>
+                  </select>
                 </div>
-              </fieldset>
 
-              {/* Birthdate & Auto-Calculated Age Row */}
-              <div className="grid grid-cols-12 gap-2.5">
-                <div className="col-span-8">
+                <div>
                   <label htmlFor="signup-birthdate" className="mb-1 block text-xs font-semibold text-slate-700">
                     Birthdate
                   </label>
@@ -402,23 +387,6 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
                     value={form.birthdate}
                     onChange={e => handleChange('birthdate', e.target.value)}
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
-                  />
-                </div>
-                <div className="col-span-4">
-                  <label htmlFor="signup-age" className="mb-1 block text-xs font-semibold text-slate-700">
-                    Age
-                  </label>
-                  <input
-                    id="signup-age"
-                    name="age"
-                    type="text"
-                    inputMode="numeric"
-                    readOnly
-                    value={form.age ? `${form.age} yrs` : ''}
-                    placeholder="—"
-                    aria-label="Age (auto-calculated from birthdate)"
-                    title="Automatically calculated from your birthdate"
-                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-slate-100/90 px-2 text-center text-sm font-bold text-slate-700 placeholder:text-slate-400 outline-none cursor-default"
                   />
                 </div>
               </div>

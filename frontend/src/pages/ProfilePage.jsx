@@ -586,38 +586,27 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                                         />
                                     </div>
 
-                                    <fieldset className="col-span-12 sm:col-span-6 space-y-1.5 border-0 p-0 m-0">
-                                        <legend className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <div className="col-span-12 sm:col-span-6 space-y-1.5">
+                                        <label htmlFor="profile-gender" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                                             Gender
-                                        </legend>
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {['Male', 'Female', 'Prefer not to say'].map((option) => {
-                                                const isSelected = gender === option;
-                                                return (
-                                                    <label
-                                                        key={option}
-                                                        className={`flex min-h-[42px] items-center justify-center rounded-xl border px-2 text-center text-[11px] sm:text-xs font-semibold transition cursor-pointer select-none ${
-                                                            isSelected
-                                                                ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20'
-                                                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                                                        }`}
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            name="profile-gender"
-                                                            value={option}
-                                                            checked={isSelected}
-                                                            onChange={(e) => setGender(e.target.value)}
-                                                            className="sr-only"
-                                                        />
-                                                        <span className="leading-tight">{option}</span>
-                                                    </label>
-                                                );
-                                            })}
-                                        </div>
-                                    </fieldset>
+                                        </label>
+                                        <select
+                                            id="profile-gender"
+                                            autoComplete="sex"
+                                            value={gender}
+                                            onChange={(e) => setGender(e.target.value)}
+                                            className={`w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
+                                                gender ? 'text-slate-800' : 'text-slate-400'
+                                            }`}
+                                        >
+                                            <option value="">Gender</option>
+                                            <option value="Male" className="text-slate-800">Male</option>
+                                            <option value="Female" className="text-slate-800">Female</option>
+                                            <option value="Prefer not to say" className="text-slate-800">Prefer not to say</option>
+                                        </select>
+                                    </div>
 
-                                    <div className="col-span-8 sm:col-span-4 space-y-1.5">
+                                    <div className="col-span-12 sm:col-span-6 space-y-1.5">
                                         <label htmlFor="profile-birthdate" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                                             Birthdate
                                         </label>
@@ -634,22 +623,6 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                                                 setAge(computeAgeFromBirthdate(nextVal));
                                             }}
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                                        />
-                                    </div>
-
-                                    <div className="col-span-4 sm:col-span-2 space-y-1.5">
-                                        <label htmlFor="profile-age" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                                            Age
-                                        </label>
-                                        <input
-                                            id="profile-age"
-                                            type="text"
-                                            inputMode="numeric"
-                                            readOnly
-                                            value={age ? `${age} yrs` : ''}
-                                            placeholder="—"
-                                            title="Automatically calculated from birthdate"
-                                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-center text-xs sm:text-sm font-bold text-slate-700 cursor-default"
                                         />
                                     </div>
 
