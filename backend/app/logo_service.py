@@ -1,4 +1,6 @@
 import ast
+import base64
+from io import BytesIO
 import logging
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -206,6 +208,36 @@ def _run_yolo_onnx_pass(session, img_pil: Image.Image, offset_x: float = 0.0, of
     return boxes, filtered_scores, filtered_cls
 
 
+def _encode_logo_crop_thumbnail(image: Image.Image, box: List[float], margin_ratio: float = 0.14) -> Optional[str]:
+    """Creates a compact JPEG data URL thumbnail of the detected logo region for side-by-side authenticity comparison."""
+    try:
+        orig_w, orig_h = image.size
+        bx1, by1, bx2, by2 = [float(v) for v in box]
+        bw = max(1.0, bx2 - bx1)
+        bh = max(1.0, by2 - by1)
+        cx1 = max(0, int(round(bx1 - bw * margin_ratio)))
+        cy1 = max(0, int(round(by1 - bh * margin_ratio)))
+        cx2 = min(orig_w, int(round(bx2 + bw * margin_ratio)))
+        cy2 = min(orig_h, int(round(by2 + bh * margin_ratio)))
+        if (cx2 - cx1) < 12 or (cy2 - cy1) < 12:
+            return None
+
+        crop = image.crop((cx1, cy1, cx2, cy2)).convert("RGB")
+        longest = max(crop.size)
+        if longest > 220:
+            scale = 220.0 / float(longest)
+            crop = crop.resize(
+                (max(1, int(round(crop.width * scale))), max(1, int(round(crop.height * scale)))),
+                Image.Resampling.LANCZOS,
+            )
+        buf = BytesIO()
+        crop.save(buf, format="JPEG", quality=82)
+        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{encoded}"
+    except Exception:
+        return None
+
+
 def _crop_logo_roi_for_ocr(image: Image.Image, box: List[float], margin_ratio: float = 0.15) -> str:
     """
     Crops the detected logo bounding box from the full-resolution source image with a context margin
@@ -355,8 +387,9 @@ def detect_halal_logo(image_input, run_crop_ocr: bool = True) -> Dict:
             formatted_name = CLASS_LABEL_MAPPING.get(raw_class_name, raw_class_name)
             is_invalid = raw_class_name.lower() in ("invalid_logo", "counterfeit")
 
-            # Strict Counterfeit Guard: ignore low-confidence (< 75%) Invalid_Logo detections
-            if is_invalid and conf < 0.75:
+            # Counterfeit / Unaccredited Logo Guard: allow >= 55% Invalid_Logo detections
+            # so Stage 3B authenticity inspection can confirm and surface fake/non-accredited seals.
+            if is_invalid and conf < 0.55:
                 continue
 
             bx1 = max(0.0, min(float(orig_w), float(box[0])))
@@ -412,7 +445,8 @@ def detect_halal_logo(image_input, run_crop_ocr: bool = True) -> Dict:
 
         detected_logos.sort(key=lambda x: x["confidence"], reverse=True)
         top_logo = detected_logos[0]
-        has_invalid = bool(top_logo.get("is_invalid") and highest_conf >= 0.75)
+        has_invalid = bool(top_logo.get("is_invalid") and highest_conf >= 0.55)
+        logo_crop_b64 = _encode_logo_crop_thumbnail(image, top_logo["box"]) if top_logo.get("box") else None
 
         # Two-Tier Confidence Gating:
         # At >= 78% visual confidence, YOLOv8 reliably distinguishes the specific HCB seal.
@@ -487,6 +521,7 @@ def detect_halal_logo(image_input, run_crop_ocr: bool = True) -> Dict:
             "visualCandidate": visual_candidate,
             "visualCandidateCode": visual_candidate_code,
             "cropOcrText": crop_ocr_text,
+            "logoCropBase64": logo_crop_b64,
             "detectedLogos": detected_logos,
             "bestBox": detected_logos[0]["norm_box"] if detected_logos else None,
             "imageWidth": orig_w,

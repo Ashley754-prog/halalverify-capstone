@@ -14,11 +14,37 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
   const oauthTimerRef = useRef(null);
   const [form, setForm] = useState({
     firstName: '',
+    middleInitial: '',
     lastName: '',
+    contactNumber: '',
+    gender: '',
+    birthdate: '',
+    age: '',
     email: '',
     password: '',
     confirmPassword: '',
   });
+
+  const todayIso = (() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  })();
+
+  const computeAgeFromBirthdate = (dateStr) => {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const today = new Date();
+    let years = today.getFullYear() - year;
+    const monthDiff = today.getMonth() + 1 - month;
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+      years -= 1;
+    }
+    if (years < 0 || years > 120) return '';
+    return String(years);
+  };
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 20);
@@ -56,11 +82,28 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
   }, []);
 
   const handleChange = (field, value) => {
+    if (field === 'birthdate') {
+      const calculatedAge = computeAgeFromBirthdate(value);
+      setForm(prev => ({ ...prev, birthdate: value, age: calculatedAge }));
+      return;
+    }
+    if (field === 'middleInitial') {
+      const cleaned = value.replace(/[^a-zA-Z.\s]/g, '').toUpperCase().slice(0, 3);
+      setForm(prev => ({ ...prev, middleInitial: cleaned }));
+      return;
+    }
     setForm(prev => ({ ...prev, [field]: value }));
   };
 
+  const formatMiddleInitial = (raw) => {
+    const letters = String(raw || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
+    if (!letters) return '';
+    return `${letters}.`;
+  };
+
   const getFullName = () => {
-    return [form.firstName, form.lastName]
+    const mi = formatMiddleInitial(form.middleInitial);
+    return [form.firstName, mi, form.lastName]
       .map(value => value.trim())
       .filter(Boolean)
       .join(' ');
@@ -71,6 +114,27 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
     setIsLoading(true);
     setErrorMessage('');
     setSuccessMessage('');
+
+    const phoneDigits = form.contactNumber.replace(/\D/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+      setErrorMessage('Please enter a valid contact number (e.g., 0917 123 4567).');
+      setIsLoading(false);
+      return;
+    }
+
+    if (!form.gender) {
+      setErrorMessage('Please select your gender.');
+      setIsLoading(false);
+      return;
+    }
+
+    const computedAgeStr = form.birthdate ? computeAgeFromBirthdate(form.birthdate) : form.age;
+    const numericAge = Number(computedAgeStr);
+    if (!form.birthdate || !Number.isInteger(numericAge) || numericAge < 10 || numericAge > 120) {
+      setErrorMessage('Please enter a valid birthdate (age must be between 10 and 120).');
+      setIsLoading(false);
+      return;
+    }
 
     if (form.password !== form.confirmPassword) {
       setErrorMessage('Passwords do not match.');
@@ -84,12 +148,22 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
       return;
     }
 
+    const formattedMi = formatMiddleInitial(form.middleInitial);
+    const fullName = getFullName();
+
     const { data, error } = await supabase.auth.signUp({
       email: form.email.trim(),
       password: form.password,
       options: {
         data: {
-          full_name: getFullName(),
+          full_name: fullName,
+          first_name: form.firstName.trim(),
+          middle_initial: formattedMi || null,
+          last_name: form.lastName.trim(),
+          contact_number: form.contactNumber.trim(),
+          gender: form.gender,
+          birthdate: form.birthdate,
+          age: numericAge,
         },
       },
     });
@@ -210,85 +284,219 @@ export const CreateAccount = ({ onViewChange, layout = 'create' }) => {
             </div>
 
             {/* Large, User-Friendly Input Fields for Easy Reading */}
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="mb-2 block text-sm sm:text-base font-bold text-slate-800">First Name</label>
+            <div className="space-y-3.5">
+              {/* Name Row: First Name, M.I., Last Name */}
+              <div className="grid grid-cols-12 gap-2.5 sm:gap-3">
+                <div className="col-span-5">
+                  <label htmlFor="signup-first-name" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    First Name
+                  </label>
                   <input
+                    id="signup-first-name"
+                    name="given-name"
+                    autoComplete="given-name"
+                    enterKeyHint="next"
                     required
                     type="text"
                     value={form.firstName}
                     onChange={e => handleChange('firstName', e.target.value)}
-                    placeholder="John"
-                    className="h-11 sm:h-12 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    placeholder="Juan"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
                   />
                 </div>
-                <div>
-                  <label className="mb-2 block text-sm sm:text-base font-bold text-slate-800">Last Name</label>
+                <div className="col-span-2">
+                  <label htmlFor="signup-middle-initial" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    M.I.
+                  </label>
                   <input
+                    id="signup-middle-initial"
+                    name="additional-name"
+                    autoComplete="additional-name"
+                    enterKeyHint="next"
+                    type="text"
+                    maxLength={3}
+                    value={form.middleInitial}
+                    onChange={e => handleChange('middleInitial', e.target.value)}
+                    placeholder="D."
+                    aria-label="Middle Initial (optional)"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-2 text-center text-sm font-medium uppercase text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  />
+                </div>
+                <div className="col-span-5">
+                  <label htmlFor="signup-last-name" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Last Name
+                  </label>
+                  <input
+                    id="signup-last-name"
+                    name="family-name"
+                    autoComplete="family-name"
+                    enterKeyHint="next"
                     required
                     type="text"
                     value={form.lastName}
                     onChange={e => handleChange('lastName', e.target.value)}
-                    placeholder="Doe"
-                    className="h-11 sm:h-12 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    placeholder="Dela Cruz"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  />
+                </div>
+              </div>
+
+              {/* Contact Number & Gender Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="signup-contact" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Contact Number
+                  </label>
+                  <input
+                    id="signup-contact"
+                    name="tel"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    required
+                    value={form.contactNumber}
+                    onChange={e => handleChange('contactNumber', e.target.value)}
+                    placeholder="0917 123 4567"
+                    maxLength={20}
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="signup-gender" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Gender
+                  </label>
+                  <select
+                    id="signup-gender"
+                    name="sex"
+                    autoComplete="sex"
+                    required
+                    value={form.gender}
+                    onChange={e => handleChange('gender', e.target.value)}
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  >
+                    <option value="" disabled>Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Birthdate & Auto-Calculated Age Row */}
+              <div className="grid grid-cols-12 gap-3">
+                <div className="col-span-8">
+                  <label htmlFor="signup-birthdate" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Birthdate
+                  </label>
+                  <input
+                    id="signup-birthdate"
+                    name="bday"
+                    type="date"
+                    autoComplete="bday"
+                    required
+                    min="1900-01-01"
+                    max={todayIso}
+                    value={form.birthdate}
+                    onChange={e => handleChange('birthdate', e.target.value)}
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  />
+                </div>
+                <div className="col-span-4">
+                  <label htmlFor="signup-age" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Age
+                  </label>
+                  <input
+                    id="signup-age"
+                    name="age"
+                    type="number"
+                    inputMode="numeric"
+                    readOnly
+                    value={form.age}
+                    placeholder="Auto"
+                    aria-label="Age (auto-calculated from birthdate)"
+                    title="Automatically calculated from your birthdate"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 text-center text-sm font-bold text-slate-700 placeholder:text-slate-400 outline-none cursor-default"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm sm:text-base font-bold text-slate-800">Email Address</label>
+                <label htmlFor="signup-email" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                  Email Address
+                </label>
                 <input
-                  required
+                  id="signup-email"
+                  name="email"
                   type="email"
+                  autoComplete="username"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  required
                   value={form.email}
                   onChange={e => handleChange('email', e.target.value)}
                   placeholder="your@email.com"
-                  className="h-11 sm:h-12 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
                 />
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm sm:text-base font-bold text-slate-800">Password</label>
-                <div className="relative">
-                  <input
-                    required
-                    type={showPassword ? 'text' : 'password'}
-                    value={form.password}
-                    onChange={e => handleChange('password', e.target.value)}
-                    placeholder="Create a password"
-                    className="h-11 sm:h-12 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 sm:px-4 pr-12 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(prev => !prev)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none cursor-pointer"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-                  </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="signup-password" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="signup-password"
+                      name="new-password"
+                      autoComplete="new-password"
+                      enterKeyHint="next"
+                      required
+                      minLength={8}
+                      type={showPassword ? 'text' : 'password'}
+                      value={form.password}
+                      onChange={e => handleChange('password', e.target.value)}
+                      placeholder="Min. 8 chars"
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(prev => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="mb-2 block text-sm sm:text-base font-bold text-slate-800">Confirm Password</label>
-                <div className="relative">
-                  <input
-                    required
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={form.confirmPassword}
-                    onChange={e => handleChange('confirmPassword', e.target.value)}
-                    placeholder="Confirm your password"
-                    className="h-11 sm:h-12 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 sm:px-4 pr-12 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(prev => !prev)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none cursor-pointer"
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showConfirmPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-                  </button>
+                <div>
+                  <label htmlFor="signup-confirm-password" className="mb-1.5 block text-xs sm:text-sm font-bold text-slate-800">
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="signup-confirm-password"
+                      name="confirm-password"
+                      autoComplete="new-password"
+                      enterKeyHint="done"
+                      required
+                      minLength={8}
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      value={form.confirmPassword}
+                      onChange={e => handleChange('confirmPassword', e.target.value)}
+                      placeholder="Re-enter password"
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/80 px-3 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/25"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(prev => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none cursor-pointer"
+                      aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

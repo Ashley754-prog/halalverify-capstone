@@ -123,6 +123,19 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
     }).length;
 
     // 6. Hierarchical Evidence-Fused Rule Engine Verdict Evaluation
+    const authReason =
+        bestLogoScan.authenticityReason ||
+        firstScan.authenticityReason ||
+        secondScan.authenticityReason ||
+        bestLogoScan.logoAuthenticity?.reason ||
+        "";
+    const logoCropBase64 =
+        bestLogoScan.logoCropBase64 ||
+        bestLogoScan.logoAuthenticity?.detectedCropBase64 ||
+        firstScan.logoCropBase64 ||
+        secondScan.logoCropBase64 ||
+        null;
+
     let verdict;
     let riskLevel;
     let analysisSummary;
@@ -132,10 +145,25 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
         verdict = "Red";
         riskLevel = "Haram";
         const itemLabel = haramCount === 1 ? "1 prohibited ingredient" : `${haramCount} prohibited ingredients`;
-        analysisSummary = `Contains ${itemLabel}. Do not consume.`;
-        recommendations = [
-            "Avoid consuming this product."
-        ];
+        analysisSummary = (logoDetected || isInvalidLogo)
+            ? `Contains ${itemLabel} despite showing a Halal mark — suspected misleading or fake Halal claim. Do not consume.`
+            : `Contains ${itemLabel}. Do not consume.`;
+        recommendations = (logoDetected || isInvalidLogo)
+            ? [
+                "Avoid consuming this product.",
+                "Report this product for suspected misleading Halal labeling."
+            ]
+            : ["Avoid consuming this product."];
+    } else if (isInvalidLogo) {
+        verdict = "Red";
+        riskLevel = "Non-Accredited / Suspected Fake Logo";
+        analysisSummary = authReason || "This Halal logo is not recognized as an NCMF-accredited Philippine or recognized foreign certifying body and may be unofficial or counterfeit.";
+        recommendations = hasReadableIngredients
+            ? ["Do not rely on this logo — verify certification directly with NCMF or the manufacturer."]
+            : [
+                "Do not rely on this logo — verify certification directly with NCMF or the manufacturer.",
+                "Tap 'Step 2: Scan Ingredients' to also screen the printed ingredient list."
+            ];
     } else if (doubtfulCount > 0) {
         verdict = "Yellow";
         riskLevel = "Doubtful Ingredient Found";
@@ -144,7 +172,7 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
         recommendations = [
             "Check with the manufacturer whether the flagged ingredient is plant-based or Halal-certified."
         ];
-    } else if (!isInvalidLogo && !logoDetected && !hasReadableIngredients && !textHalalClaim) {
+    } else if (!logoDetected && !hasReadableIngredients && !textHalalClaim) {
         verdict = "Neutral";
         riskLevel = "No Food Label Found";
         analysisSummary = "No food ingredients or Halal logo were found in this photo. Point your camera at a packaged food label.";
@@ -152,40 +180,133 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
             "Point your camera directly at the printed ingredient list or Halal logo.",
             "Make sure the packaging is well-lit, flat, and in focus."
         ];
-    } else if (logoDetected && !isInvalidLogo && hasReadableIngredients && !isAmbiguousHcb) {
+    } else if (logoDetected && hasReadableIngredients && !isAmbiguousHcb) {
         verdict = "Green";
         riskLevel = "No Prohibited Additives Found";
-        analysisSummary = "Logo and ingredient screening both passed.";
+        analysisSummary = "Both verifications passed: Accredited Halal logo confirmed and ingredient screening found no prohibited additives.";
         recommendations = [
             "Always check the packaging expiry date before buying."
         ];
     } else {
         verdict = "Neutral";
-        riskLevel = "Unverified";
-        if (isInvalidLogo) {
-            analysisSummary = hasReadableIngredients
-                ? "Scan the Halal logo on the package to finish checking."
-                : "Scan the Halal logo and ingredient list on the package.";
+        if (logoDetected && !hasReadableIngredients) {
+            riskLevel = "Step 2 Needed: Scan Ingredients";
+            analysisSummary = "Verification 1 (Halal Logo) passed. Scan the ingredient list to complete Verification 2 and confirm the food is not Haram.";
             recommendations = [
-                "Tap '+ Scan Logo' to capture the Halal logo on the packaging."
-            ];
-        } else if (logoDetected && !hasReadableIngredients) {
-            analysisSummary = "Scan the ingredient list on the package to finish.";
-            recommendations = [
-                "Tap '+ Scan Ingredients' to capture the ingredient list on the package."
+                "Tap 'Step 2: Scan Ingredients' to capture the ingredient list on the package."
             ];
         } else if (logoDetected && isAmbiguousHcb) {
-            analysisSummary = "Move closer and retake a clearer photo of the Halal logo.";
+            riskLevel = "Unclear Halal Logo";
+            analysisSummary = "Move closer and retake a clearer photo of the Halal logo so the certifying body name can be authenticated.";
             recommendations = [
                 "Hold steady and move closer so the certifier name on the logo is sharp."
             ];
         } else {
-            analysisSummary = "Scan the Halal logo on the package to finish checking.";
+            riskLevel = "Step 2 Needed: Scan Halal Logo";
+            analysisSummary = "Verification 2 (Ingredients) is clear. Scan the Halal logo on the package to complete Verification 1 and confirm authenticity.";
             recommendations = [
-                "Tap '+ Scan Logo' to capture the Halal logo on another side of the package."
+                "Tap 'Step 2: Scan Halal Logo' to capture and authenticate the Halal logo."
             ];
         }
     }
+
+    // 6B. Build unified logoAuthenticity & 2-Step verificationSteps metadata
+    let authStatus;
+    let isAuthentic;
+    let authLabel;
+    let reasonText;
+
+    if ((logoDetected || isInvalidLogo) && haramCount > 0) {
+        authStatus = "FRAUDULENT_CONTRADICTION";
+        isAuthentic = false;
+        authLabel = "Suspected Fraudulent / Misleading Halal Claim";
+        reasonText = `A Halal mark (${logoBody}) appears on this packaging, but ingredient screening detected ${haramCount} strictly prohibited (Haram) ingredient(s). Authentic Halal certification never permits Haram ingredients.`;
+    } else if (isInvalidLogo) {
+        authStatus = "NON_ACCREDITED_OR_FAKE";
+        isAuthentic = false;
+        authLabel = "Non-Accredited / Suspected Fake Logo";
+        reasonText = authReason || "This Halal mark does not match any NCMF-accredited Philippine certifying body or recognized foreign authority and may be generic, unofficial, or counterfeit.";
+    } else if (logoDetected && !isAmbiguousHcb) {
+        authStatus = "ACCREDITED";
+        isAuthentic = true;
+        authLabel = "Accredited Halal Logo Verified";
+        reasonText = authReason || `Matched official accredited certifying body seal: ${logoBody} (${logoConfidence.toFixed(1)}% match).`;
+    } else if (logoDetected && isAmbiguousHcb) {
+        authStatus = "UNREADABLE_SEAL";
+        isAuthentic = null;
+        authLabel = "Unclear Seal — Certifier Unconfirmed";
+        reasonText = "A Halal mark was localized, but the certifying body name is too blurry or small to confirm accreditation.";
+    } else {
+        authStatus = "NO_LOGO";
+        isAuthentic = null;
+        authLabel = "No Halal Logo Detected";
+        reasonText = "No accredited Halal certification seal was detected across the scanned packaging sides.";
+    }
+
+    const logoAuthenticity = {
+        status: authStatus,
+        isAuthentic,
+        label: authLabel,
+        reason: reasonText,
+        detectedCropBase64: logoCropBase64,
+        checks: [
+            {
+                name: "Visual Seal Detection",
+                passed: (logoDetected || isInvalidLogo) ? true : null,
+                detail: (logoDetected || isInvalidLogo)
+                    ? `Halal mark localized across ${totalPanels} panel(s) (${logoConfidence.toFixed(1)}% confidence).`
+                    : "No Halal seal localized yet."
+            },
+            {
+                name: "Accredited HCB Registry Match",
+                passed: isInvalidLogo ? false : (logoDetected && !isAmbiguousHcb ? true : null),
+                detail: isInvalidLogo
+                    ? "Not found in NCMF Philippine or recognized foreign HCB registry."
+                    : (logoDetected && !isAmbiguousHcb ? `Recognized authority: ${logoBody}.` : "Certifying body name not yet confirmed.")
+            },
+            {
+                name: "Visual Authenticity & Tamper Check",
+                passed: (authStatus === "NON_ACCREDITED_OR_FAKE" || authStatus === "FRAUDULENT_CONTRADICTION")
+                    ? false
+                    : (authStatus === "ACCREDITED" ? true : null),
+                detail: reasonText
+            },
+            {
+                name: "Logo-Ingredient Consistency",
+                passed: (haramCount > 0 && (logoDetected || isInvalidLogo))
+                    ? false
+                    : (hasReadableIngredients && haramCount === 0 && logoDetected && !isInvalidLogo ? true : null),
+                detail: (haramCount > 0 && (logoDetected || isInvalidLogo))
+                    ? "Contradiction detected: Haram ingredient(s) present alongside a Halal mark."
+                    : (hasReadableIngredients && haramCount === 0 && logoDetected && !isInvalidLogo
+                        ? "Consistent: Accredited logo and clean ingredient declaration agree."
+                        : "Requires both logo and ingredient panel scans to cross-check consistency.")
+            }
+        ]
+    };
+
+    const step1 = authStatus === "ACCREDITED"
+        ? { status: "passed", title: "1. Halal Logo Verification", label: "Accredited Logo Confirmed", detail: logoBody }
+        : (authStatus === "NON_ACCREDITED_OR_FAKE" || authStatus === "FRAUDULENT_CONTRADICTION")
+        ? { status: "failed", title: "1. Halal Logo Verification", label: "Failed Authenticity Check", detail: authLabel }
+        : authStatus === "UNREADABLE_SEAL"
+        ? { status: "warning", title: "1. Halal Logo Verification", label: "Needs Clearer Logo Photo", detail: "Move closer so the certifying body name is readable." }
+        : { status: "pending", title: "1. Halal Logo Verification", label: "Not Scanned Yet", detail: "Scan the Halal seal on the package." };
+
+    const step2 = haramCount > 0
+        ? { status: "failed", title: "2. Ingredient Info Verification", label: `${haramCount} Prohibited Ingredient(s)`, detail: "Contains Haram ingredient(s) — do not consume." }
+        : doubtfulCount > 0
+        ? { status: "warning", title: "2. Ingredient Info Verification", label: `${doubtfulCount} Doubtful Ingredient(s)`, detail: "Requires source verification before consuming." }
+        : hasReadableIngredients
+        ? { status: "passed", title: "2. Ingredient Info Verification", label: "Ingredients Screened & Clear", detail: "No prohibited or doubtful additives found." }
+        : { status: "pending", title: "2. Ingredient Info Verification", label: "Not Scanned Yet", detail: "Scan the printed ingredient list to complete verification." };
+
+    const verificationSteps = {
+        logo: step1,
+        ingredients: step2,
+        completedCount: Number(step1.status !== "pending") + Number(step2.status !== "pending"),
+        bothVerified: step1.status === "passed" && step2.status === "passed"
+    };
 
     // 7. Aggregate IPO Pipeline Stages
     const totalLatency = (firstScan.totalLatencyMs || 50) + (secondScan.totalLatencyMs || 50);
@@ -247,6 +368,10 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
         isAmbiguousHcb,
         logoBody,
         logoConfidence,
+        logoCropBase64,
+        authenticityReason: reasonText,
+        logoAuthenticity,
+        verificationSteps,
         textHalalClaim,
         textClaimedBody,
         ingredientStatus,

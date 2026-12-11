@@ -12,6 +12,9 @@ import {
     ScanSearch,
     Camera,
     Info,
+    XCircle,
+    Clock,
+    BadgeCheck,
 } from 'lucide-react';
 import { simplifyHalalText, simplifyStatus } from '../../utils/textFormatters';
 import { CertifyingBodyDetailModal } from './CertifyingBodyDetailModal';
@@ -40,6 +43,13 @@ const formatCertifierHeading = (bodyText = '') => {
     return { name, isForeign };
 };
 
+const StepIcon = ({ status }) => {
+    if (status === 'passed') return <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />;
+    if (status === 'failed') return <XCircle size={15} className="text-red-400 shrink-0" />;
+    if (status === 'warning') return <AlertTriangle size={15} className="text-amber-400 shrink-0" />;
+    return <Clock size={15} className="text-slate-400 shrink-0" />;
+};
+
 export const LabelResultsSheet = ({
     scanResult,
     isLoading,
@@ -51,6 +61,7 @@ export const LabelResultsSheet = ({
 }) => {
     const [touchStartY, setTouchStartY] = useState(null);
     const [selectedHcbProfile, setSelectedHcbProfile] = useState(null);
+    const [showAuthDetails, setShowAuthDetails] = useState(false);
 
     const isOfflineFallback = Boolean(
         scanResult?.isOfflineFallback ||
@@ -59,7 +70,17 @@ export const LabelResultsSheet = ({
 
 
     const displayedLogoSrc = resolveReferenceLogoSrc(scanResult);
-    const hasInvalidSeal = Boolean(scanResult?.isInvalidLogo);
+    const scannedLogoCropSrc =
+        scanResult?.logoAuthenticity?.detectedCropBase64 ||
+        scanResult?.logoCropBase64 ||
+        null;
+    const authData = scanResult?.logoAuthenticity || null;
+    const isFraudulentContradiction = authData?.status === 'FRAUDULENT_CONTRADICTION';
+    const hasInvalidSeal = Boolean(
+        scanResult?.isInvalidLogo ||
+        authData?.status === 'NON_ACCREDITED_OR_FAKE' ||
+        isFraudulentContradiction
+    );
     const hasAmbiguousSeal = Boolean(scanResult?.logoDetected && !hasInvalidSeal && scanResult?.isAmbiguousHcb);
     const hasVerifiedSeal = Boolean(
         scanResult?.logoDetected &&
@@ -89,6 +110,54 @@ export const LabelResultsSheet = ({
         scanResult?.ingredientStatus === 'READABLE_PANEL' ||
         (scanResult?.ingredientStatus === undefined && Boolean(scanResult?.ocrText?.trim()))
     );
+
+    // Derive 2-Step Verification metadata (uses backend/fusion verificationSteps, with safe fallback)
+    const derivedVerificationSteps = (() => {
+        if (scanResult?.verificationSteps) return scanResult.verificationSteps;
+        const flagged = (scanResult?.flaggedIngredients || []).filter((f) => {
+            const st = (f?.status || '').toLowerCase().trim();
+            return !['halal', 'safe', 'compliant', 'verified', 'approved'].includes(st);
+        });
+        const hasHaram = flagged.some((f) => {
+            const st = (f?.status || '').toLowerCase();
+            return st.includes('haram') || st.includes('prohibit');
+        });
+        const hasDoubtful = flagged.length > 0 && !hasHaram;
+
+        const logoStep = hasInvalidSeal
+            ? { status: 'failed', title: '1. Halal Logo Verification', label: 'Failed Authenticity Check', detail: authData?.label || 'Unaccredited / Suspected Fake Logo' }
+            : hasVerifiedSeal
+            ? { status: 'passed', title: '1. Halal Logo Verification', label: 'Accredited Logo Confirmed', detail: scanResult?.logoBody || 'Recognized Seal' }
+            : hasAmbiguousSeal
+            ? { status: 'warning', title: '1. Halal Logo Verification', label: 'Needs Clearer Logo Photo', detail: 'Move closer so the certifier name is sharp.' }
+            : { status: 'pending', title: '1. Halal Logo Verification', label: 'Not Scanned Yet', detail: 'Scan the Halal logo on the package.' };
+
+        const ingrStep = hasHaram
+            ? { status: 'failed', title: '2. Ingredient Info Verification', label: 'Prohibited Ingredient Found', detail: 'Contains Haram ingredient(s).' }
+            : hasDoubtful
+            ? { status: 'warning', title: '2. Ingredient Info Verification', label: 'Doubtful Ingredient Found', detail: 'Needs source verification.' }
+            : hasReadableIngredients
+            ? { status: 'passed', title: '2. Ingredient Info Verification', label: 'Ingredients Screened & Clear', detail: 'No prohibited additives found.' }
+            : { status: 'pending', title: '2. Ingredient Info Verification', label: 'Not Scanned Yet', detail: 'Scan the printed ingredient list.' };
+
+        return {
+            logo: logoStep,
+            ingredients: ingrStep,
+            completedCount: Number(logoStep.status !== 'pending') + Number(ingrStep.status !== 'pending'),
+            bothVerified: logoStep.status === 'passed' && ingrStep.status === 'passed',
+        };
+    })();
+
+    const stepBadgeClasses = (status) => {
+        if (status === 'passed') return 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200';
+        if (status === 'failed') return 'bg-red-950/60 border-red-500/45 text-red-200';
+        if (status === 'warning') return 'bg-amber-950/60 border-amber-500/45 text-amber-200';
+        return 'bg-slate-900/70 border-slate-700 text-slate-300';
+    };
+
+    const needsLogoStep = derivedVerificationSteps.logo.status === 'pending' || derivedVerificationSteps.logo.status === 'warning';
+    const needsIngredientsStep = derivedVerificationSteps.ingredients.status === 'pending';
+    const showAuthenticityChecks = hasInvalidSeal || showAuthDetails;
 
     return (
         <div className="absolute inset-0 z-40 flex flex-col justify-end lg:static lg:inset-auto lg:z-auto lg:h-full lg:max-h-full">
@@ -251,111 +320,290 @@ export const LabelResultsSheet = ({
                         </div>
                     ) : !isLoading && scanResult ? (
                         <div className="space-y-3">
-                            {/* 1. Certifying Body / Halal Seal Hero Card (Placed #1 ABOVE Halal Status per Mock Defense revision) */}
-                            {showSealHero ? (
-                                <div
-                                    role="button"
-                                    tabIndex={0}
-                                    onClick={() => setSelectedHcbProfile(getHcbProfile(scanResult))}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            setSelectedHcbProfile(getHcbProfile(scanResult));
-                                        }
-                                    }}
-                                    className={`relative overflow-hidden rounded-2xl border p-4 flex items-center gap-3.5 transition cursor-pointer select-none group focus:outline-hidden focus:ring-2 ${
-                                        hasInvalidSeal
-                                            ? 'bg-gradient-to-br from-red-950/70 via-slate-900 to-slate-900 border-red-500/40 hover:border-red-400/70 focus:ring-red-400'
-                                            : hasAmbiguousSeal
-                                            ? 'bg-gradient-to-br from-amber-950/60 via-slate-900 to-slate-900 border-amber-500/40 hover:border-amber-400/70 focus:ring-amber-400'
-                                            : 'bg-gradient-to-br from-emerald-950/50 via-slate-800/90 to-slate-900 border-emerald-500/35 hover:border-emerald-400/60 shadow-lg shadow-emerald-950/20 focus:ring-emerald-400'
-                                    }`}
-                                    aria-label={`View authority details for ${scanResult.logoBody || 'Certifying Body'}`}
-                                >
-                                    {/* Circular Medallion Emblem (Clips rectangular borders into a sleek circular seal) */}
-                                    <div className="relative shrink-0">
-                                        <div
-                                            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 flex items-center justify-center shadow-md ${
-                                                hasInvalidSeal
-                                                    ? 'bg-gradient-to-b from-red-400 to-red-600 ring-4 ring-red-500/15'
-                                                    : hasAmbiguousSeal
-                                                    ? 'bg-gradient-to-b from-amber-400 to-amber-600 ring-4 ring-amber-500/15'
-                                                    : 'bg-gradient-to-b from-emerald-400 to-emerald-600 ring-4 ring-emerald-500/15'
-                                            }`}
-                                        >
-                                            {displayedLogoSrc && !hasInvalidSeal ? (
-                                                <div className="w-full h-full rounded-full overflow-hidden bg-white p-1 flex items-center justify-center">
-                                                    <img
-                                                        src={displayedLogoSrc}
-                                                        alt={scanResult.logoBody || 'Detected Halal Seal'}
-                                                        className="w-full h-full object-contain"
-                                                    />
-                                                </div>
-                                            ) : (
-                                                <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
-                                                    {hasInvalidSeal ? (
-                                                        <ShieldAlert size={28} className="text-red-400" />
-                                                    ) : hasAmbiguousSeal ? (
-                                                        <AlertTriangle size={26} className="text-amber-400" />
-                                                    ) : (
-                                                        <ShieldCheck size={28} className="text-emerald-400" />
-                                                    )}
-                                                </div>
-                                            )}
+                            {/* 0. Two-Factor Verification Tracker (Verification 1: Halal Logo + Verification 2: Ingredient Info) */}
+                            <div className="rounded-2xl border border-slate-700/90 bg-slate-800/75 p-3.5 space-y-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                        <BadgeCheck size={15} className={derivedVerificationSteps.bothVerified ? 'text-emerald-400 shrink-0' : 'text-sky-400 shrink-0'} />
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200 truncate">
+                                            2-Step Halal Verification
+                                        </span>
+                                    </div>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                                        derivedVerificationSteps.bothVerified
+                                            ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
+                                            : derivedVerificationSteps.logo.status === 'failed' || derivedVerificationSteps.ingredients.status === 'failed'
+                                            ? 'bg-red-950/80 border-red-500/40 text-red-300'
+                                            : 'bg-slate-900 border-slate-600 text-slate-300'
+                                    }`}>
+                                        {derivedVerificationSteps.bothVerified
+                                            ? '2/2 Verified'
+                                            : `${derivedVerificationSteps.completedCount}/2 Checked`}
+                                    </span>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2">
+                                    {/* Check 1: Halal Logo */}
+                                    <div className={`rounded-xl border p-2.5 space-y-1 ${stepBadgeClasses(derivedVerificationSteps.logo.status)}`}>
+                                        <div className="flex items-center justify-between gap-1">
+                                            <span className="text-[10px] font-bold uppercase tracking-wide opacity-80">
+                                                1. Halal Logo
+                                            </span>
+                                            <StepIcon status={derivedVerificationSteps.logo.status} />
                                         </div>
-                                        <div
-                                            className={`absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-900 ${
-                                                hasInvalidSeal
-                                                    ? 'bg-red-500 text-white'
-                                                    : hasAmbiguousSeal
-                                                    ? 'bg-amber-500 text-slate-950'
-                                                    : 'bg-emerald-500 text-slate-950'
-                                            }`}
-                                        >
-                                            {hasInvalidSeal ? <ShieldAlert size={11} /> : hasAmbiguousSeal ? <AlertTriangle size={11} /> : <CheckCircle2 size={12} strokeWidth={3} />}
-                                        </div>
+                                        <p className="text-[11px] font-bold leading-snug">
+                                            {derivedVerificationSteps.logo.label}
+                                        </p>
                                     </div>
 
-                                    {/* Authority Details */}
-                                    <div className="min-w-0 flex-1 space-y-1">
+                                    {/* Check 2: Ingredient Info */}
+                                    <div className={`rounded-xl border p-2.5 space-y-1 ${stepBadgeClasses(derivedVerificationSteps.ingredients.status)}`}>
                                         <div className="flex items-center justify-between gap-1">
-                                            <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block truncate">
-                                                {hasInvalidSeal ? 'Unrecognized Mark' : hasAmbiguousSeal ? 'Unconfirmed Seal' : 'Detected Seal'}
+                                            <span className="text-[10px] font-bold uppercase tracking-wide opacity-80">
+                                                2. Ingredients
                                             </span>
-                                            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 transition shrink-0">
-                                                <span>View Profile</span>
-                                                <ChevronRight size={11} className="transition group-hover:translate-x-0.5" />
-                                            </span>
+                                            <StepIcon status={derivedVerificationSteps.ingredients.status} />
                                         </div>
-                                        <strong className="text-white font-bold text-sm sm:text-base leading-snug block break-words group-hover:text-emerald-200 transition">
-                                            {hasInvalidSeal
-                                                ? 'Unrecognized Halal Logo'
-                                                : formatCertifierHeading(scanResult.logoBody).name}
-                                        </strong>
-                                        {scanResult.logoConfidence > 0 && (
-                                            <div className="pt-0.5">
+                                        <p className="text-[11px] font-bold leading-snug">
+                                            {derivedVerificationSteps.ingredients.label}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Guided Next-Step CTA when only 1 of 2 checks is complete (and no Haram verdict yet) */}
+                                {onScanSecondary && scanResult.verdict !== 'Red' && (needsIngredientsStep || needsLogoStep) && (
+                                    <div className="flex flex-wrap gap-2 pt-0.5">
+                                        {needsIngredientsStep && (
+                                            <button
+                                                type="button"
+                                                onClick={() => onScanSecondary('ingredients')}
+                                                className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
+                                            >
+                                                <Camera size={14} />
+                                                <span>Step 2: Scan Ingredient List</span>
+                                            </button>
+                                        )}
+                                        {needsLogoStep && !needsIngredientsStep && (
+                                            <button
+                                                type="button"
+                                                onClick={() => onScanSecondary('logo')}
+                                                className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
+                                            >
+                                                <Camera size={14} />
+                                                <span>{derivedVerificationSteps.logo.status === 'warning' ? 'Retake Clearer Halal Logo' : 'Step 2: Scan Halal Logo'}</span>
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* 1. Certifying Body / Logo Authenticity Hero Card */}
+                            {showSealHero ? (
+                                <div
+                                    className={`relative overflow-hidden rounded-2xl border p-4 space-y-3 transition ${
+                                        hasInvalidSeal
+                                            ? 'bg-gradient-to-br from-red-950/75 via-slate-900 to-slate-900 border-red-500/50'
+                                            : hasAmbiguousSeal
+                                            ? 'bg-gradient-to-br from-amber-950/60 via-slate-900 to-slate-900 border-amber-500/45'
+                                            : 'bg-gradient-to-br from-emerald-950/50 via-slate-800/90 to-slate-900 border-emerald-500/40 shadow-lg shadow-emerald-950/20'
+                                    }`}
+                                >
+                                    <div
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => setSelectedHcbProfile(getHcbProfile(scanResult))}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedHcbProfile(getHcbProfile(scanResult));
+                                            }
+                                        }}
+                                        className="flex items-center gap-3.5 cursor-pointer select-none group focus:outline-hidden"
+                                        aria-label={`View authority details for ${scanResult.logoBody || 'Certifying Body'}`}
+                                    >
+                                        {/* Circular Medallion Emblem */}
+                                        <div className="relative shrink-0">
+                                            <div
+                                                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 flex items-center justify-center shadow-md ${
+                                                    hasInvalidSeal
+                                                        ? 'bg-gradient-to-b from-red-400 to-red-600 ring-4 ring-red-500/20'
+                                                        : hasAmbiguousSeal
+                                                        ? 'bg-gradient-to-b from-amber-400 to-amber-600 ring-4 ring-amber-500/15'
+                                                        : 'bg-gradient-to-b from-emerald-400 to-emerald-600 ring-4 ring-emerald-500/15'
+                                                }`}
+                                            >
+                                                {displayedLogoSrc && !hasInvalidSeal ? (
+                                                    <div className="w-full h-full rounded-full overflow-hidden bg-white p-1 flex items-center justify-center">
+                                                        <img
+                                                            src={displayedLogoSrc}
+                                                            alt={scanResult.logoBody || 'Detected Halal Seal'}
+                                                            className="w-full h-full object-contain"
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
+                                                        {hasInvalidSeal ? (
+                                                            <ShieldAlert size={28} className="text-red-400" />
+                                                        ) : hasAmbiguousSeal ? (
+                                                            <AlertTriangle size={26} className="text-amber-400" />
+                                                        ) : (
+                                                            <ShieldCheck size={28} className="text-emerald-400" />
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div
+                                                className={`absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-900 ${
+                                                    hasInvalidSeal
+                                                        ? 'bg-red-500 text-white'
+                                                        : hasAmbiguousSeal
+                                                        ? 'bg-amber-500 text-slate-950'
+                                                        : 'bg-emerald-500 text-slate-950'
+                                                }`}
+                                            >
+                                                {hasInvalidSeal ? <ShieldAlert size={11} /> : hasAmbiguousSeal ? <AlertTriangle size={11} /> : <CheckCircle2 size={12} strokeWidth={3} />}
+                                            </div>
+                                        </div>
+
+                                        {/* Authority Details */}
+                                        <div className="min-w-0 flex-1 space-y-1">
+                                            <div className="flex items-center justify-between gap-1">
+                                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block truncate">
+                                                    {isFraudulentContradiction
+                                                        ? 'Fraudulent Halal Claim Alert'
+                                                        : hasInvalidSeal
+                                                        ? 'Logo Authenticity Failed'
+                                                        : hasAmbiguousSeal
+                                                        ? 'Unconfirmed Seal'
+                                                        : 'Logo Authenticity Verified'}
+                                                </span>
+                                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 transition shrink-0">
+                                                    <span>View Profile</span>
+                                                    <ChevronRight size={11} className="transition group-hover:translate-x-0.5" />
+                                                </span>
+                                            </div>
+                                            <strong className="text-white font-bold text-sm sm:text-base leading-snug block break-words group-hover:text-emerald-200 transition">
+                                                {isFraudulentContradiction
+                                                    ? 'Misleading / Fraudulent Halal Claim'
+                                                    : hasInvalidSeal
+                                                    ? 'Non-Accredited / Suspected Fake Logo'
+                                                    : formatCertifierHeading(scanResult.logoBody).name}
+                                            </strong>
+                                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                                                 <span
                                                     className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
                                                         hasInvalidSeal
-                                                            ? 'text-red-200 bg-red-900/60 border-red-500/40'
+                                                            ? 'text-red-200 bg-red-900/70 border-red-500/50'
                                                             : hasAmbiguousSeal
                                                             ? 'text-amber-200 bg-amber-900/50 border-amber-500/40'
                                                             : 'text-emerald-300 bg-emerald-950/80 border-emerald-500/35'
                                                     }`}
                                                 >
-                                                    {hasInvalidSeal ? (
-                                                        <span>Unrecognized Logo</span>
+                                                    {isFraudulentContradiction ? (
+                                                        <span>Contradicts Haram Ingredients</span>
+                                                    ) : hasInvalidSeal ? (
+                                                        <span>Not NCMF-Accredited / Suspected Fake</span>
                                                     ) : hasAmbiguousSeal ? (
                                                         <span>Halal Logo · Certifier Unclear</span>
                                                     ) : formatCertifierHeading(scanResult.logoBody).isForeign ? (
-                                                        <span>Recognized Foreign Seal</span>
+                                                        <span>Authentic · Recognized Foreign HCB</span>
                                                     ) : (
-                                                        <span>Recognized Seal</span>
+                                                        <span>Authentic · NCMF-Accredited HCB</span>
                                                     )}
                                                 </span>
+                                                {scanResult.logoConfidence > 0 && (
+                                                    <span className="text-[10px] font-mono text-slate-400">
+                                                        {Number(scanResult.logoConfidence).toFixed(1)}%
+                                                    </span>
+                                                )}
                                             </div>
-                                        )}
+                                        </div>
                                     </div>
+
+                                    {/* Side-by-Side Visual Comparison (Scanned Seal Crop vs Official Accredited Reference) */}
+                                    {scannedLogoCropSrc && (
+                                        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
+                                            <div className="rounded-xl bg-slate-950/70 border border-slate-700/80 p-2 flex flex-col items-center gap-1.5 text-center">
+                                                <span className="text-[9px] uppercase font-bold tracking-wider text-slate-400">
+                                                    Scanned Seal
+                                                </span>
+                                                <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-900 border border-slate-700 flex items-center justify-center">
+                                                    <img
+                                                        src={scannedLogoCropSrc}
+                                                        alt="Cropped scanned Halal seal"
+                                                        className="w-full h-full object-contain"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="rounded-xl bg-slate-950/70 border border-slate-700/80 p-2 flex flex-col items-center gap-1.5 text-center">
+                                                <span className="text-[9px] uppercase font-bold tracking-wider text-slate-400">
+                                                    {hasInvalidSeal ? 'Accreditation Match' : 'Official Reference'}
+                                                </span>
+                                                <div className={`w-16 h-16 rounded-lg overflow-hidden border flex items-center justify-center ${
+                                                    hasInvalidSeal
+                                                        ? 'bg-red-950/50 border-red-500/40'
+                                                        : 'bg-white border-emerald-500/40 p-1'
+                                                }`}>
+                                                    {!hasInvalidSeal && displayedLogoSrc ? (
+                                                        <img
+                                                            src={displayedLogoSrc}
+                                                            alt="Official accredited reference seal"
+                                                            className="w-full h-full object-contain"
+                                                        />
+                                                    ) : (
+                                                        <div className="flex flex-col items-center justify-center text-red-400 px-1">
+                                                            <ShieldAlert size={22} />
+                                                            <span className="text-[8px] font-bold uppercase mt-0.5 leading-tight">No Match</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Authenticity Reason & Toggleable 4-Point Breakdown */}
+                                    {(authData?.reason || scanResult.authenticityReason) && (
+                                        <div className="pt-1.5 border-t border-white/10 space-y-2">
+                                            <p className={`text-[11px] leading-relaxed ${hasInvalidSeal ? 'text-red-200' : 'text-slate-300'}`}>
+                                                {authData?.reason || scanResult.authenticityReason}
+                                            </p>
+
+                                            {Array.isArray(authData?.checks) && authData.checks.length > 0 && (
+                                                <div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowAuthDetails((prev) => !prev)}
+                                                        className="text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+                                                    >
+                                                        <span>{showAuthenticityChecks ? 'Hide' : 'View'} 4-Point Authenticity Checks</span>
+                                                        <ChevronDown size={13} className={`transition-transform ${showAuthenticityChecks ? 'rotate-180' : ''}`} />
+                                                    </button>
+                                                    {showAuthenticityChecks && (
+                                                        <div className="mt-2 space-y-1.5">
+                                                            {authData.checks.map((chk, i) => (
+                                                                <div
+                                                                    key={i}
+                                                                    className="flex items-start gap-2 rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 text-[11px]"
+                                                                >
+                                                                    {chk.passed === true ? (
+                                                                        <CheckCircle2 size={13} className="text-emerald-400 shrink-0 mt-0.5" />
+                                                                    ) : chk.passed === false ? (
+                                                                        <XCircle size={13} className="text-red-400 shrink-0 mt-0.5" />
+                                                                    ) : (
+                                                                        <Clock size={13} className="text-slate-400 shrink-0 mt-0.5" />
+                                                                    )}
+                                                                    <div className="min-w-0">
+                                                                        <span className="font-bold text-slate-200 block">{chk.name}</span>
+                                                                        <span className="text-slate-400 leading-snug">{chk.detail}</span>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="rounded-2xl border border-slate-700/80 bg-slate-800/70 p-3.5 flex items-center justify-between gap-3">

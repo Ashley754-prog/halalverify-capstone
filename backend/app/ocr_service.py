@@ -336,16 +336,127 @@ def extract_seal_crop_with_gemini(crop_image: Image.Image) -> str:
     return ""
 
 
+def inspect_seal_authenticity_with_gemini(crop_image: Image.Image, yolo_label: str = "") -> dict:
+    """
+    Performs a structured visual authenticity inspection on a cropped Halal logo/seal using Gemini Vision.
+    Distinguishes:
+      - ACCREDITED: Matches an official NCMF-accredited Philippine HCB or recognized foreign HCB
+        (IDCP, HDIP, MMHCB, BUSC, BPCC, HICCIP, MinHA, PUCOI, AHIP, PRIME, FIQHI, MASLAHA,
+         PHILCOSED, NCMF, Philippine National Halal Seal, UCZP, JAKIM, BPJPH/MUI, MUIS, CICOT).
+      - NON_ACCREDITED_OR_FAKE: Generic 'HALAL' clip-art/stamp without any recognized certifying body,
+        self-printed '100% Halal' badge, misspelled English/Arabic ('حلال') text, altered/tampered/fake seal,
+        or an unrecognized/unaccredited organization.
+      - UNREADABLE: Seal is genuinely too blurry, tiny, or glared to determine authenticity.
+      - NO_SEAL: The crop does not contain a Halal seal or logo.
+    """
+    default_res = {
+        "available": False,
+        "verdict": "UNREADABLE",
+        "hcb_text": "",
+        "reason": "",
+    }
+    if not _get_gemini_api_keys() or crop_image is None:
+        return default_res
+
+    try:
+        import json
+
+        if crop_image.mode in ("RGBA", "LA") or (crop_image.mode == "P" and "transparency" in crop_image.info):
+            rgba = crop_image.convert("RGBA")
+            bg = Image.new("RGB", rgba.size, (255, 255, 255))
+            bg.paste(rgba, mask=rgba.split()[3])
+            crop_rgb = bg
+        else:
+            crop_rgb = crop_image.convert("RGB")
+        w, h = crop_rgb.size
+        if min(w, h) < 12:
+            return default_res
+
+        longest = max(w, h)
+        target_side = 512
+        if longest < target_side:
+            scale = target_side / float(longest)
+            crop_rgb = crop_rgb.resize(
+                (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+                Image.Resampling.LANCZOS,
+            )
+        elif longest > 768:
+            scale = 768 / float(longest)
+            crop_rgb = crop_rgb.resize(
+                (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+                Image.Resampling.BILINEAR,
+            )
+
+        buf = BytesIO()
+        crop_rgb.save(buf, format="JPEG", quality=92)
+        raw_b64 = base64.b64encode(buf.getvalue()).decode()
+
+        hint = f" (Detector candidate: {yolo_label})" if yolo_label else ""
+        prompt = (
+            "You are a Halal certification seal auditor for the Philippines (NCMF / DTI standards)."
+            f"{hint}\n"
+            "Inspect this cropped logo image carefully and classify its authenticity into ONE of:\n"
+            "- ACCREDITED: Official seal of an NCMF-accredited Philippine HCB (IDCP, HDIP, MMHCB, BUSC, BPCC, "
+            "HICCIP, MinHA, PUCOI, AHIP, PRIME, FIQHI, MASLAHA, PHILCOSED, NCMF, Philippine National Halal Seal, UCZP) "
+            "or recognized foreign HCB (Malaysia JAKIM, Indonesia BPJPH/MUI, Singapore MUIS, Thailand CICOT).\n"
+            "- NON_ACCREDITED_OR_FAKE: Generic 'HALAL' stamp/clip-art/crescent/ribbon with NO certifying body name, "
+            "self-made/unofficial '100% Halal' badge, misspelled or garbled Arabic ('حلال') or English letters, "
+            "obviously altered/counterfeit seal, or an unaccredited/unknown certifier.\n"
+            "- UNREADABLE: Clearly a Halal seal but too blurry, tiny, or low-resolution to read or verify.\n"
+            "- NO_SEAL: Not a Halal logo or seal at all.\n\n"
+            "Reply ONLY with valid JSON (no markdown fences): "
+            '{"verdict":"ACCREDITED|NON_ACCREDITED_OR_FAKE|UNREADABLE|NO_SEAL",'
+            '"hcb_text":"exact visible text/acronym inside seal or empty string",'
+            '"reason":"1 concise sentence explaining why it is accredited, non-accredited/fake, or unreadable"}'
+        )
+
+        ok, ans, model_name = _call_gemini_vision(
+            prompt=prompt,
+            raw_b64=raw_b64,
+            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            max_output_tokens=180,
+            timeout=9,
+            log_prefix="Gemini seal authenticity",
+        )
+        if not ok or not ans:
+            return default_res
+
+        cleaned = ans.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE | re.DOTALL).strip()
+        start_idx = cleaned.find("{")
+        end_idx = cleaned.rfind("}")
+        if start_idx != -1 and end_idx > start_idx:
+            cleaned = cleaned[start_idx:end_idx + 1]
+
+        parsed = json.loads(cleaned)
+        verdict = str(parsed.get("verdict") or "UNREADABLE").strip().upper()
+        if verdict not in ("ACCREDITED", "NON_ACCREDITED_OR_FAKE", "UNREADABLE", "NO_SEAL"):
+            verdict = "UNREADABLE"
+        hcb_text = sanitize_ocr_text(str(parsed.get("hcb_text") or ""))
+        reason = sanitize_ocr_text(str(parsed.get("reason") or ""))
+        logger.info(f"Gemini seal authenticity ({model_name}): verdict={verdict} | hcb='{hcb_text[:50]}'")
+        return {
+            "available": True,
+            "verdict": verdict,
+            "hcb_text": hcb_text,
+            "reason": reason,
+        }
+    except Exception as err:
+        logger.debug(f"Gemini seal authenticity inspection skipped: {err}")
+        return default_res
+
+
 def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
     """
-    Focused visual fallback when YOLOv8 misses a small, low-contrast, translucent, or monochrome
-    Halal seal (e.g., brown-ink HDIP printed on clear plastic over crackers) while full-label OCR
-    detected the word 'HALAL' or Arabic 'حلال'. Returns:
-      {"has_visual_seal": bool, "seal_text": str}
+    Focused visual fallback when YOLOv8 misses a small, low-contrast, translucent, monochrome,
+    or generic/non-accredited Halal seal while full-label OCR detected 'HALAL' or Arabic 'حلال'.
+    Returns:
+      {"has_visual_seal": bool, "seal_text": str, "is_non_accredited": bool, "reason": str}
     Never guesses an HCB acronym that is not visibly printed.
     """
     if not _get_gemini_api_keys() or not image_base64:
-        return {"has_visual_seal": False, "seal_text": ""}
+        return {"has_visual_seal": False, "seal_text": "", "is_non_accredited": False, "reason": ""}
 
     try:
         pil_img = safe_load_pil_image(image_base64)
@@ -361,32 +472,50 @@ def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
 
         ok, ans, model_name = _call_gemini_vision(
             prompt=(
-                "Inspect this product packaging specifically for a printed Halal certification "
-                "emblem, stamp, or circular seal (even if small, monochrome, or printed on clear plastic). "
-                "1) If there is NO visual Halal logo/emblem (only plain text or no logo), reply exactly: NO_SEAL\n"
-                "2) If there IS a visual Halal logo/emblem, transcribe ONLY the exact letters, acronym, "
-                "or organization name visibly printed inside, around the rim, or on the ribbon of that seal. "
-                "Do NOT guess or invent an acronym if unreadable; if it is clearly a visual Halal emblem "
-                "but the certifier letters are unreadable, reply exactly: GENERIC_HALAL_SEAL"
+                "Inspect this product packaging specifically for a printed Halal logo, emblem, stamp, "
+                "or circular seal (even if small, monochrome, or generic clip-art).\n"
+                "1) If there is NO visual Halal logo/emblem (only plain paragraph text or no logo), reply exactly: NO_SEAL\n"
+                "2) If there IS a visual Halal logo/emblem AND it is clearly a generic, clip-art, self-made, "
+                "misspelled, or unofficial 'HALAL' badge with NO certifying body name printed on it, reply: "
+                "NON_ACCREDITED_SEAL: <short 1-sentence reason>\n"
+                "3) If there IS a visual Halal seal with an organization/certifying body name or acronym printed "
+                "inside/around the rim, reply ONLY with the exact visible letters/acronym/organization name.\n"
+                "4) If it looks like an official HCB seal but the rim letters are too blurry to read, reply exactly: GENERIC_HALAL_SEAL"
             ),
             raw_b64=raw_b64,
             models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
-            max_output_tokens=120,
+            max_output_tokens=140,
             timeout=8,
             log_prefix="Gemini visual seal fallback",
         )
         if ok:
             up = ans.upper().strip(" .!?:;\"'")
             if not ans or up == "NO_SEAL" or up.startswith("NO_SEAL"):
-                return {"has_visual_seal": False, "seal_text": ""}
+                return {"has_visual_seal": False, "seal_text": "", "is_non_accredited": False, "reason": ""}
+            if up.startswith("NON_ACCREDITED_SEAL"):
+                reason_part = ans.split(":", 1)[1].strip() if ":" in ans else (
+                    "Generic or unofficial Halal mark without an accredited certifying body."
+                )
+                logger.info(f"Gemini visual seal fallback flagged non-accredited seal ({model_name}): {reason_part[:80]}")
+                return {
+                    "has_visual_seal": True,
+                    "seal_text": "",
+                    "is_non_accredited": True,
+                    "reason": sanitize_ocr_text(reason_part),
+                }
             if up == "GENERIC_HALAL_SEAL" or up.startswith("GENERIC_HALAL_SEAL"):
-                return {"has_visual_seal": True, "seal_text": ""}
+                return {"has_visual_seal": True, "seal_text": "", "is_non_accredited": False, "reason": ""}
             logger.info(f"Gemini visual seal fallback succeeded with {model_name}: {ans[:80]}")
-            return {"has_visual_seal": True, "seal_text": sanitize_ocr_text(ans)}
+            return {
+                "has_visual_seal": True,
+                "seal_text": sanitize_ocr_text(ans),
+                "is_non_accredited": False,
+                "reason": "",
+            }
     except Exception as err:
         logger.debug(f"Gemini visual seal fallback general error: {err}")
 
-    return {"has_visual_seal": False, "seal_text": ""}
+    return {"has_visual_seal": False, "seal_text": "", "is_non_accredited": False, "reason": ""}
 
 
 def _extract_text_with_gemini_status(image_base64: str) -> tuple[bool, str]:

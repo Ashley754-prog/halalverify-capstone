@@ -1006,23 +1006,30 @@ def _match_explicit_hcb_in_text(
 
 def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracted_text: str) -> None:
     """
-    When YOLOv8 visually localizes a Halal seal on full packaging, but neither local RapidOCR
-    nor full-label Gemini OCR captured an explicit HCB acronym (common for small 1 cm regional
-    seals such as PRIME, PUCOI, HDIP, BUSC, FIQHI, MASLAHA), crops the exact bounding box at
-    full source resolution and runs a focused zero-hallucination Gemini seal-crop read.
+    Stage 3B: High-Resolution Seal Authenticity & Crop OCR Inspection.
+    1. When YOLOv8 detects a visual seal (accredited candidate OR Invalid_Logo), crops the exact
+       bounding box at full resolution and inspects both printed HCB text and visual authenticity
+       (catching generic clip-art/fake/non-accredited marks while disambiguating small regional seals).
+    2. When YOLOv8 misses a small, monochrome, or generic Halal emblem while OCR detected 'HALAL'
+       or Arabic 'حلال', runs a focused full-frame visual seal check to classify it as an accredited
+       seal or a non-accredited/fake mark.
     """
-    if not logo_result or logo_result.get("isInvalidLogo"):
+    if not logo_result:
         return
 
     existing_crop = str(logo_result.get("cropOcrText") or "").strip()
-    if _match_explicit_hcb_in_text(existing_crop, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True):
-        return
-    if _match_explicit_hcb_in_text(extracted_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=False):
-        return
+    has_explicit_crop_hcb = bool(
+        _match_explicit_hcb_in_text(existing_crop, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True)
+    )
+    has_explicit_label_hcb = bool(
+        _match_explicit_hcb_in_text(extracted_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=False)
+    )
 
-    # Case B: YOLOv8 missed a small, monochrome, or translucent-plastic seal (e.g. brown-ink HDIP
-    # over crackers), while full-label OCR saw 'HALAL' or Arabic 'حلال' -> run focused Gemini seal check
+    # Case B: YOLOv8 missed a small, monochrome, translucent-plastic, or generic clip-art seal
+    # while full-label OCR saw 'HALAL' or Arabic 'حلال' -> run focused Gemini seal check
     if not logo_result.get("logoDetected"):
+        if has_explicit_crop_hcb or has_explicit_label_hcb:
+            return
         upper_ext = (extracted_text or "").upper()
         has_halal_hint = bool(
             any(w in upper_ext for w in ("HALAL", "SALAL", "AALAL"))
@@ -1036,6 +1043,30 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
 
             seal_probe = detect_seal_hcb_with_gemini(image_base64)
             if seal_probe.get("has_visual_seal"):
+                if seal_probe.get("is_non_accredited"):
+                    logo_result["logoDetected"] = True
+                    logo_result["isInvalidLogo"] = True
+                    logo_result["isAmbiguousHcb"] = False
+                    logo_result["logoConfidence"] = 84.0
+                    logo_result["logoBody"] = "Non-Accredited / Suspected Fake Halal Logo"
+                    logo_result["authenticityVerdict"] = "NON_ACCREDITED_OR_FAKE"
+                    logo_result["authenticityReason"] = seal_probe.get("reason") or (
+                        "Detected Halal mark appears generic or unofficial with no NCMF-accredited or recognized foreign certifying body."
+                    )
+                    logo_result["detectedLogos"] = [
+                        {
+                            "label": "Non-Accredited / Suspected Fake Halal Logo",
+                            "confidence": 84.0,
+                            "is_invalid": True,
+                            "class_name": "Invalid_Logo",
+                            "class_id": 18,
+                            "box": [0, 0, 0, 0],
+                            "norm_box": [0.25, 0.25, 0.75, 0.75],
+                            "crop_ocr_text": "",
+                        }
+                    ]
+                    return
+
                 seal_txt = str(seal_probe.get("seal_text") or "").strip()
                 if seal_txt:
                     logo_result["cropOcrText"] = f"{existing_crop} {seal_txt}".strip() if existing_crop else seal_txt
@@ -1050,6 +1081,18 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
             logger.debug(f"Gemini visual seal fallback skipped: {err}")
         return
 
+    # Case A: YOLOv8 localized a seal bounding box
+    is_yolo_invalid = bool(logo_result.get("isInvalidLogo"))
+    visual_conf = float(logo_result.get("logoConfidence", 0.0) or 0.0)
+
+    # Skip extra cloud call only when high-confidence accredited seal ALREADY has explicit HCB OCR text
+    if not is_yolo_invalid and visual_conf >= 82.0 and (has_explicit_crop_hcb or has_explicit_label_hcb):
+        logo_result["authenticityVerdict"] = "ACCREDITED"
+        logo_result["authenticityReason"] = (
+            "Visual seal geometry and printed certifying body text match an accredited Halal certification authority."
+        )
+        return
+
     detected_logos = logo_result.get("detectedLogos") or []
     if not detected_logos:
         return
@@ -1058,7 +1101,11 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
         return
 
     try:
-        from app.ocr_service import safe_load_pil_image, extract_seal_crop_with_gemini
+        from app.ocr_service import (
+            safe_load_pil_image,
+            inspect_seal_authenticity_with_gemini,
+            extract_seal_crop_with_gemini,
+        )
 
         img = safe_load_pil_image(image_base64)
         orig_w, orig_h = img.size
@@ -1076,11 +1123,63 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
             return
 
         roi_crop = img.crop((cx1, cy1, cx2, cy2))
-        gemini_crop_text = extract_seal_crop_with_gemini(roi_crop)
-        if gemini_crop_text:
-            merged_crop = f"{existing_crop} {gemini_crop_text}".strip() if existing_crop else gemini_crop_text
-            logo_result["cropOcrText"] = merged_crop
-            detected_logos[0]["crop_ocr_text"] = merged_crop
+        auth_check = inspect_seal_authenticity_with_gemini(
+            roi_crop,
+            yolo_label=str(logo_result.get("visualCandidate") or logo_result.get("logoBody") or ""),
+        )
+
+        if auth_check.get("available"):
+            verdict = auth_check.get("verdict")
+            hcb_text = str(auth_check.get("hcb_text") or "").strip()
+            reason = str(auth_check.get("reason") or "").strip()
+
+            if hcb_text:
+                merged_crop = f"{existing_crop} {hcb_text}".strip() if existing_crop else hcb_text
+                logo_result["cropOcrText"] = merged_crop
+                detected_logos[0]["crop_ocr_text"] = merged_crop
+
+            logo_result["authenticityVerdict"] = verdict
+            if reason:
+                logo_result["authenticityReason"] = reason
+
+            # If YOLO marked Invalid_Logo with borderline confidence (<72%) AND Gemini clearly reads an explicit accredited HCB, rescue it
+            if is_yolo_invalid:
+                rescued_match = _match_explicit_hcb_in_text(
+                    hcb_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True
+                )
+                if verdict == "ACCREDITED" and rescued_match and visual_conf < 72.0:
+                    logo_result["isInvalidLogo"] = False
+                    logo_result["isAmbiguousHcb"] = False
+                    detected_logos[0]["is_invalid"] = False
+                else:
+                    if not logo_result.get("authenticityReason"):
+                        logo_result["authenticityReason"] = (
+                            "Seal does not match any NCMF-accredited Philippine HCB or recognized foreign certifying body."
+                        )
+                return
+
+            # If YOLO did NOT flag Invalid_Logo, but Gemini confirms the crop is a generic/fake/non-accredited mark
+            # and no explicit accredited HCB acronym was read on the seal or label -> flag as non-accredited/fake!
+            if verdict == "NON_ACCREDITED_OR_FAKE" and not has_explicit_crop_hcb and not has_explicit_label_hcb:
+                explicit_in_new = _match_explicit_hcb_in_text(
+                    hcb_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True
+                )
+                if not explicit_in_new:
+                    logo_result["isInvalidLogo"] = True
+                    logo_result["isAmbiguousHcb"] = False
+                    logo_result["logoBody"] = "Non-Accredited / Suspected Fake Halal Logo"
+                    detected_logos[0]["is_invalid"] = True
+                    detected_logos[0]["class_name"] = "Invalid_Logo"
+                    detected_logos[0]["label"] = "Non-Accredited / Suspected Fake Halal Logo"
+            return
+
+        # Fallback if JSON authenticity check unavailable: run basic seal-crop OCR
+        if not is_yolo_invalid:
+            gemini_crop_text = extract_seal_crop_with_gemini(roi_crop)
+            if gemini_crop_text:
+                merged_crop = f"{existing_crop} {gemini_crop_text}".strip() if existing_crop else gemini_crop_text
+                logo_result["cropOcrText"] = merged_crop
+                detected_logos[0]["crop_ocr_text"] = merged_crop
     except Exception as err:
         logger.debug(f"Gemini seal-crop enrichment skipped: {err}")
 
@@ -1381,6 +1480,215 @@ def fuse_logo_and_ocr_evidence(logo_result: dict, extracted_text: str) -> dict:
     return logo_result
 
 
+def build_logo_authenticity_and_steps(
+    flagged_items,
+    logo_result: dict,
+    section_info: dict,
+    matched_product: dict = None,
+) -> tuple[dict, dict]:
+    """
+    Constructs:
+    1. `logoAuthenticity`: structured multi-layer authenticity breakdown distinguishing
+       Accredited vs. Non-Accredited/Fake vs. Fraudulent Contradiction vs. Unclear vs. No Logo.
+    2. `verificationSteps`: explicit 2-Factor Verification status tracker
+       (1) Halal Logo Verification + (2) Ingredient Information Verification.
+    """
+    logo_detected = bool(logo_result.get("logoDetected", False))
+    is_invalid_logo = bool(logo_result.get("isInvalidLogo", False))
+    is_ambiguous_hcb = bool(logo_result.get("isAmbiguousHcb", False))
+    seal_status = logo_result.get("sealStatus", "NO_SEAL_DETECTED")
+    logo_body = logo_result.get("logoBody", "No Halal Logo Detected")
+    logo_conf = float(logo_result.get("logoConfidence", 0.0) or 0.0)
+    auth_reason = str(logo_result.get("authenticityReason") or "").strip()
+    ingredient_status = section_info.get("ingredient_status", "MISSING_OR_UNREADABLE")
+    has_readable_ingredients = ingredient_status == "READABLE_PANEL"
+
+    statuses = [str(item.get("status", "")).strip().lower() for item in (flagged_items or [])]
+    haram_count = statuses.count("haram") + statuses.count("prohibited")
+    doubtful_count = (
+        statuses.count("doubtful")
+        + statuses.count("needs review")
+        + statuses.count("needs_review")
+        + statuses.count("syubhah")
+        + statuses.count("mushbooh")
+    )
+    has_invalid_mark = bool(is_invalid_logo or seal_status == "COUNTERFEIT_OR_UNACCREDITED_SEAL")
+
+    # --- 1. Logo Authenticity Assessment ---
+    if (logo_detected or has_invalid_mark) and haram_count > 0:
+        auth_status = "FRAUDULENT_CONTRADICTION"
+        is_authentic = False
+        auth_label = "Suspected Fraudulent / Misleading Halal Claim"
+        reason_text = (
+            f"A Halal mark ({logo_body}) appears on this packaging, but ingredient screening detected "
+            f"{haram_count} strictly prohibited (Haram) ingredient(s). Authentic Halal certification never permits Haram ingredients."
+        )
+    elif has_invalid_mark:
+        auth_status = "NON_ACCREDITED_OR_FAKE"
+        is_authentic = False
+        auth_label = "Non-Accredited / Suspected Fake Logo"
+        reason_text = auth_reason or (
+            "This Halal mark does not match any NCMF-accredited Philippine certifying body (e.g., IDCP, HDIP, MMHCB, BUSC, BPCC) "
+            "or recognized foreign authority (JAKIM, BPJPH/MUI, MUIS, CICOT). It may be generic, unofficial, or counterfeit."
+        )
+    elif logo_detected and not is_ambiguous_hcb:
+        auth_status = "ACCREDITED"
+        is_authentic = True
+        auth_label = "Accredited Halal Logo Verified"
+        reason_text = auth_reason or (
+            f"Matched official accredited certifying body seal: {logo_body} ({logo_conf:.1f}% visual/OCR match)."
+        )
+    elif logo_detected and is_ambiguous_hcb:
+        auth_status = "UNREADABLE_SEAL"
+        is_authentic = None
+        auth_label = "Unclear Seal — Certifier Unconfirmed"
+        reason_text = auth_reason or (
+            "A circular/emblem Halal mark was detected, but the certifying body name on the rim is too blurry or small to confirm accreditation."
+        )
+    else:
+        auth_status = "NO_LOGO"
+        is_authentic = None
+        auth_label = "No Halal Logo Detected"
+        reason_text = (
+            "No accredited Halal certification seal was detected in this photo. Scan the side of the packaging showing the Halal logo."
+        )
+
+    checks = [
+        {
+            "name": "Visual Seal Detection",
+            "passed": True if (logo_detected or has_invalid_mark) else None,
+            "detail": (
+                f"Halal mark localized ({logo_conf:.1f}% confidence)."
+                if (logo_detected or has_invalid_mark)
+                else "No Halal seal localized in current frame."
+            ),
+        },
+        {
+            "name": "Accredited HCB Registry Match",
+            "passed": (
+                False if has_invalid_mark
+                else True if (logo_detected and not is_ambiguous_hcb)
+                else None
+            ),
+            "detail": (
+                "Not found in NCMF Philippine or recognized foreign HCB registry."
+                if has_invalid_mark
+                else f"Recognized authority: {logo_body}."
+                if (logo_detected and not is_ambiguous_hcb)
+                else "Certifying body name could not be confirmed yet."
+            ),
+        },
+        {
+            "name": "Visual Authenticity & Tamper Check",
+            "passed": (
+                False if auth_status in ("NON_ACCREDITED_OR_FAKE", "FRAUDULENT_CONTRADICTION")
+                else True if auth_status == "ACCREDITED"
+                else None
+            ),
+            "detail": reason_text,
+        },
+        {
+            "name": "Logo-Ingredient Consistency",
+            "passed": (
+                False if (haram_count > 0 and (logo_detected or has_invalid_mark))
+                else True if (has_readable_ingredients and haram_count == 0 and logo_detected and not has_invalid_mark)
+                else None
+            ),
+            "detail": (
+                "Contradiction detected: Haram ingredient(s) present alongside a Halal mark."
+                if (haram_count > 0 and (logo_detected or has_invalid_mark))
+                else "Consistent: Accredited logo and clean ingredient declaration agree."
+                if (has_readable_ingredients and haram_count == 0 and logo_detected and not has_invalid_mark)
+                else (
+                    f"Matched catalog record: {matched_product.get('brand', '')} {matched_product.get('name', '')}".strip()
+                    if matched_product and matched_product.get("name")
+                    else "Requires both logo and ingredient panel scans to cross-check consistency."
+                )
+            ),
+        },
+    ]
+
+    logo_authenticity = {
+        "status": auth_status,
+        "isAuthentic": is_authentic,
+        "label": auth_label,
+        "reason": reason_text,
+        "checks": checks,
+        "detectedCropBase64": logo_result.get("logoCropBase64"),
+    }
+
+    # --- 2. Two-Step Verification Tracker ---
+    if auth_status == "ACCREDITED":
+        step1 = {
+            "status": "passed",
+            "title": "1. Halal Logo Verification",
+            "label": "Accredited Logo Confirmed",
+            "detail": logo_body,
+        }
+    elif auth_status in ("NON_ACCREDITED_OR_FAKE", "FRAUDULENT_CONTRADICTION"):
+        step1 = {
+            "status": "failed",
+            "title": "1. Halal Logo Verification",
+            "label": "Failed Authenticity Check",
+            "detail": auth_label,
+        }
+    elif auth_status == "UNREADABLE_SEAL":
+        step1 = {
+            "status": "warning",
+            "title": "1. Halal Logo Verification",
+            "label": "Needs Clearer Logo Photo",
+            "detail": "Move closer so the certifying body name is readable.",
+        }
+    else:
+        step1 = {
+            "status": "pending",
+            "title": "1. Halal Logo Verification",
+            "label": "Not Scanned Yet",
+            "detail": "Scan the Halal seal on the front or side of the package.",
+        }
+
+    if haram_count > 0:
+        step2 = {
+            "status": "failed",
+            "title": "2. Ingredient Info Verification",
+            "label": f"{haram_count} Prohibited Ingredient(s)",
+            "detail": "Contains Haram ingredient(s) — do not consume.",
+        }
+    elif doubtful_count > 0:
+        step2 = {
+            "status": "warning",
+            "title": "2. Ingredient Info Verification",
+            "label": f"{doubtful_count} Doubtful Ingredient(s)",
+            "detail": "Requires source verification before consuming.",
+        }
+    elif has_readable_ingredients:
+        step2 = {
+            "status": "passed",
+            "title": "2. Ingredient Info Verification",
+            "label": "Ingredients Screened & Clear",
+            "detail": "No prohibited or doubtful additives found.",
+        }
+    else:
+        step2 = {
+            "status": "pending",
+            "title": "2. Ingredient Info Verification",
+            "label": "Not Scanned Yet",
+            "detail": "Scan the printed ingredient list to complete verification.",
+        }
+
+    completed_count = int(step1["status"] != "pending") + int(step2["status"] != "pending")
+    both_verified = bool(step1["status"] == "passed" and step2["status"] == "passed")
+
+    verification_steps = {
+        "logo": step1,
+        "ingredients": step2,
+        "completedCount": completed_count,
+        "bothVerified": both_verified,
+    }
+
+    return logo_authenticity, verification_steps
+
+
 def explain_label_verdict(
     flagged_items,
     extracted_text: str,
@@ -1395,10 +1703,9 @@ def explain_label_verdict(
     logo_detected = bool(logo_result.get("logoDetected", False))
     is_invalid_logo = bool(logo_result.get("isInvalidLogo", False))
     is_ambiguous_hcb = bool(logo_result.get("isAmbiguousHcb", False))
-    logo_body = logo_result.get("logoBody", "Unknown Logo")
-    logo_confidence = logo_result.get("logoConfidence", 0.0)
     seal_status = logo_result.get("sealStatus", "NO_SEAL_DETECTED")
     text_halal_claim = bool(logo_result.get("textHalalClaim", False))
+    auth_reason = str(logo_result.get("authenticityReason") or "").strip()
     ingredient_status = section_info.get("ingredient_status", "MISSING_OR_UNREADABLE")
 
     statuses = [str(item.get("status", "")).strip().lower() for item in flagged_items]
@@ -1415,6 +1722,18 @@ def explain_label_verdict(
     # 1. Prohibited Ingredients Detected -> Red (Always Priority #1)
     if haram_count > 0:
         item_label = "1 prohibited ingredient" if haram_count == 1 else f"{haram_count} prohibited ingredients"
+        if logo_detected or has_invalid_mark:
+            return {
+                "verdict": "Red",
+                "riskLevel": "Haram",
+                "analysisSummary": (
+                    f"Contains {item_label} despite showing a Halal mark — suspected misleading or fake Halal claim. Do not consume."
+                ),
+                "recommendations": [
+                    "Avoid consuming this product.",
+                    "Report this product for suspected misleading Halal labeling.",
+                ],
+            }
 
         return {
             "verdict": "Red",
@@ -1425,7 +1744,24 @@ def explain_label_verdict(
             ],
         }
 
-    # 2. Doubtful Ingredients Detected -> Yellow (Never auto-classified as Haram)
+    # 2. Non-Accredited / Suspected Fake Halal Logo Detected -> Red Alert (Never hidden as gray Unverified!)
+    if has_invalid_mark:
+        reason_detail = auth_reason or (
+            "This Halal logo is not recognized as an NCMF-accredited Philippine or recognized foreign certifying body and may be unofficial or counterfeit."
+        )
+        recs = [
+            "Do not rely on this logo alone — verify the product with NCMF or the manufacturer.",
+        ]
+        if ingredient_status != "READABLE_PANEL":
+            recs.append("Tap '+ Scan Ingredients' to also screen the printed ingredient list for Haram additives.")
+        return {
+            "verdict": "Red",
+            "riskLevel": "Non-Accredited / Suspected Fake Logo",
+            "analysisSummary": reason_detail,
+            "recommendations": recs,
+        }
+
+    # 3. Doubtful Ingredients Detected -> Yellow (Never auto-classified as Haram)
     if doubtful_count > 0:
         item_label = "1 ingredient source needs" if doubtful_count == 1 else f"{doubtful_count} ingredient sources need"
 
@@ -1438,17 +1774,14 @@ def explain_label_verdict(
             ],
         }
 
-    # 3. Non-Food / No Readable Label Guard -> Neutral (Gray)
+    # 4. Non-Food / No Readable Label Guard -> Neutral (Gray)
     if (
-        not has_invalid_mark
-        and (
-            not is_food_label_content(extracted_text, flagged_items, logo_detected)
-            or (
-                not logo_detected
-                and not flagged_items
-                and ingredient_status != "READABLE_PANEL"
-                and not text_halal_claim
-            )
+        not is_food_label_content(extracted_text, flagged_items, logo_detected)
+        or (
+            not logo_detected
+            and not flagged_items
+            and ingredient_status != "READABLE_PANEL"
+            and not text_halal_claim
         )
     ):
         return {
@@ -1464,48 +1797,33 @@ def explain_label_verdict(
             ],
         }
 
-    # 4. Recognized Visual Halal Logo + Readable Clean Ingredient Panel -> Green
-    if logo_detected and not has_invalid_mark and ingredient_status == "READABLE_PANEL" and not is_ambiguous_hcb:
+    # 5. BOTH Verification 1 (Accredited Visual Halal Logo) + Verification 2 (Readable Clean Ingredients) -> Green
+    if logo_detected and ingredient_status == "READABLE_PANEL" and not is_ambiguous_hcb:
         return {
             "verdict": "Green",
             "riskLevel": "No Prohibited Additives Found",
-            "analysisSummary": "Logo and ingredient screening both passed.",
+            "analysisSummary": "Both verifications passed: Accredited Halal logo confirmed and ingredient screening found no prohibited additives.",
             "recommendations": [
                 "Always check the packaging expiry date before buying.",
             ],
         }
 
-    # 5. Incomplete / Unverified Scan -> Neutral (Gray)
-    if has_invalid_mark:
-        summary_msg = (
-            "Scan the Halal logo on the package to finish checking."
-            if ingredient_status == "READABLE_PANEL"
-            else "Scan the Halal logo and ingredient list on the package."
-        )
-        return {
-            "verdict": "Neutral",
-            "riskLevel": "Unverified",
-            "analysisSummary": summary_msg,
-            "recommendations": [
-                "Tap '+ Scan Logo' to capture the Halal logo on the packaging.",
-            ],
-        }
-
+    # 6. Incomplete 2-Step Verification -> Neutral (Clearly guides user to complete Step 2)
     if logo_detected and ingredient_status != "READABLE_PANEL":
         return {
             "verdict": "Neutral",
-            "riskLevel": "Unverified",
-            "analysisSummary": "Scan the ingredient list on the package to finish.",
+            "riskLevel": "Step 2 Needed: Scan Ingredients",
+            "analysisSummary": "Verification 1 (Halal Logo) passed. Scan the ingredient list to complete Verification 2 and confirm the food is not Haram.",
             "recommendations": [
-                "Tap '+ Scan Ingredients' to capture the ingredient list on the package.",
+                "Tap 'Step 2: Scan Ingredients' to capture the printed ingredient list.",
             ],
         }
 
     if logo_detected and is_ambiguous_hcb:
         return {
             "verdict": "Neutral",
-            "riskLevel": "Unverified",
-            "analysisSummary": "Move closer and retake a clearer photo of the Halal logo.",
+            "riskLevel": "Unclear Halal Logo",
+            "analysisSummary": "Move closer and retake a sharper photo of the Halal logo so the certifying body name can be authenticated.",
             "recommendations": [
                 "Hold steady and move closer so the certifier name on the logo is sharp.",
             ],
@@ -1514,20 +1832,20 @@ def explain_label_verdict(
     if text_halal_claim and not logo_detected and ingredient_status != "READABLE_PANEL":
         return {
             "verdict": "Neutral",
-            "riskLevel": "Unverified",
-            "analysisSummary": "Generic Halal mark detected without an accredited certifying body name. Scan the ingredient list to screen additives.",
+            "riskLevel": "Unverified Halal Text Claim",
+            "analysisSummary": "Plain 'Halal' text was found without an accredited logo seal. Scan both the official Halal logo and the ingredient list.",
             "recommendations": [
+                "Tap '+ Scan Logo' to capture the official Halal logo on the package.",
                 "Tap '+ Scan Ingredients' to check the printed ingredient list.",
-                "Check if an accredited certifying body (e.g., IDCP, HDIP, NCMF, MMHCB) is printed elsewhere on the package.",
             ],
         }
 
     return {
         "verdict": "Neutral",
-        "riskLevel": "Unverified",
-        "analysisSummary": "Scan the Halal logo on the package to finish checking.",
+        "riskLevel": "Step 2 Needed: Scan Halal Logo",
+        "analysisSummary": "Verification 2 (Ingredients) is clear. Scan the Halal logo on the package to complete Verification 1 and confirm authenticity.",
         "recommendations": [
-            "Tap '+ Scan Logo' to capture the Halal logo on another side of the package.",
+            "Tap 'Step 2: Scan Halal Logo' to capture and authenticate the Halal logo.",
         ],
     }
 
@@ -1588,12 +1906,15 @@ def analyze_label_image(image_base64: str) -> dict:
     flagged_items = match_additives_from_text(extracted_text)
     match_time = round((time.time() - t_match) * 1000, 1)
 
-    # Stage 5: Hierarchical Decision Tree Classification
+    # Stage 5: Hierarchical Decision Tree Classification + Authenticity & 2-Step Verification Metadata
     t_decision = time.time()
     verdict_details = explain_label_verdict(flagged_items, extracted_text, logo_result, section_info)
+    matched_product = find_catalog_product_match(extracted_text.upper() if extracted_text else "")
+    logo_authenticity, verification_steps = build_logo_authenticity_and_steps(
+        flagged_items, logo_result, section_info, matched_product
+    )
     decision_time = round((time.time() - t_decision) * 1000, 1)
     total_latency = round((time.time() - t_start) * 1000, 1)
-    matched_product = find_catalog_product_match(extracted_text.upper() if extracted_text else "")
 
     crop_ocr_note = (
         f" | ROI Crop OCR: '{logo_result.get('cropOcrText')[:60]}'"
@@ -1675,6 +1996,10 @@ def analyze_label_image(image_base64: str) -> dict:
         "sealStatus": logo_result.get("sealStatus", "NO_SEAL_DETECTED"),
         "evidenceSource": logo_result.get("evidenceSource", "none"),
         "cropOcrText": logo_result.get("cropOcrText", ""),
+        "logoCropBase64": logo_result.get("logoCropBase64"),
+        "authenticityReason": logo_result.get("authenticityReason"),
+        "logoAuthenticity": logo_authenticity,
+        "verificationSteps": verification_steps,
         "textHalalClaim": logo_result.get("textHalalClaim", False),
         "textClaimedBody": logo_result.get("textClaimedBody"),
         "ingredientStatus": section_info.get("ingredient_status", "MISSING_OR_UNREADABLE"),
@@ -1720,6 +2045,15 @@ def save_scan_history(mode: str, result: dict, user_id: str = None):
             detected_logo = result.get("certifyingBody")
             extracted_text = result.get("certificateNumber")
 
+        # Strip base64 crop thumbnails before persisting raw_result to Supabase to keep rows compact
+        compact_raw = dict(result) if isinstance(result, dict) else result
+        if isinstance(compact_raw, dict):
+            compact_raw.pop("logoCropBase64", None)
+            if isinstance(compact_raw.get("logoAuthenticity"), dict):
+                compact_auth = dict(compact_raw["logoAuthenticity"])
+                compact_auth.pop("detectedCropBase64", None)
+                compact_raw["logoAuthenticity"] = compact_auth
+
         payload = {
             "mode": mode,
             "image_name": image_name,
@@ -1727,7 +2061,7 @@ def save_scan_history(mode: str, result: dict, user_id: str = None):
             "confidence": confidence,
             "extracted_text": extracted_text,
             "detected_logo": detected_logo,
-            "raw_result": result,
+            "raw_result": compact_raw,
         }
         if user_id:
             payload["user_id"] = str(user_id)

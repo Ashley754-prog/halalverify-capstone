@@ -91,13 +91,21 @@ export const Scanner = ({ onViewChange }) => {
                     const secondaryScanId = result?.scan_id;
                     if (primaryScanId) {
                         merged.scan_id = primaryScanId;
+                        const compactMerged = {
+                            ...merged,
+                            logoCropBase64: undefined,
+                            images: undefined,
+                            logoAuthenticity: merged.logoAuthenticity
+                                ? { ...merged.logoAuthenticity, detectedCropBase64: undefined }
+                                : undefined,
+                        };
                         authFetch(`${API_BASE_URL}/api/v1/scan-history/fusion`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 primary_scan_id: primaryScanId,
                                 secondary_scan_id: secondaryScanId,
-                                merged_result: merged,
+                                merged_result: compactMerged,
                             }),
                         }).catch((err) => {
                             console.warn('Fusion consolidation background sync notice:', err);

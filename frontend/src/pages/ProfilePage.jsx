@@ -26,6 +26,35 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
     const [email, setEmail] = useState('');
     const [role, setRole] = useState('user');
     const [name, setName] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [middleInitial, setMiddleInitial] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [contactNumber, setContactNumber] = useState('');
+    const [gender, setGender] = useState('');
+    const [birthdate, setBirthdate] = useState('');
+    const [age, setAge] = useState('');
+
+    const todayIso = (() => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    })();
+
+    const computeAgeFromBirthdate = (dateStr) => {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const today = new Date();
+        let years = today.getFullYear() - year;
+        const monthDiff = today.getMonth() + 1 - month;
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+            years -= 1;
+        }
+        return years >= 0 && years <= 120 ? String(years) : '';
+    };
+
+    const formatMi = (raw) => {
+        const letters = String(raw || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
+        return letters ? `${letters}.` : '';
+    };
 
     // User Contributions & Issue Reports Tracker
     const [submissionsLoading, setSubmissionsLoading] = useState(true);
@@ -75,16 +104,33 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
 
             const { data: profile, error: profileError } = await supabase
                 .from('profiles')
-                .select('full_name, role, email')
+                .select('full_name, first_name, middle_initial, last_name, contact_number, gender, birthdate, age, role, email')
                 .eq('id', user.id)
                 .maybeSingle();
 
             if (!isMounted) return;
 
+            const meta = user.user_metadata || {};
+            const resolvedFullName = profile?.full_name || meta.full_name || meta.name || '';
+            const resolvedFirst = profile?.first_name || meta.first_name || '';
+            const resolvedMi = profile?.middle_initial || meta.middle_initial || '';
+            const resolvedLast = profile?.last_name || meta.last_name || '';
+            const resolvedBirthdate = profile?.birthdate || meta.birthdate || '';
+            const resolvedAge = resolvedBirthdate
+                ? computeAgeFromBirthdate(resolvedBirthdate)
+                : (profile?.age != null ? String(profile.age) : (meta.age != null ? String(meta.age) : ''));
+
             setUserId(user.id);
             setEmail(profile?.email || user.email || '');
             setRole(profile?.role || 'user');
-            setName(profile?.full_name || user.user_metadata?.name || user.user_metadata?.full_name || '');
+            setName(resolvedFullName);
+            setFirstName(resolvedFirst);
+            setMiddleInitial(resolvedMi);
+            setLastName(resolvedLast);
+            setContactNumber(profile?.contact_number || meta.contact_number || '');
+            setGender(profile?.gender || meta.gender || '');
+            setBirthdate(resolvedBirthdate);
+            setAge(resolvedAge);
 
             if (profileError) {
                 console.warn('Profile load warning:', profileError.message);
@@ -162,11 +208,36 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
         setErrorMessage('');
 
         try {
-            const cleanName = name.trim();
+            const cleanFirst = firstName.trim();
+            const cleanMi = formatMi(middleInitial);
+            const cleanLast = lastName.trim();
+            const cleanContact = contactNumber.trim();
+            const cleanGender = ['Male', 'Female', 'Prefer not to say'].includes(gender) ? gender : null;
+            const cleanBirthdate = /^\d{4}-\d{2}-\d{2}$/.test(birthdate) ? birthdate : null;
+            const computedAgeStr = cleanBirthdate ? computeAgeFromBirthdate(cleanBirthdate) : age;
+            const cleanAge = computedAgeStr !== '' && Number.isInteger(Number(computedAgeStr)) && Number(computedAgeStr) >= 1 && Number(computedAgeStr) <= 120
+                ? Number(computedAgeStr)
+                : null;
+
+            const assembledName = [cleanFirst, cleanMi, cleanLast].filter(Boolean).join(' ');
+            const cleanName = assembledName || name.trim();
+            setName(cleanName);
+            setMiddleInitial(cleanMi);
+            if (cleanAge !== null) setAge(String(cleanAge));
 
             // 1. Update Supabase Auth user metadata
             await supabase.auth.updateUser({
-                data: { name: cleanName, full_name: cleanName },
+                data: {
+                    name: cleanName,
+                    full_name: cleanName,
+                    first_name: cleanFirst || null,
+                    middle_initial: cleanMi || null,
+                    last_name: cleanLast || null,
+                    contact_number: cleanContact || null,
+                    gender: cleanGender,
+                    birthdate: cleanBirthdate,
+                    age: cleanAge,
+                },
             }).catch(console.warn);
 
             // 2. Update only mutable personal info fields on the user's own profile
@@ -174,6 +245,13 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                 .from('profiles')
                 .update({
                     full_name: cleanName,
+                    first_name: cleanFirst || null,
+                    middle_initial: cleanMi || null,
+                    last_name: cleanLast || null,
+                    contact_number: cleanContact || null,
+                    gender: cleanGender,
+                    birthdate: cleanBirthdate,
+                    age: cleanAge,
                 })
                 .eq('id', userId);
 
@@ -442,23 +520,126 @@ const ProfilePage = ({ onViewChange, initialFilter = 'all' }) => {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                                    <div className="space-y-1.5">
-                                        <label htmlFor="profile-full-name" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                                            Full Name
+                                <div className="grid grid-cols-12 gap-3.5 sm:gap-4">
+                                    <div className="col-span-12 sm:col-span-5 space-y-1.5">
+                                        <label htmlFor="profile-first-name" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            First Name
                                         </label>
                                         <input
-                                            id="profile-full-name"
+                                            id="profile-first-name"
                                             type="text"
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                            placeholder="e.g. Juan Dela Cruz"
-                                            maxLength={80}
+                                            autoComplete="given-name"
+                                            value={firstName}
+                                            onChange={(e) => setFirstName(e.target.value)}
+                                            placeholder="e.g. Juan"
+                                            maxLength={50}
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                         />
                                     </div>
 
-                                    <div className="space-y-1.5">
+                                    <div className="col-span-4 sm:col-span-2 space-y-1.5">
+                                        <label htmlFor="profile-middle-initial" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            M.I.
+                                        </label>
+                                        <input
+                                            id="profile-middle-initial"
+                                            type="text"
+                                            autoComplete="additional-name"
+                                            value={middleInitial}
+                                            onChange={(e) => setMiddleInitial(e.target.value.replace(/[^a-zA-Z.\s]/g, '').toUpperCase().slice(0, 3))}
+                                            placeholder="D."
+                                            maxLength={3}
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-center text-xs sm:text-sm uppercase text-slate-800 placeholder-slate-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        />
+                                    </div>
+
+                                    <div className="col-span-8 sm:col-span-5 space-y-1.5">
+                                        <label htmlFor="profile-last-name" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            Last Name
+                                        </label>
+                                        <input
+                                            id="profile-last-name"
+                                            type="text"
+                                            autoComplete="family-name"
+                                            value={lastName}
+                                            onChange={(e) => setLastName(e.target.value)}
+                                            placeholder="e.g. Dela Cruz"
+                                            maxLength={50}
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        />
+                                    </div>
+
+                                    <div className="col-span-12 sm:col-span-6 space-y-1.5">
+                                        <label htmlFor="profile-contact" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            Contact Number
+                                        </label>
+                                        <input
+                                            id="profile-contact"
+                                            type="tel"
+                                            inputMode="tel"
+                                            autoComplete="tel"
+                                            value={contactNumber}
+                                            onChange={(e) => setContactNumber(e.target.value)}
+                                            placeholder="0917 123 4567"
+                                            maxLength={20}
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        />
+                                    </div>
+
+                                    <div className="col-span-12 sm:col-span-6 space-y-1.5">
+                                        <label htmlFor="profile-gender" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            Gender
+                                        </label>
+                                        <select
+                                            id="profile-gender"
+                                            autoComplete="sex"
+                                            value={gender}
+                                            onChange={(e) => setGender(e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        >
+                                            <option value="">Not specified</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Prefer not to say">Prefer not to say</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="col-span-8 sm:col-span-4 space-y-1.5">
+                                        <label htmlFor="profile-birthdate" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            Birthdate
+                                        </label>
+                                        <input
+                                            id="profile-birthdate"
+                                            type="date"
+                                            autoComplete="bday"
+                                            min="1900-01-01"
+                                            max={todayIso}
+                                            value={birthdate}
+                                            onChange={(e) => {
+                                                const nextVal = e.target.value;
+                                                setBirthdate(nextVal);
+                                                setAge(computeAgeFromBirthdate(nextVal));
+                                            }}
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        />
+                                    </div>
+
+                                    <div className="col-span-4 sm:col-span-2 space-y-1.5">
+                                        <label htmlFor="profile-age" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                                            Age
+                                        </label>
+                                        <input
+                                            id="profile-age"
+                                            type="number"
+                                            readOnly
+                                            value={age}
+                                            placeholder="—"
+                                            title="Automatically calculated from birthdate"
+                                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center text-xs sm:text-sm font-bold text-slate-700 cursor-default"
+                                        />
+                                    </div>
+
+                                    <div className="col-span-12 sm:col-span-6 space-y-1.5">
                                         <label htmlFor="profile-email" className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                                             Email Address
                                         </label>

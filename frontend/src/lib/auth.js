@@ -36,18 +36,37 @@ export async function ensureUserProfile(user) {
 
         // Auto-provision profile record for first-time OAuth or new sign-up users
         const email = (typeof user === 'object' ? user.email : null) || null;
+        const meta = (typeof user === 'object' ? user.user_metadata : null) || {};
         const fullName =
-            (typeof user === 'object' ? (user.user_metadata?.full_name || user.user_metadata?.name) : null) ||
+            meta.full_name ||
+            meta.name ||
+            [meta.first_name, meta.middle_initial, meta.last_name].filter(Boolean).join(' ') ||
             (email ? email.split('@')[0] : 'Community User');
+
+        const profilePayload = {
+            id: userId,
+            email: email,
+            full_name: fullName,
+            role: 'user',
+        };
+        if (meta.first_name) profilePayload.first_name = String(meta.first_name).trim();
+        if (meta.middle_initial) profilePayload.middle_initial = String(meta.middle_initial).trim().slice(0, 5);
+        if (meta.last_name) profilePayload.last_name = String(meta.last_name).trim();
+        if (meta.contact_number) profilePayload.contact_number = String(meta.contact_number).trim();
+        if (['Male', 'Female', 'Prefer not to say'].includes(meta.gender)) {
+            profilePayload.gender = meta.gender;
+        }
+        if (typeof meta.birthdate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(meta.birthdate)) {
+            profilePayload.birthdate = meta.birthdate;
+        }
+        const parsedAge = Number(meta.age);
+        if (Number.isInteger(parsedAge) && parsedAge >= 1 && parsedAge <= 120) {
+            profilePayload.age = parsedAge;
+        }
 
         const { data: newProfile, error: upsertError } = await supabase
             .from('profiles')
-            .upsert({
-                id: userId,
-                email: email,
-                full_name: fullName,
-                role: 'user',
-            }, { onConflict: 'id', ignoreDuplicates: true })
+            .upsert(profilePayload, { onConflict: 'id', ignoreDuplicates: true })
             .select('role')
             .maybeSingle();
 
