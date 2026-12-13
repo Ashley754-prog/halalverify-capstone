@@ -17,7 +17,7 @@ class ScanFusionRequest(BaseModel):
     merged_result: Dict[str, Any]
 
 
-def _assert_scan_ownership(scan_id: str, user_id: str, is_admin: bool) -> None:
+def _assert_scan_ownership(scan_id: str, user_id: str, is_admin: bool, allow_missing: bool = False) -> bool:
     """Ensure a scan_history row exists and belongs to the authenticated user (or an admin)."""
     res = (
         supabase.table("scan_history")
@@ -28,9 +28,12 @@ def _assert_scan_ownership(scan_id: str, user_id: str, is_admin: bool) -> None:
     )
     row = res.data if res is not None else None
     if not row:
+        if allow_missing:
+            return False
         raise HTTPException(status_code=404, detail="Scan history record not found")
     if not is_admin and str(row.get("user_id") or "") != str(user_id):
         raise HTTPException(status_code=403, detail="Not authorized to modify this scan record")
+    return True
 
 
 @router.get("/scan-history")
@@ -93,8 +96,9 @@ def consolidate_fusion_scan(
 
     is_admin = is_admin_user(user_id)
     _assert_scan_ownership(primary_id, user_id, is_admin)
+    secondary_exists = False
     if secondary_id:
-        _assert_scan_ownership(secondary_id, user_id, is_admin)
+        secondary_exists = _assert_scan_ownership(secondary_id, user_id, is_admin, allow_missing=True)
 
     try:
         verdict = VERDICT_TO_STATUS.get(merged.get("verdict"), "Unknown")
@@ -129,7 +133,7 @@ def consolidate_fusion_scan(
         # 2. Synchronize scan_flagged_items for the unified primary record
         try:
             supabase.table("scan_flagged_items").delete().eq("scan_id", primary_id).execute()
-            if secondary_id:
+            if secondary_id and secondary_exists:
                 supabase.table("scan_flagged_items").delete().eq("scan_id", secondary_id).execute()
 
             flagged_rows = [
@@ -148,7 +152,7 @@ def consolidate_fusion_scan(
             logger.warning("Error synchronizing flagged items in fusion: %s", flagged_err)
 
         # 3. Clean up the redundant secondary scan record to prevent ledger duplication
-        if secondary_id and secondary_id != primary_id:
+        if secondary_id and secondary_exists and secondary_id != primary_id:
             try:
                 supabase.table("scan_history").delete().eq("id", secondary_id).execute()
             except Exception as del_err:

@@ -29,6 +29,21 @@ async def lifespan(app: FastAPI):
         get_yolo_model()
     except Exception as exc:
         logger.warning("Startup ML model preload skipped: %s", exc)
+
+    # Pre-warm Supabase additives and catalog caches in background so first scan has zero DB wait
+    def _warm_scan_caches():
+        try:
+            from app.scan_service import get_all_additives, find_catalog_product_match
+            get_all_additives()
+            find_catalog_product_match("WARMUP_CACHE")
+        except Exception as cache_exc:
+            logger.debug("Background scan cache prewarm skipped: %s", cache_exc)
+
+    try:
+        import threading
+        threading.Thread(target=_warm_scan_caches, daemon=True).start()
+    except Exception:
+        pass
     yield
 
 

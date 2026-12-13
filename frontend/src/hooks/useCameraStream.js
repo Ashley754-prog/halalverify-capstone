@@ -466,8 +466,8 @@ export const useCameraStream = (onToast) => {
             window.navigator.vibrate(20);
         }
 
-        const maxDim = 1600;
-        const jpegQuality = 0.9;
+        const maxDim = 1200;
+        const jpegQuality = 0.82;
         const stream = cameraStreamRef.current;
         const track = stream?.getVideoTracks?.()[0];
         const useSoftwareCrop = !zoomCapabilities && zoom > 1;

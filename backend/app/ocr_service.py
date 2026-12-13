@@ -215,6 +215,7 @@ def _call_gemini_vision(
     max_output_tokens: int = 120,
     timeout: int = 8,
     log_prefix: str = "Gemini Vision",
+    response_mime_type: str = None,
 ) -> tuple[bool, str, str]:
     """
     Calls Gemini generateContent across configured models and API keys.
@@ -229,6 +230,13 @@ def _call_gemini_vision(
     if not api_keys or not raw_b64:
         return False, "", ""
 
+    gen_config = {
+        "temperature": 0.0,
+        "maxOutputTokens": max_output_tokens,
+    }
+    if response_mime_type:
+        gen_config["responseMimeType"] = response_mime_type
+
     payload = json.dumps({
         "contents": [{
             "parts": [
@@ -236,10 +244,7 @@ def _call_gemini_vision(
                 {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}}
             ]
         }],
-        "generationConfig": {
-            "temperature": 0.0,
-            "maxOutputTokens": max_output_tokens
-        }
+        "generationConfig": gen_config,
     }).encode()
 
     for model_name in models:
@@ -518,7 +523,124 @@ def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
     return {"has_visual_seal": False, "seal_text": "", "is_non_accredited": False, "reason": ""}
 
 
-def _extract_text_with_gemini_status(image_base64: str) -> tuple[bool, str]:
+def extract_label_and_seal_with_gemini(image_input) -> dict:
+    """
+    Single-pass high-speed Cloud Vision call that simultaneously performs:
+      1) Full-label OCR (brand, ingredients, additives, E-numbers, seal rim text)
+      2) Visual Halal logo authenticity screening (ACCREDITED vs NON_ACCREDITED_OR_FAKE vs UNREADABLE vs NO_SEAL)
+
+    Replaces two sequential Gemini HTTP round-trips with ONE structured JSON call (~1.5-2.5s faster per scan).
+    Accepts either an already-decoded PIL.Image (avoids duplicate base64 decoding) or a base64 string.
+    """
+    fallback = {
+        "cloud_ok": False,
+        "text": "",
+        "engine": "Gemini Cloud Vision",
+        "mean_confidence": 0.0,
+        "line_count": 0,
+        "seal_checked": False,
+        "seal_verdict": "NO_SEAL",
+        "seal_hcb_text": "",
+        "seal_reason": "",
+    }
+    if not _get_gemini_api_keys() or not image_input:
+        return fallback
+
+    try:
+        import json
+
+        if isinstance(image_input, Image.Image):
+            pil_img = image_input
+        else:
+            pil_img = safe_load_pil_image(image_input)
+
+        w, h = pil_img.size
+        longest = max(w, h)
+        if longest > 1080:
+            scale = 1080 / float(longest)
+            resized = pil_img.resize((int(w * scale), int(h * scale)), Image.Resampling.BILINEAR)
+        else:
+            resized = pil_img
+
+        buf = BytesIO()
+        resized.save(buf, format="JPEG", quality=84)
+        raw_b64 = base64.b64encode(buf.getvalue()).decode()
+
+        prompt = (
+            "You are a fast Philippine Halal product label OCR and certification seal auditor (NCMF / DTI standards).\n"
+            "Analyze this packaging image in ONE pass and return valid JSON with these exact keys:\n"
+            '{\n'
+            '  "ocr_text": "Verbatim visible text on the packaging (brand, ingredients, additives, E-numbers, seal text). Empty string if no readable text. Never invent text.",\n'
+            '  "seal_verdict": "ACCREDITED | NON_ACCREDITED_OR_FAKE | UNREADABLE | NO_SEAL",\n'
+            '  "seal_hcb_text": "Exact visible letters, acronym, or certifying body name printed inside or around the Halal seal rim. Empty string if none or unreadable.",\n'
+            '  "seal_reason": "1 concise sentence explaining why the Halal logo is accredited, non-accredited/fake, or unreadable. Empty string if NO_SEAL."\n'
+            '}\n\n'
+            "Rules for seal_verdict:\n"
+            "- ACCREDITED: Visual seal of an NCMF-accredited Philippine HCB (IDCP, HDIP, MMHCB, BUSC, BPCC, HICCIP, MinHA, PUCOI, AHIP, PRIME, FIQHI, MASLAHA, PHILCOSED, NCMF, Philippine National Halal Seal, UCZP) or recognized foreign HCB (Malaysia JAKIM, Indonesia BPJPH/MUI, Singapore MUIS, Thailand CICOT).\n"
+            "- NON_ACCREDITED_OR_FAKE: Visual Halal logo/emblem/stamp that is generic clip-art/crescent/ribbon with NO certifying body name, self-printed '100% Halal' badge, misspelled English or corrupted Arabic ('حلال'), altered/counterfeit seal, or unaccredited certifier.\n"
+            "- UNREADABLE: Visual Halal emblem clearly exists but rim letters are too small or blurry to confirm the certifying body.\n"
+            "- NO_SEAL: No visual Halal logo/emblem in this photo (including plain paragraph text only)."
+        )
+
+        ok, ans, model_name = _call_gemini_vision(
+            prompt=prompt,
+            raw_b64=raw_b64,
+            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            max_output_tokens=720,
+            timeout=10,
+            log_prefix="Gemini single-pass OCR+Seal",
+            response_mime_type="application/json",
+        )
+        if not ok or not ans:
+            return fallback
+
+        cleaned = ans.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE | re.DOTALL).strip()
+        start_idx = cleaned.find("{")
+        end_idx = cleaned.rfind("}")
+        if start_idx != -1 and end_idx > start_idx:
+            cleaned = cleaned[start_idx:end_idx + 1]
+
+        parsed = json.loads(cleaned)
+        raw_ocr = str(parsed.get("ocr_text") or "").strip()
+        lower_ocr = raw_ocr.lower()
+        no_text_phrases = (
+            "no readable text", "no text visible", "no text found",
+            "no visible text", "there is no text", "nothing visible",
+        )
+        if (len(raw_ocr) <= 3) or (any(p in lower_ocr for p in no_text_phrases) and len(raw_ocr) < 120):
+            raw_ocr = ""
+
+        sanitized_ocr = sanitize_ocr_text(raw_ocr) if raw_ocr else ""
+        verdict = str(parsed.get("seal_verdict") or "NO_SEAL").strip().upper()
+        if verdict not in ("ACCREDITED", "NON_ACCREDITED_OR_FAKE", "UNREADABLE", "NO_SEAL"):
+            verdict = "NO_SEAL"
+        seal_hcb_text = sanitize_ocr_text(str(parsed.get("seal_hcb_text") or ""))
+        seal_reason = sanitize_ocr_text(str(parsed.get("seal_reason") or ""))
+
+        lines = [ln for ln in sanitized_ocr.splitlines() if ln.strip()]
+        logger.info(
+            f"Gemini single-pass OCR+Seal succeeded ({model_name}): "
+            f"{len(sanitized_ocr)} chars | seal={verdict} | hcb='{seal_hcb_text[:40]}'"
+        )
+        return {
+            "cloud_ok": True,
+            "text": sanitized_ocr,
+            "engine": "Gemini Cloud Vision (Single-Pass)",
+            "mean_confidence": 0.92 if sanitized_ocr else 0.0,
+            "line_count": len(lines),
+            "seal_checked": True,
+            "seal_verdict": verdict,
+            "seal_hcb_text": seal_hcb_text,
+            "seal_reason": seal_reason,
+        }
+    except Exception as err:
+        logger.warning(f"Gemini single-pass OCR+Seal fallback triggered: {err}")
+        return fallback
+
+
+def _extract_text_with_gemini_status(image_input) -> tuple[bool, str]:
     """
     Returns (cloud_succeeded, extracted_text).
     When Gemini responds cleanly that no readable text exists, returns (True, "")
@@ -528,15 +650,15 @@ def _extract_text_with_gemini_status(image_base64: str) -> tuple[bool, str]:
         return False, ""
 
     try:
-        pil_img = safe_load_pil_image(image_base64)
+        pil_img = image_input if isinstance(image_input, Image.Image) else safe_load_pil_image(image_input)
         w, h = pil_img.size
         longest = max(w, h)
-        if longest > 1280:
-            scale = 1280 / longest
+        if longest > 1080:
+            scale = 1080 / longest
             pil_img = pil_img.resize((int(w * scale), int(h * scale)), Image.Resampling.BILINEAR)
 
         buf = BytesIO()
-        pil_img.save(buf, format="JPEG", quality=88)
+        pil_img.save(buf, format="JPEG", quality=84)
         raw_b64 = base64.b64encode(buf.getvalue()).decode()
 
         ok, extracted, model_name = _call_gemini_vision(
@@ -591,12 +713,13 @@ def extract_text_with_gemini(image_base64: str) -> str:
     return text
 
 
-def extract_text_with_metadata(image_base64: str) -> dict:
+def extract_text_with_metadata(image_input) -> dict:
     """
     Extracts label text along with provenance metadata (engine used, mean line confidence, line count).
+    Accepts either an already-decoded PIL.Image or a base64 string.
     """
     # 1. Primary Engine: High-Speed Cloud AI Vision (0MB RAM, fast cloud inference)
-    cloud_ok, cloud_text = _extract_text_with_gemini_status(image_base64)
+    cloud_ok, cloud_text = _extract_text_with_gemini_status(image_input)
     if cloud_ok:
         sanitized_cloud = sanitize_ocr_text(cloud_text) if cloud_text else ""
         lines = [ln for ln in sanitized_cloud.splitlines() if ln.strip()]
@@ -611,7 +734,7 @@ def extract_text_with_metadata(image_base64: str) -> dict:
     try:
         engine = get_rapid_ocr()
         if engine is not None:
-            image = safe_load_pil_image(image_base64)
+            image = image_input if isinstance(image_input, Image.Image) else safe_load_pil_image(image_input)
             norm_img = normalize_ocr_image(image)
             arr = np.array(norm_img)
             result, _ = engine(arr)

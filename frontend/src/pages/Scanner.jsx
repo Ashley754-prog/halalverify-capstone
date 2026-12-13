@@ -227,7 +227,7 @@ export const Scanner = ({ onViewChange }) => {
                     setToast({ visible: true, message: 'Selected file could not be decoded as an image.', type: 'error' });
                 };
                 img.onload = () => {
-                    const maxDim = 1280;
+                    const maxDim = 1200;
                     let w = img.width;
                     let h = img.height;
                     if (Math.max(w, h) > maxDim) {
@@ -244,7 +244,7 @@ export const Scanner = ({ onViewChange }) => {
                         return;
                     }
                     ctx.drawImage(img, 0, 0, w, h);
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
 
                     setSelectedImage(compressedDataUrl);
                     setShowResultsSheet(true);

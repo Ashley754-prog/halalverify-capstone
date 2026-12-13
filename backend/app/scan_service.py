@@ -1,6 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
-import gc
 import logging
 import re
 import time
@@ -9,9 +9,11 @@ logger = logging.getLogger(__name__)
 
 from app.logo_service import detect_halal_logo
 from app.ocr_service import (
+    extract_label_and_seal_with_gemini,
     extract_text_with_metadata,
     find_e_numbers,
     normalize_text,
+    safe_load_pil_image,
 )
 from app.supabase_client import supabase
 
@@ -1004,15 +1006,19 @@ def _match_explicit_hcb_in_text(
     return None
 
 
-def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracted_text: str) -> None:
+def _enrich_seal_crop_with_gemini(
+    image_input,
+    logo_result: dict,
+    extracted_text: str,
+    single_pass_seal: dict = None,
+) -> None:
     """
-    Stage 3B: High-Resolution Seal Authenticity & Crop OCR Inspection.
-    1. When YOLOv8 detects a visual seal (accredited candidate OR Invalid_Logo), crops the exact
-       bounding box at full resolution and inspects both printed HCB text and visual authenticity
-       (catching generic clip-art/fake/non-accredited marks while disambiguating small regional seals).
-    2. When YOLOv8 misses a small, monochrome, or generic Halal emblem while OCR detected 'HALAL'
-       or Arabic 'حلال', runs a focused full-frame visual seal check to classify it as an accredited
-       seal or a non-accredited/fake mark.
+    Stage 3B: High-Speed Seal Authenticity & Crop OCR Resolution.
+    Fast-path: Reuses the single-pass Gemini OCR+Seal authenticity verdict (0ms extra network wait)
+    whenever it already produced a decisive result (ACCREDITED with HCB text, NON_ACCREDITED_OR_FAKE,
+    or NO_SEAL when YOLO also found no seal).
+    Only invokes a second zoomed crop API call in the rare case where YOLOv8 localized a tiny seal
+    whose rim text was unreadable in the full-frame pass.
     """
     if not logo_result:
         return
@@ -1024,9 +1030,93 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
     has_explicit_label_hcb = bool(
         _match_explicit_hcb_in_text(extracted_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=False)
     )
+    is_yolo_invalid = bool(logo_result.get("isInvalidLogo"))
+    visual_conf = float(logo_result.get("logoConfidence", 0.0) or 0.0)
+    detected_logos = logo_result.get("detectedLogos") or []
 
-    # Case B: YOLOv8 missed a small, monochrome, translucent-plastic, or generic clip-art seal
-    # while full-label OCR saw 'HALAL' or Arabic 'حلال' -> run focused Gemini seal check
+    # --- Fast-Path: Consume single-pass Gemini OCR+Seal authenticity result (zero extra HTTP calls) ---
+    if single_pass_seal and single_pass_seal.get("seal_checked"):
+        sp_verdict = str(single_pass_seal.get("seal_verdict") or "NO_SEAL").upper()
+        sp_hcb = str(single_pass_seal.get("seal_hcb_text") or "").strip()
+        sp_reason = str(single_pass_seal.get("seal_reason") or "").strip()
+
+        if sp_hcb:
+            merged_crop = f"{existing_crop} {sp_hcb}".strip() if existing_crop else sp_hcb
+            logo_result["cropOcrText"] = merged_crop
+            existing_crop = merged_crop
+            if detected_logos:
+                detected_logos[0]["crop_ocr_text"] = merged_crop
+            has_explicit_crop_hcb = bool(
+                _match_explicit_hcb_in_text(existing_crop, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True)
+            )
+
+        if sp_reason:
+            logo_result["authenticityReason"] = sp_reason
+        logo_result["authenticityVerdict"] = sp_verdict
+
+        # Case 1: Single-pass flagged NON_ACCREDITED_OR_FAKE
+        if sp_verdict == "NON_ACCREDITED_OR_FAKE" and not has_explicit_crop_hcb and not has_explicit_label_hcb:
+            logo_result["logoDetected"] = True
+            logo_result["isInvalidLogo"] = True
+            logo_result["isAmbiguousHcb"] = False
+            logo_result["logoConfidence"] = max(visual_conf, 84.0)
+            logo_result["logoBody"] = "Non-Accredited / Suspected Fake Halal Logo"
+            if not logo_result.get("authenticityReason"):
+                logo_result["authenticityReason"] = (
+                    "Detected Halal mark appears generic or unofficial with no NCMF-accredited or recognized foreign certifying body."
+                )
+            if detected_logos:
+                detected_logos[0]["is_invalid"] = True
+                detected_logos[0]["class_name"] = "Invalid_Logo"
+                detected_logos[0]["label"] = "Non-Accredited / Suspected Fake Halal Logo"
+            else:
+                logo_result["detectedLogos"] = [
+                    {
+                        "label": "Non-Accredited / Suspected Fake Halal Logo",
+                        "confidence": 84.0,
+                        "is_invalid": True,
+                        "class_name": "Invalid_Logo",
+                        "class_id": 18,
+                        "box": [0, 0, 0, 0],
+                        "norm_box": [0.25, 0.25, 0.75, 0.75],
+                        "crop_ocr_text": existing_crop,
+                    }
+                ]
+            return
+
+        # Case 2: YOLO missed the seal, check what single-pass saw
+        if not logo_result.get("logoDetected"):
+            if sp_verdict == "ACCREDITED" and (has_explicit_crop_hcb or has_explicit_label_hcb):
+                return  # Stage 3C will promote explicit HCB match cleanly
+            if sp_verdict == "UNREADABLE":
+                logo_result["logoDetected"] = True
+                logo_result["logoConfidence"] = 76.0
+                logo_result["logoBody"] = "Halal Certification Seal"
+                logo_result["isAmbiguousHcb"] = True
+            return  # NO_SEAL or handled -> skip redundant cloud call!
+
+        # Case 3: YOLO detected a seal
+        if is_yolo_invalid:
+            if sp_verdict == "ACCREDITED" and has_explicit_crop_hcb and visual_conf < 72.0:
+                logo_result["isInvalidLogo"] = False
+                logo_result["isAmbiguousHcb"] = False
+                if detected_logos:
+                    detected_logos[0]["is_invalid"] = False
+                return
+            if sp_verdict in ("NON_ACCREDITED_OR_FAKE", "NO_SEAL", "UNREADABLE"):
+                if not logo_result.get("authenticityReason"):
+                    logo_result["authenticityReason"] = (
+                        "Seal does not match any NCMF-accredited Philippine HCB or recognized foreign certifying body."
+                    )
+                return
+
+        # If YOLO detected a non-invalid seal AND single-pass confirmed ACCREDITED (or explicit HCB already found) -> Done!
+        if sp_verdict == "ACCREDITED" or has_explicit_crop_hcb or has_explicit_label_hcb:
+            return
+        # Otherwise (YOLO localized a small seal that looked UNREADABLE/NO_SEAL in full frame),
+        # fall through to the zoomed high-res crop inspection below for maximum accuracy.
+
+    # --- Fallback Case B: Classic fallback if single-pass cloud call was unavailable ---
     if not logo_result.get("logoDetected"):
         if has_explicit_crop_hcb or has_explicit_label_hcb:
             return
@@ -1036,12 +1126,12 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
             or "حلال" in (extracted_text or "")
             or "حاال" in (extracted_text or "")
         )
-        if not has_halal_hint:
+        if not has_halal_hint or not isinstance(image_input, str):
             return
         try:
             from app.ocr_service import detect_seal_hcb_with_gemini
 
-            seal_probe = detect_seal_hcb_with_gemini(image_base64)
+            seal_probe = detect_seal_hcb_with_gemini(image_input)
             if seal_probe.get("has_visual_seal"):
                 if seal_probe.get("is_non_accredited"):
                     logo_result["logoDetected"] = True
@@ -1071,8 +1161,6 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
                 if seal_txt:
                     logo_result["cropOcrText"] = f"{existing_crop} {seal_txt}".strip() if existing_crop else seal_txt
                 else:
-                    # Confirmed visual Halal emblem exists, but certifier letters are unreadable ->
-                    # mark as generic Halal Certification Seal (never hallucinate a specific HCB)
                     logo_result["logoDetected"] = True
                     logo_result["logoConfidence"] = 76.0
                     logo_result["logoBody"] = "Halal Certification Seal"
@@ -1081,11 +1169,7 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
             logger.debug(f"Gemini visual seal fallback skipped: {err}")
         return
 
-    # Case A: YOLOv8 localized a seal bounding box
-    is_yolo_invalid = bool(logo_result.get("isInvalidLogo"))
-    visual_conf = float(logo_result.get("logoConfidence", 0.0) or 0.0)
-
-    # Skip extra cloud call only when high-confidence accredited seal ALREADY has explicit HCB OCR text
+    # --- Fallback Case A: Zoomed high-res crop inspection (only fires for tiny/ambiguous seals) ---
     if not is_yolo_invalid and visual_conf >= 82.0 and (has_explicit_crop_hcb or has_explicit_label_hcb):
         logo_result["authenticityVerdict"] = "ACCREDITED"
         logo_result["authenticityReason"] = (
@@ -1093,7 +1177,6 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
         )
         return
 
-    detected_logos = logo_result.get("detectedLogos") or []
     if not detected_logos:
         return
     box = detected_logos[0].get("box")
@@ -1101,13 +1184,13 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
         return
 
     try:
+        from PIL import Image
         from app.ocr_service import (
-            safe_load_pil_image,
             inspect_seal_authenticity_with_gemini,
             extract_seal_crop_with_gemini,
         )
 
-        img = safe_load_pil_image(image_base64)
+        img = image_input if isinstance(image_input, Image.Image) else safe_load_pil_image(image_input)
         orig_w, orig_h = img.size
         bx1, by1, bx2, by2 = [float(v) for v in box]
         bw = max(1.0, bx2 - bx1)
@@ -1142,7 +1225,6 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
             if reason:
                 logo_result["authenticityReason"] = reason
 
-            # If YOLO marked Invalid_Logo with borderline confidence (<72%) AND Gemini clearly reads an explicit accredited HCB, rescue it
             if is_yolo_invalid:
                 rescued_match = _match_explicit_hcb_in_text(
                     hcb_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True
@@ -1151,15 +1233,12 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
                     logo_result["isInvalidLogo"] = False
                     logo_result["isAmbiguousHcb"] = False
                     detected_logos[0]["is_invalid"] = False
-                else:
-                    if not logo_result.get("authenticityReason"):
-                        logo_result["authenticityReason"] = (
-                            "Seal does not match any NCMF-accredited Philippine HCB or recognized foreign certifying body."
-                        )
+                elif not logo_result.get("authenticityReason"):
+                    logo_result["authenticityReason"] = (
+                        "Seal does not match any NCMF-accredited Philippine HCB or recognized foreign certifying body."
+                    )
                 return
 
-            # If YOLO did NOT flag Invalid_Logo, but Gemini confirms the crop is a generic/fake/non-accredited mark
-            # and no explicit accredited HCB acronym was read on the seal or label -> flag as non-accredited/fake!
             if verdict == "NON_ACCREDITED_OR_FAKE" and not has_explicit_crop_hcb and not has_explicit_label_hcb:
                 explicit_in_new = _match_explicit_hcb_in_text(
                     hcb_text, allow_country_origin=False, has_visual_seal=True, is_seal_crop=True
@@ -1173,7 +1252,6 @@ def _enrich_seal_crop_with_gemini(image_base64: str, logo_result: dict, extracte
                     detected_logos[0]["label"] = "Non-Accredited / Suspected Fake Halal Logo"
             return
 
-        # Fallback if JSON authenticity check unavailable: run basic seal-crop OCR
         if not is_yolo_invalid:
             gemini_crop_text = extract_seal_crop_with_gemini(roi_crop)
             if gemini_crop_text:
@@ -1853,17 +1931,55 @@ def explain_label_verdict(
 def analyze_label_image(image_base64: str) -> dict:
     t_start = time.time()
 
-    # Stage 1: Image Preprocessing in Volatile RAM
+    # Stage 1: Single-Decode Image Preprocessing in Volatile RAM
     t0 = time.time()
+    pil_image = safe_load_pil_image(image_base64)
     prep_time = round((time.time() - t0) * 1000, 1)
 
-    # Stage 2: Halal Logo Localization + High-Res ROI Crop OCR (Preloaded YOLOv8n ONNX in RAM)
-    t_logo = time.time()
-    try:
-        logo_result = detect_halal_logo(image_base64, run_crop_ocr=True)
-    except Exception as err:
-        logger.warning(f"Logo detection error: {err}")
-        logo_result = None
+    # Stages 2 & 3 IN PARALLEL:
+    # - Thread A: Local YOLOv8n ONNX visual seal detection (CPU)
+    # - Thread B: Single-pass Cloud Gemini Vision OCR + Seal Authenticity (network I/O)
+    def _run_logo_stage():
+        t_l = time.time()
+        try:
+            res = detect_halal_logo(pil_image, run_crop_ocr=True)
+        except Exception as err:
+            logger.warning(f"Logo detection error: {err}")
+            res = None
+        return res, round((time.time() - t_l) * 1000, 1)
+
+    def _run_vision_stage():
+        t_v = time.time()
+        try:
+            sp = extract_label_and_seal_with_gemini(pil_image)
+            if sp.get("cloud_ok"):
+                return sp, round((time.time() - t_v) * 1000, 1)
+        except Exception as err:
+            logger.warning(f"Single-pass Vision error: {err}")
+        try:
+            meta = extract_text_with_metadata(pil_image)
+            return {
+                "cloud_ok": False,
+                "text": meta.get("text", ""),
+                "engine": meta.get("engine", "RapidOCR (ONNX Runtime)"),
+                "mean_confidence": meta.get("mean_confidence", 0.0),
+                "seal_checked": False,
+            }, round((time.time() - t_v) * 1000, 1)
+        except Exception as err:
+            logger.warning(f"OCR fallback extraction error: {err}")
+            return {
+                "cloud_ok": False,
+                "text": "",
+                "engine": "RapidOCR (ONNX Runtime)",
+                "mean_confidence": 0.0,
+                "seal_checked": False,
+            }, round((time.time() - t_v) * 1000, 1)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        logo_future = pool.submit(_run_logo_stage)
+        vision_future = pool.submit(_run_vision_stage)
+        logo_result, logo_time = logo_future.result()
+        vision_meta, ocr_time = vision_future.result()
 
     if not logo_result:
         logo_result = {
@@ -1874,28 +1990,21 @@ def analyze_label_image(image_base64: str) -> dict:
             "cropOcrText": "",
             "detectedLogos": [],
         }
-    logo_time = round((time.time() - t_logo) * 1000, 1)
 
-    gc.collect()
+    extracted_text = vision_meta.get("text", "")
+    ocr_engine_used = vision_meta.get("engine", "RapidOCR (ONNX Runtime)")
+    ocr_mean_conf = vision_meta.get("mean_confidence", 0.0)
 
-    # Stage 3: Full-Label OCR Text Extraction (Cloud Vision Primary + RapidOCR Enhanced Fallback)
-    t_ocr = time.time()
-    try:
-        ocr_meta = extract_text_with_metadata(image_base64)
-        extracted_text = ocr_meta.get("text", "")
-        ocr_engine_used = ocr_meta.get("engine", "RapidOCR (ONNX Runtime)")
-        ocr_mean_conf = ocr_meta.get("mean_confidence", 0.0)
-    except Exception as err:
-        logger.warning(f"OCR extraction error: {err}")
-        extracted_text = ""
-        ocr_engine_used = "RapidOCR (ONNX Runtime)"
-        ocr_mean_conf = 0.0
-    ocr_time = round((time.time() - t_ocr) * 1000, 1)
+    # Stage 3B: Instant Single-Pass Authenticity Resolution (zoomed crop only on rare tiny/unreadable seals)
+    _enrich_seal_crop_with_gemini(
+        pil_image if vision_meta.get("seal_checked") else image_base64,
+        logo_result,
+        extracted_text,
+        single_pass_seal=vision_meta if vision_meta.get("seal_checked") else None,
+    )
 
-    gc.collect()
-
-    # Stage 3B: High-Res Gemini Seal-Crop Verification (fires only when a visual seal lacks explicit HCB text)
-    _enrich_seal_crop_with_gemini(image_base64, logo_result, extracted_text)
+    # Release decoded image buffer promptly
+    del pil_image
 
     # Stage 3C: Multi-Channel OCR-YOLO Evidence Fusion
     logo_result = fuse_logo_and_ocr_evidence(logo_result, extracted_text)
@@ -2022,7 +2131,7 @@ def analyze_label_image(image_base64: str) -> dict:
     }
 
 
-def save_scan_history(mode: str, result: dict, user_id: str = None):
+def save_scan_history(mode: str, result: dict, user_id: str = None, scan_id: str = None):
     try:
         # Do not save non-product scans (faces, walls, room) to avoid polluting scan history and analytics
         if mode == "label" and result.get("riskLevel") in ("No Product Detected", "No Food Label Found"):
@@ -2063,6 +2172,8 @@ def save_scan_history(mode: str, result: dict, user_id: str = None):
             "detected_logo": detected_logo,
             "raw_result": compact_raw,
         }
+        if scan_id:
+            payload["id"] = str(scan_id)
         if user_id:
             payload["user_id"] = str(user_id)
 

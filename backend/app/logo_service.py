@@ -288,7 +288,8 @@ def detect_halal_logo(image_input, run_crop_ocr: bool = True) -> Dict:
         if session is None:
             return _empty_logo_result("YOLOv8 ONNX model not loaded")
 
-        image = image.convert("RGB")
+        if image.mode != "RGB":
+            image = image.convert("RGB")
         orig_w, orig_h = image.size
 
         # Pass 1: Global Letterboxed Frame
@@ -297,8 +298,8 @@ def detect_halal_logo(image_input, run_crop_ocr: bool = True) -> Dict:
 
         b2, s2, c2 = np.empty((0, 4)), np.empty(0), np.empty(0)
         max_conf2 = 0.0
-        # Pass 2: Context-Padded Macro Pass (for close-up captures or cropped logos)
-        if max_conf1 < 0.78:
+        # Pass 2: Context-Padded Macro Pass (only when Pass 1 did not reach confident detection)
+        if max_conf1 < 0.68:
             scale = min(1.0, 500.0 / max(orig_w, orig_h))
             sw, sh = max(1, int(round(orig_w * scale))), max(1, int(round(orig_h * scale)))
             scaled_img = image.resize((sw, sh), Image.Resampling.BILINEAR) if scale < 1.0 else image
@@ -317,8 +318,8 @@ def detect_halal_logo(image_input, run_crop_ocr: bool = True) -> Dict:
                 max_conf2 = float(np.max(s2))
 
         b3, s3, c3 = np.empty((0, 4)), np.empty(0), np.empty(0)
-        # Pass 3: Center Reticle ROI (for wide packaging shots where logo is small inside reticle)
-        if max(max_conf1, max_conf2) < 0.78 and max(orig_w, orig_h) >= 400:
+        # Pass 3: Center Reticle ROI (only when Pass 1 and Pass 2 had no confident detection)
+        if max(max_conf1, max_conf2) < 0.68 and max(orig_w, orig_h) >= 400:
             crop_dim = min(orig_w, orig_h) * 0.65
             crop_x = (orig_w - crop_dim) / 2.0
             crop_y = (orig_h - crop_dim) / 2.0
