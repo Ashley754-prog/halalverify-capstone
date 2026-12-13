@@ -573,13 +573,25 @@ def extract_cleared_ingredients(section_info: dict, flagged_items: list) -> list
             continue
         seen_norm.add(norm_seg)
 
-        # Preserve clean casing: title-case ALL-CAPS OCR labels while keeping E-codes/acronyms intact
-        if seg.isupper() and len(seg) > 4:
-            display_label = re.sub(
-                r"\b([A-Za-z]+)\b",
-                lambda m: m.group(1) if re.fullmatch(r"(?:E\d+[A-Z]?|INS|MSG|BHA|BHT|TBHQ|EDTA|HVP|I\+G)", m.group(1)) else m.group(1).capitalize(),
-                seg,
-            )
+        # Preserve clean uniform casing: title-case ALL-CAPS labels (including short words like CORN, SALT, MILK)
+        # while keeping real additive acronyms uppercase and mid-phrase connectors lowercase
+        if seg.isupper():
+            _KEEP_UPPER = {"MSG", "BHA", "BHT", "TBHQ", "EDTA", "HVP", "INS", "PGPR", "DATEM", "SSL", "GMO", "FD&C"}
+            _LOWER_CONNECTORS = {"and", "or", "of", "with", "in", "from", "to", "for", "as"}
+            word_idx = [0]
+
+            def _format_upper_word(match):
+                w = match.group(1)
+                idx = word_idx[0]
+                word_idx[0] += 1
+                if w in _KEEP_UPPER or re.fullmatch(r"E\d+[A-Z]?", w):
+                    return w
+                low = w.lower()
+                if idx > 0 and low in _LOWER_CONNECTORS:
+                    return low
+                return low.capitalize()
+
+            display_label = re.sub(r"\b([A-Za-z0-9]+)\b", _format_upper_word, seg)
         else:
             display_label = seg[0].upper() + seg[1:] if seg[0].islower() else seg
 

@@ -62,6 +62,7 @@ export const LabelResultsSheet = ({
     const [touchStartY, setTouchStartY] = useState(null);
     const [selectedHcbProfile, setSelectedHcbProfile] = useState(null);
     const [showAuthDetails, setShowAuthDetails] = useState(false);
+    const [expandedClearedScan, setExpandedClearedScan] = useState(null);
 
     const isOfflineFallback = Boolean(
         scanResult?.isOfflineFallback ||
@@ -713,17 +714,29 @@ export const LabelResultsSheet = ({
                                 const clearedIngredients = Array.isArray(scanResult.clearedIngredients)
                                     ? scanResult.clearedIngredients.filter(Boolean)
                                     : [];
+                                const INITIAL_VISIBLE_CLEARED = 8;
+                                const isClearedExpanded = expandedClearedScan === scanResult;
+                                const hasMoreCleared = clearedIngredients.length > INITIAL_VISIBLE_CLEARED;
+                                const visibleCleared = hasMoreCleared && !isClearedExpanded
+                                    ? clearedIngredients.slice(0, INITIAL_VISIBLE_CLEARED)
+                                    : clearedIngredients;
                                 return (
                                     <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2.5">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 truncate">
                                                 Ingredients &amp; Additives
                                             </span>
-                                            <span className="text-[10px] font-mono text-slate-400">
+                                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${
+                                                visibleFlagged.length > 0
+                                                    ? 'bg-red-950/70 border-red-500/40 text-red-200'
+                                                    : hasReadableIngredients
+                                                    ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
+                                                    : 'bg-slate-900 border-slate-700 text-slate-400'
+                                            }`}>
                                                 {visibleFlagged.length > 0
                                                     ? `${visibleFlagged.length} Flagged`
                                                     : hasReadableIngredients
-                                                    ? (clearedIngredients.length > 0 ? `${clearedIngredients.length} Clear · 0 Flagged` : '0 Flagged')
+                                                    ? (clearedIngredients.length > 0 ? `${clearedIngredients.length} Clear` : '0 Flagged')
                                                     : 'Not Scanned'}
                                             </span>
                                         </div>
@@ -777,21 +790,35 @@ export const LabelResultsSheet = ({
                                                 </div>
 
                                                 {clearedIngredients.length > 0 && (
-                                                    <div className="pt-2 border-t border-slate-700/70 space-y-1.5">
+                                                    <div className="pt-2 border-t border-slate-700/70 space-y-2">
                                                         <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300/90 block">
                                                             Other Screened Ingredients (Halal / Clear)
                                                         </span>
                                                         <div className="flex flex-wrap gap-1.5">
-                                                            {clearedIngredients.map((item, idx) => (
+                                                            {visibleCleared.map((item, idx) => (
                                                                 <span
                                                                     key={idx}
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/65 border border-emerald-500/35 text-emerald-200"
+                                                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/65 border border-emerald-500/35 text-emerald-200"
                                                                 >
-                                                                    <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                                                                     <span>{item}</span>
                                                                 </span>
                                                             ))}
                                                         </div>
+                                                        {hasMoreCleared && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setExpandedClearedScan(isClearedExpanded ? null : scanResult)}
+                                                                className="text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+                                                            >
+                                                                <span>
+                                                                    {isClearedExpanded
+                                                                        ? 'Show fewer ingredients'
+                                                                        : `Show all ${clearedIngredients.length} ingredients (+${clearedIngredients.length - INITIAL_VISIBLE_CLEARED} more)`}
+                                                                </span>
+                                                                <ChevronDown size={13} className={`transition-transform ${isClearedExpanded ? 'rotate-180' : ''}`} />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 )}
                                             </div>
@@ -802,21 +829,35 @@ export const LabelResultsSheet = ({
                                                     <span>All scanned ingredients are clear — no prohibited additives found.</span>
                                                 </div>
                                                 {clearedIngredients.length > 0 && (
-                                                    <div className="space-y-1.5">
+                                                    <div className="space-y-2">
                                                         <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300/90 block">
                                                             Detected Halal / Clear Ingredients ({clearedIngredients.length})
                                                         </span>
                                                         <div className="flex flex-wrap gap-1.5">
-                                                            {clearedIngredients.map((item, idx) => (
+                                                            {visibleCleared.map((item, idx) => (
                                                                 <span
                                                                     key={idx}
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/75 border border-emerald-500/40 text-emerald-200"
+                                                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/75 border border-emerald-500/40 text-emerald-200"
                                                                 >
-                                                                    <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                                                                     <span>{item}</span>
                                                                 </span>
                                                             ))}
                                                         </div>
+                                                        {hasMoreCleared && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setExpandedClearedScan(isClearedExpanded ? null : scanResult)}
+                                                                className="text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+                                                            >
+                                                                <span>
+                                                                    {isClearedExpanded
+                                                                        ? 'Show fewer ingredients'
+                                                                        : `Show all ${clearedIngredients.length} ingredients (+${clearedIngredients.length - INITIAL_VISIBLE_CLEARED} more)`}
+                                                                </span>
+                                                                <ChevronDown size={13} className={`transition-transform ${isClearedExpanded ? 'rotate-180' : ''}`} />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 )}
                                             </div>
