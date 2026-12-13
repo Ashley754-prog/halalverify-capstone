@@ -710,71 +710,115 @@ export const LabelResultsSheet = ({
                                         return !['halal', 'safe', 'compliant', 'verified', 'approved'].includes(st);
                                     })
                                     .sort((a, b) => Number(isProhibitedFlag(b)) - Number(isProhibitedFlag(a)));
+                                const clearedIngredients = Array.isArray(scanResult.clearedIngredients)
+                                    ? scanResult.clearedIngredients.filter(Boolean)
+                                    : [];
                                 return (
-                                    <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+                                    <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2.5">
                                         <div className="flex items-center justify-between">
                                             <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                                                Ingredients & Additives
+                                                Ingredients &amp; Additives
                                             </span>
                                             <span className="text-[10px] font-mono text-slate-400">
                                                 {visibleFlagged.length > 0
                                                     ? `${visibleFlagged.length} Flagged`
                                                     : hasReadableIngredients
-                                                    ? '0 Flagged'
+                                                    ? (clearedIngredients.length > 0 ? `${clearedIngredients.length} Clear · 0 Flagged` : '0 Flagged')
                                                     : 'Not Scanned'}
                                             </span>
                                         </div>
 
                                         {visibleFlagged.length > 0 ? (
-                                            <div className="space-y-2 pt-1">
-                                                {visibleFlagged.map((flag, idx) => {
-                                                    const isHaram = isProhibitedFlag(flag);
-                                                    return (
-                                                        <div
-                                                            key={idx}
-                                                            className={`p-2.5 rounded-lg border text-xs space-y-1 ${
-                                                                isHaram
-                                                                    ? 'bg-red-950/60 border-red-500/40 text-red-200'
-                                                                    : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
-                                                            }`}
-                                                        >
-                                                            <div className="flex items-center justify-between gap-2 font-bold">
-                                                                <span>{simplifyHalalText(flag.ingredient)}</span>
-                                                                <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded border shrink-0 ${
+                                            <div className="space-y-2.5 pt-1">
+                                                <div className="space-y-2">
+                                                    {visibleFlagged.map((flag, idx) => {
+                                                        const isHaram = isProhibitedFlag(flag);
+                                                        return (
+                                                            <div
+                                                                key={idx}
+                                                                className={`p-2.5 rounded-lg border text-xs space-y-1 ${
                                                                     isHaram
-                                                                        ? 'bg-red-900/80 border-red-400/50 text-red-100'
-                                                                        : 'bg-amber-900/80 border-amber-400/50 text-amber-100'
-                                                                }`}>
-                                                                    {simplifyStatus(flag.status)}
-                                                                </span>
-                                                            </div>
-                                                            {flag.matched_text && (
-                                                                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                                                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-black/30 border border-white/15 text-slate-100">
-                                                                        Matched on label: &ldquo;{flag.matched_text}&rdquo;
+                                                                        ? 'bg-red-950/60 border-red-500/40 text-red-200'
+                                                                        : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                                                                }`}
+                                                            >
+                                                                <div className="flex items-center justify-between gap-2 font-bold">
+                                                                    <span>{simplifyHalalText(flag.ingredient)}</span>
+                                                                    <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded border shrink-0 ${
+                                                                        isHaram
+                                                                            ? 'bg-red-900/80 border-red-400/50 text-red-100'
+                                                                            : 'bg-amber-900/80 border-amber-400/50 text-amber-100'
+                                                                    }`}>
+                                                                        {simplifyStatus(flag.status)}
                                                                     </span>
-                                                                    {flag.match_type && (
-                                                                        <span className="text-[9px] uppercase tracking-wider font-semibold opacity-75">
-                                                                            {flag.match_type === 'e_number'
-                                                                                ? 'E-Number / INS'
-                                                                                : flag.match_type === 'fuzzy_ocr'
-                                                                                ? 'OCR Match'
-                                                                                : 'Exact Text'}
-                                                                        </span>
-                                                                    )}
                                                                 </div>
-                                                            )}
-                                                            <p className="text-[11px] opacity-90 leading-relaxed">
-                                                                {simplifyHalalText(flag.reason)}
-                                                            </p>
+                                                                {flag.matched_text && (
+                                                                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                                                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-black/30 border border-white/15 text-slate-100">
+                                                                            Matched on label: &ldquo;{flag.matched_text}&rdquo;
+                                                                        </span>
+                                                                        {flag.match_type && (
+                                                                            <span className="text-[9px] uppercase tracking-wider font-semibold opacity-75">
+                                                                                {flag.match_type === 'e_number'
+                                                                                    ? 'E-Number / INS'
+                                                                                    : flag.match_type === 'fuzzy_ocr'
+                                                                                    ? 'OCR Match'
+                                                                                    : 'Exact Text'}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                                <p className="text-[11px] opacity-90 leading-relaxed">
+                                                                    {simplifyHalalText(flag.reason)}
+                                                                </p>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                {clearedIngredients.length > 0 && (
+                                                    <div className="pt-2 border-t border-slate-700/70 space-y-1.5">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300/90 block">
+                                                            Other Screened Ingredients (Halal / Clear)
+                                                        </span>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {clearedIngredients.map((item, idx) => (
+                                                                <span
+                                                                    key={idx}
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/65 border border-emerald-500/35 text-emerald-200"
+                                                                >
+                                                                    <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
+                                                                    <span>{item}</span>
+                                                                </span>
+                                                            ))}
                                                         </div>
-                                                    );
-                                                })}
+                                                    </div>
+                                                )}
                                             </div>
                                         ) : hasReadableIngredients ? (
-                                            <div className="p-2.5 bg-emerald-950/40 border border-emerald-500/30 rounded-lg text-xs text-emerald-300 flex items-center gap-2">
-                                                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                                                <span>All scanned ingredients are clear.</span>
+                                            <div className="space-y-2.5">
+                                                <div className="p-2.5 bg-emerald-950/45 border border-emerald-500/35 rounded-lg text-xs text-emerald-300 flex items-center gap-2">
+                                                    <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                                                    <span>All scanned ingredients are clear — no prohibited additives found.</span>
+                                                </div>
+                                                {clearedIngredients.length > 0 && (
+                                                    <div className="space-y-1.5">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300/90 block">
+                                                            Detected Halal / Clear Ingredients ({clearedIngredients.length})
+                                                        </span>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {clearedIngredients.map((item, idx) => (
+                                                                <span
+                                                                    key={idx}
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-950/75 border border-emerald-500/40 text-emerald-200"
+                                                                >
+                                                                    <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
+                                                                    <span>{item}</span>
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
                                         ) : (
                                             <div className="p-2.5 bg-slate-900/70 border border-slate-700 rounded-lg text-xs text-slate-300 flex items-center justify-between gap-2">

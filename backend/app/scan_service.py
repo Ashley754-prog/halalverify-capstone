@@ -478,12 +478,116 @@ def parse_label_sections(raw_text: str) -> dict:
 
     return {
         "ingredients_section": ingredients_block,
+        "panel_block": panel_block,
         "allergen_section": allergen_section,
         "marketing_section": marketing_section,
         "has_explicit_header": has_explicit_header,
         "ingredient_token_count": effective_token_count,
         "ingredient_status": "READABLE_PANEL" if is_readable_panel else "MISSING_OR_UNREADABLE",
     }
+
+
+def _split_top_level_ingredients(text: str) -> list:
+    """Splits an ingredient list by commas, semicolons, bullets, or newlines while keeping parenthetical groups intact."""
+    parts = []
+    buf = []
+    depth = 0
+    for ch in text:
+        if ch in "([":
+            depth += 1
+            buf.append(ch)
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif depth == 0 and ch in ",;•\n":
+            seg = "".join(buf).strip()
+            if seg:
+                parts.append(seg)
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def extract_cleared_ingredients(section_info: dict, flagged_items: list) -> list:
+    """
+    Extracts clean, human-readable scanned ingredients from the isolated ingredient panel
+    that did NOT trigger any Haram or Doubtful flags, so the UI can display verified clear/Halal
+    ingredients in green alongside the verdict.
+    """
+    if not section_info or section_info.get("ingredient_status") != "READABLE_PANEL":
+        return []
+
+    panel_block = (section_info.get("panel_block") or "").strip()
+    if not panel_block:
+        return []
+
+    # Build a set of flagged Haram/Doubtful keywords to guarantee zero contradiction
+    flagged_terms = set()
+    for item in (flagged_items or []):
+        st = str(item.get("status", "")).strip().lower()
+        if st in ("halal", "safe", "compliant", "verified", "approved"):
+            continue
+        for raw_key in (item.get("ingredient"), item.get("matched_text")):
+            norm_key = normalize_text(str(raw_key or ""))
+            if norm_key and len(norm_key) >= 3:
+                flagged_terms.add(norm_key)
+
+    raw_parts = _split_top_level_ingredients(panel_block)
+    cleaned_items = []
+    seen_norm = set()
+
+    for raw_seg in raw_parts:
+        seg = re.sub(r"\s+", " ", raw_seg).strip(" .:-•*")
+        seg = re.sub(r"^(?:and|at|&|contains?\s+less\s+than\s+\d+%?\s+of:?)\s+", "", seg, flags=re.IGNORECASE).strip(" .:-•*")
+        if not seg or len(seg) < 2 or len(seg) > 70:
+            continue
+        if _NON_INGREDIENT_LINE_PATTERNS.search(seg) or re.search(_ALLERGEN_HEADERS, seg, flags=re.IGNORECASE):
+            continue
+        if re.search(_SECTION_STOP_HEADERS, seg, flags=re.IGNORECASE):
+            continue
+
+        norm_seg = normalize_text(seg)
+        words = norm_seg.split()
+        if not words or len(words) > 9:
+            continue
+        # Reject pure numbers/units/codes (e.g. "250 mg", "100%", "12 g")
+        if all(re.fullmatch(r"\d+(?:\.\d+)?(?:mg|g|kg|ml|l|kcal|cal|oz)?", w) for w in words):
+            continue
+        if not any(ch.isalpha() for ch in seg):
+            continue
+
+        # Never show an ingredient in green if it matches any Haram/Doubtful flag
+        is_flagged_overlap = any(
+            ft == norm_seg
+            or (len(ft) >= 4 and (ft in norm_seg or norm_seg in ft))
+            for ft in flagged_terms
+        )
+        if is_flagged_overlap:
+            continue
+
+        if norm_seg in seen_norm:
+            continue
+        seen_norm.add(norm_seg)
+
+        # Preserve clean casing: title-case ALL-CAPS OCR labels while keeping E-codes/acronyms intact
+        if seg.isupper() and len(seg) > 4:
+            display_label = re.sub(
+                r"\b([A-Za-z]+)\b",
+                lambda m: m.group(1) if re.fullmatch(r"(?:E\d+[A-Z]?|INS|MSG|BHA|BHT|TBHQ|EDTA|HVP|I\+G)", m.group(1)) else m.group(1).capitalize(),
+                seg,
+            )
+        else:
+            display_label = seg[0].upper() + seg[1:] if seg[0].islower() else seg
+
+        cleaned_items.append(display_label)
+        if len(cleaned_items) >= 24:
+            break
+
+    return cleaned_items
 
 
 def _fuzzy_match_term_in_tokens(candidate_norm: str, text_tokens: list, min_len: int = 7, threshold: float = 0.90) -> str:
@@ -2013,6 +2117,7 @@ def analyze_label_image(image_base64: str) -> dict:
     t_match = time.time()
     section_info = parse_label_sections(extracted_text)
     flagged_items = match_additives_from_text(extracted_text)
+    cleared_ingredients = extract_cleared_ingredients(section_info, flagged_items)
     match_time = round((time.time() - t_match) * 1000, 1)
 
     # Stage 5: Hierarchical Decision Tree Classification + Authenticity & 2-Step Verification Metadata
@@ -2118,6 +2223,7 @@ def analyze_label_image(image_base64: str) -> dict:
         "imageWidth": logo_result.get("imageWidth"),
         "imageHeight": logo_result.get("imageHeight"),
         "ingredientsFound": [extracted_text] if extracted_text else [],
+        "clearedIngredients": cleared_ingredients,
         "flaggedIngredients": flagged_items,
         "verdict": verdict_details["verdict"],
         "riskLevel": verdict_details["riskLevel"],

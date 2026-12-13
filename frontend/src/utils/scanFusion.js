@@ -109,6 +109,27 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
     });
     const mergedFlaggedIngredients = Array.from(flagsMap.values());
 
+    // 4B. Merge and deduplicate cleared/Halal ingredients, excluding anything flagged Haram/Doubtful
+    const flaggedNormTerms = mergedFlaggedIngredients
+        .flatMap((item) => [item.ingredient, item.matched_text])
+        .map((s) => String(s || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim())
+        .filter((s) => s.length >= 3);
+
+    const clearedMap = new Map();
+    [...(firstScan.clearedIngredients || []), ...(secondScan.clearedIngredients || [])].forEach((ing) => {
+        const label = String(ing || "").trim();
+        if (!label) return;
+        const norm = label.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+        if (!norm || clearedMap.has(norm)) return;
+        const overlapsFlagged = flaggedNormTerms.some(
+            (ft) => ft === norm || (ft.length >= 4 && (norm.includes(ft) || ft.includes(norm)))
+        );
+        if (!overlapsFlagged) {
+            clearedMap.set(norm, label);
+        }
+    });
+    const mergedClearedIngredients = Array.from(clearedMap.values()).slice(0, 30);
+
     const textHalalClaim = Boolean(firstScan.textHalalClaim || secondScan.textHalalClaim);
     const textClaimedBody = firstScan.textClaimedBody || secondScan.textClaimedBody || null;
 
@@ -377,6 +398,7 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
         ingredientStatus,
         ingredientTokenCount: combinedTokenCount,
         ocrText: combinedOcrText,
+        clearedIngredients: mergedClearedIngredients,
         flaggedIngredients: mergedFlaggedIngredients,
         pipelineStages,
         totalLatencyMs: totalLatency,
