@@ -542,6 +542,7 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
         "seal_verdict": "NO_SEAL",
         "seal_hcb_text": "",
         "seal_reason": "",
+        "seal_box": None,
     }
     if not _get_gemini_api_keys() or not image_input:
         return fallback
@@ -573,7 +574,8 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
             '  "ocr_text": "Verbatim visible text on the packaging (brand, ingredients, additives, E-numbers, seal text). Empty string if no readable text. Never invent text.",\n'
             '  "seal_verdict": "ACCREDITED | NON_ACCREDITED_OR_FAKE | UNREADABLE | NO_SEAL",\n'
             '  "seal_hcb_text": "Exact visible letters, acronym, or certifying body name printed inside or around the Halal seal rim. Empty string if none or unreadable.",\n'
-            '  "seal_reason": "1 concise sentence explaining why the Halal logo is accredited, non-accredited/fake, or unreadable. Empty string if NO_SEAL."\n'
+            '  "seal_reason": "1 concise sentence explaining why the Halal logo is accredited, non-accredited/fake, or unreadable. Empty string if NO_SEAL.",\n'
+            '  "seal_box": [ymin, xmin, ymax, xmax] or null (tight 0-1000 normalized bounding box around ONLY the visual Halal logo/seal; null if NO_SEAL)\n'
             '}\n\n'
             "Rules for seal_verdict:\n"
             "- ACCREDITED: Visual seal of an NCMF-accredited Philippine HCB (IDCP, HDIP, MMHCB, BUSC, BPCC, HICCIP, MinHA, PUCOI, AHIP, PRIME, FIQHI, MASLAHA, PHILCOSED, NCMF, Philippine National Halal Seal, UCZP) or recognized foreign HCB (Malaysia JAKIM, Indonesia BPJPH/MUI, Singapore MUIS, Thailand CICOT).\n"
@@ -586,7 +588,7 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
             prompt=prompt,
             raw_b64=raw_b64,
             models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
-            max_output_tokens=720,
+            max_output_tokens=760,
             timeout=10,
             log_prefix="Gemini single-pass OCR+Seal",
             response_mime_type="application/json",
@@ -619,10 +621,24 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
         seal_hcb_text = sanitize_ocr_text(str(parsed.get("seal_hcb_text") or ""))
         seal_reason = sanitize_ocr_text(str(parsed.get("seal_reason") or ""))
 
+        # Validate optional 0-1000 [ymin, xmin, ymax, xmax] bounding box for consistent seal cropping
+        validated_box = None
+        raw_box = parsed.get("seal_box")
+        if verdict != "NO_SEAL" and isinstance(raw_box, (list, tuple)) and len(raw_box) == 4:
+            try:
+                ymin, xmin, ymax, xmax = [float(v) for v in raw_box]
+                if 0.0 <= ymin < ymax <= 1000.0 and 0.0 <= xmin < xmax <= 1000.0:
+                    bh = ymax - ymin
+                    bw = xmax - xmin
+                    if 20.0 <= bw <= 950.0 and 20.0 <= bh <= 950.0:
+                        validated_box = [ymin, xmin, ymax, xmax]
+            except (TypeError, ValueError):
+                validated_box = None
+
         lines = [ln for ln in sanitized_ocr.splitlines() if ln.strip()]
         logger.info(
             f"Gemini single-pass OCR+Seal succeeded ({model_name}): "
-            f"{len(sanitized_ocr)} chars | seal={verdict} | hcb='{seal_hcb_text[:40]}'"
+            f"{len(sanitized_ocr)} chars | seal={verdict} | box={bool(validated_box)} | hcb='{seal_hcb_text[:40]}'"
         )
         return {
             "cloud_ok": True,
@@ -634,6 +650,7 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
             "seal_verdict": verdict,
             "seal_hcb_text": seal_hcb_text,
             "seal_reason": seal_reason,
+            "seal_box": validated_box,
         }
     except Exception as err:
         logger.warning(f"Gemini single-pass OCR+Seal fallback triggered: {err}")

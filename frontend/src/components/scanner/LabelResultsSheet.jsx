@@ -471,12 +471,12 @@ export const LabelResultsSheet = ({
                                             <div className="flex items-center justify-between gap-1">
                                                 <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block truncate">
                                                     {isFraudulentContradiction
-                                                        ? 'Fraudulent Halal Claim Alert'
+                                                        ? 'Fraudulent Claim'
                                                         : hasInvalidSeal
-                                                        ? 'Logo Authenticity Failed'
+                                                        ? 'Authenticity Failed'
                                                         : hasAmbiguousSeal
                                                         ? 'Unconfirmed Seal'
-                                                        : 'Logo Authenticity Verified'}
+                                                        : 'Logo Authenticity'}
                                                 </span>
                                                 <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 transition shrink-0">
                                                     <span>View Profile</span>

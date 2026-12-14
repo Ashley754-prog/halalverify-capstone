@@ -7,7 +7,7 @@ import time
 
 logger = logging.getLogger(__name__)
 
-from app.logo_service import detect_halal_logo
+from app.logo_service import _encode_logo_crop_thumbnail, detect_halal_logo
 from app.ocr_service import (
     extract_label_and_seal_with_gemini,
     extract_text_with_metadata,
@@ -1122,6 +1122,38 @@ def _match_explicit_hcb_in_text(
     return None
 
 
+def _crop_seal_from_gemini_box(image_input, seal_box):
+    """
+    Converts Gemini's 0-1000 [ymin, xmin, ymax, xmax] bounding box into pixel coordinates,
+    0-1 normalized coordinates, and a compact JPEG data URL thumbnail so wide shots and
+    non-accredited logos consistently show the Scanned Seal vs Official Reference preview.
+    """
+    if not seal_box or len(seal_box) != 4 or not image_input:
+        return None, None, None
+    try:
+        from PIL import Image
+        img = image_input if isinstance(image_input, Image.Image) else safe_load_pil_image(image_input)
+        orig_w, orig_h = img.size
+        ymin, xmin, ymax, xmax = [float(v) for v in seal_box]
+        x1 = max(0.0, min(float(orig_w), (xmin / 1000.0) * orig_w))
+        y1 = max(0.0, min(float(orig_h), (ymin / 1000.0) * orig_h))
+        x2 = max(0.0, min(float(orig_w), (xmax / 1000.0) * orig_w))
+        y2 = max(0.0, min(float(orig_h), (ymax / 1000.0) * orig_h))
+        if (x2 - x1) < 12.0 or (y2 - y1) < 12.0:
+            return None, None, None
+        pixel_box = [round(x1, 2), round(y1, 2), round(x2, 2), round(y2, 2)]
+        norm_box = [
+            round(x1 / max(orig_w, 1), 4),
+            round(y1 / max(orig_h, 1), 4),
+            round(x2 / max(orig_w, 1), 4),
+            round(y2 / max(orig_h, 1), 4),
+        ]
+        crop_b64 = _encode_logo_crop_thumbnail(img, pixel_box, margin_ratio=0.14)
+        return pixel_box, norm_box, crop_b64
+    except Exception:
+        return None, None, None
+
+
 def _enrich_seal_crop_with_gemini(
     image_input,
     logo_result: dict,
@@ -1155,6 +1187,21 @@ def _enrich_seal_crop_with_gemini(
         sp_verdict = str(single_pass_seal.get("seal_verdict") or "NO_SEAL").upper()
         sp_hcb = str(single_pass_seal.get("seal_hcb_text") or "").strip()
         sp_reason = str(single_pass_seal.get("seal_reason") or "").strip()
+        sp_box = single_pass_seal.get("seal_box")
+
+        # If YOLOv8 missed the seal box (common on wide packaging shots or clip-art logos),
+        # crop the seal thumbnail from Gemini's normalized seal_box for consistent UI preview.
+        fallback_pixel_box = None
+        fallback_norm_box = None
+        if sp_box and not logo_result.get("logoCropBase64"):
+            fallback_pixel_box, fallback_norm_box, fallback_crop = _crop_seal_from_gemini_box(image_input, sp_box)
+            if fallback_crop:
+                logo_result["logoCropBase64"] = fallback_crop
+            if fallback_pixel_box and fallback_norm_box:
+                logo_result["fallbackBox"] = fallback_pixel_box
+                logo_result["fallbackNormBox"] = fallback_norm_box
+                if not logo_result.get("bestBox"):
+                    logo_result["bestBox"] = fallback_norm_box
 
         if sp_hcb:
             merged_crop = f"{existing_crop} {sp_hcb}".strip() if existing_crop else sp_hcb
@@ -1193,8 +1240,8 @@ def _enrich_seal_crop_with_gemini(
                         "is_invalid": True,
                         "class_name": "Invalid_Logo",
                         "class_id": 18,
-                        "box": [0, 0, 0, 0],
-                        "norm_box": [0.25, 0.25, 0.75, 0.75],
+                        "box": fallback_pixel_box or [0, 0, 0, 0],
+                        "norm_box": fallback_norm_box or [0.25, 0.25, 0.75, 0.75],
                         "crop_ocr_text": existing_crop,
                     }
                 ]
@@ -1467,8 +1514,8 @@ def fuse_logo_and_ocr_evidence(logo_result: dict, extracted_text: str) -> dict:
                     "is_invalid": False,
                     "class_name": c_name,
                     "class_id": c_id,
-                    "box": [0, 0, 0, 0],
-                    "norm_box": [0.25, 0.25, 0.75, 0.75],
+                    "box": logo_result.get("fallbackBox") or [0, 0, 0, 0],
+                    "norm_box": logo_result.get("fallbackNormBox") or [0.25, 0.25, 0.75, 0.75],
                     "crop_ocr_text": crop_ocr_text,
                 }
             ]
