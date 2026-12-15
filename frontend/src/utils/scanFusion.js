@@ -296,11 +296,13 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
                 name: "Logo-Ingredient Consistency",
                 passed: (haramCount > 0 && (logoDetected || isInvalidLogo))
                     ? false
-                    : (hasReadableIngredients && haramCount === 0 && logoDetected && !isInvalidLogo ? true : null),
+                    : ((hasReadableIngredients || doubtfulCount > 0) && haramCount === 0 && logoDetected && !isInvalidLogo ? true : null),
                 detail: (haramCount > 0 && (logoDetected || isInvalidLogo))
                     ? "Contradiction detected: Haram ingredient(s) present alongside a Halal mark."
-                    : (hasReadableIngredients && haramCount === 0 && logoDetected && !isInvalidLogo
-                        ? "Consistent: Accredited logo and clean ingredient declaration agree."
+                    : ((hasReadableIngredients || doubtfulCount > 0) && haramCount === 0 && logoDetected && !isInvalidLogo
+                        ? (doubtfulCount > 0
+                            ? `No Haram contradiction found; ${doubtfulCount} doubtful additive(s) flagged for source verification.`
+                            : "Consistent: Accredited logo and clean ingredient declaration agree.")
                         : "Requires both logo and ingredient panel scans to cross-check consistency.")
             }
         ]

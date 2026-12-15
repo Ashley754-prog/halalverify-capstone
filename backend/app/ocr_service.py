@@ -208,6 +208,25 @@ def _get_gemini_api_keys() -> list[str]:
     return keys
 
 
+_GEMINI_HTTP_CLIENT = None
+_MINIMAL_THINKING_MODELS = frozenset({"gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview"})
+
+
+def _get_gemini_http_client():
+    """Returns a persistent keep-alive httpx.Client to avoid repeating TLS handshakes on every scan."""
+    global _GEMINI_HTTP_CLIENT
+    if _GEMINI_HTTP_CLIENT is None:
+        try:
+            import httpx
+            _GEMINI_HTTP_CLIENT = httpx.Client(
+                limits=httpx.Limits(max_keepalive_connections=6, max_connections=12),
+                follow_redirects=False,
+            )
+        except Exception:
+            _GEMINI_HTTP_CLIENT = False
+    return _GEMINI_HTTP_CLIENT if _GEMINI_HTTP_CLIENT else None
+
+
 def _call_gemini_vision(
     prompt: str,
     raw_b64: str,
@@ -221,7 +240,8 @@ def _call_gemini_vision(
     Calls Gemini generateContent across configured models and API keys.
     Tries the primary model across all keys first (so 429 rate limits fail over immediately
     to the backup key on the same primary model) before stepping down fallback models.
-    Returns (succeeded, extracted_text, model_used).
+    Uses keep-alive connection pooling and minimal thinking on supported flash-lite models
+    for low latency. Returns (succeeded, extracted_text, model_used).
     """
     import json
     import urllib.request
@@ -230,45 +250,50 @@ def _call_gemini_vision(
     if not api_keys or not raw_b64:
         return False, "", ""
 
-    gen_config = {
-        "temperature": 0.0,
-        "maxOutputTokens": max_output_tokens,
-    }
-    if response_mime_type:
-        gen_config["responseMimeType"] = response_mime_type
-
-    payload = json.dumps({
-        "contents": [{
-            "parts": [
-                {"text": prompt},
-                {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}}
-            ]
-        }],
-        "generationConfig": gen_config,
-    }).encode()
+    http_client = _get_gemini_http_client()
+    base_parts = [
+        {"text": prompt},
+        {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}},
+    ]
 
     for model_name in models:
+        gen_config = {
+            "temperature": 0.0,
+            "maxOutputTokens": max_output_tokens,
+        }
+        if response_mime_type:
+            gen_config["responseMimeType"] = response_mime_type
+        if model_name in _MINIMAL_THINKING_MODELS:
+            gen_config["thinkingConfig"] = {"thinkingLevel": "minimal"}
+
+        payload_bytes = json.dumps({
+            "contents": [{"parts": base_parts}],
+            "generationConfig": gen_config,
+        }).encode()
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+
         for key_idx, api_key in enumerate(api_keys, start=1):
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                },
-                method="POST",
-            )
+            headers = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            }
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    data = json.loads(resp.read().decode())
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        extracted = parts[0].get("text", "").strip() if parts else ""
-                        if key_idx > 1:
-                            logger.info(f"{log_prefix} succeeded via backup key #{key_idx} ({model_name}).")
-                        return True, extracted, model_name
+                if http_client is not None:
+                    resp = http_client.post(url, content=payload_bytes, headers=headers, timeout=timeout)
+                    resp.raise_for_status()
+                    data = resp.json()
+                else:
+                    req = urllib.request.Request(url, data=payload_bytes, headers=headers, method="POST")
+                    with urllib.request.urlopen(req, timeout=timeout) as resp:
+                        data = json.loads(resp.read().decode())
+
+                candidates = data.get("candidates", [])
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts", [])
+                    extracted = parts[0].get("text", "").strip() if parts else ""
+                    if key_idx > 1:
+                        logger.info(f"{log_prefix} succeeded via backup key #{key_idx} ({model_name}).")
+                    return True, extracted, model_name
             except Exception as model_err:
                 logger.warning(f"{log_prefix} attempt failed (model={model_name}, key=#{key_idx}): {model_err}")
                 continue
@@ -324,7 +349,7 @@ def extract_seal_crop_with_gemini(crop_image: Image.Image) -> str:
                 "blurry or not visibly printed. If no text is legible, reply exactly: NONE"
             ),
             raw_b64=raw_b64,
-            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            models=["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"],
             max_output_tokens=120,
             timeout=8,
             log_prefix="Gemini seal-crop OCR",
@@ -418,7 +443,7 @@ def inspect_seal_authenticity_with_gemini(crop_image: Image.Image, yolo_label: s
         ok, ans, model_name = _call_gemini_vision(
             prompt=prompt,
             raw_b64=raw_b64,
-            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            models=["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"],
             max_output_tokens=180,
             timeout=9,
             log_prefix="Gemini seal authenticity",
@@ -488,7 +513,7 @@ def detect_seal_hcb_with_gemini(image_base64: str) -> dict:
                 "4) If it looks like an official HCB seal but the rim letters are too blurry to read, reply exactly: GENERIC_HALAL_SEAL"
             ),
             raw_b64=raw_b64,
-            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
+            models=["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"],
             max_output_tokens=140,
             timeout=8,
             log_prefix="Gemini visual seal fallback",
@@ -564,14 +589,14 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
             resized = pil_img
 
         buf = BytesIO()
-        resized.save(buf, format="JPEG", quality=84)
+        resized.save(buf, format="JPEG", quality=82)
         raw_b64 = base64.b64encode(buf.getvalue()).decode()
 
         prompt = (
             "You are a fast Philippine Halal product label OCR and certification seal auditor (NCMF / DTI standards).\n"
             "Analyze this packaging image in ONE pass and return valid JSON with these exact keys:\n"
             '{\n'
-            '  "ocr_text": "Verbatim visible text on the packaging (brand, ingredients, additives, E-numbers, seal text). Empty string if no readable text. Never invent text.",\n'
+            '  "ocr_text": "Product brand/name, the COMPLETE verbatim Ingredients and Allergens declarations (with all additives and E-numbers), and any Halal seal/certifier text ONLY. Omit Nutrition Facts tables, daily-value percentages, storage directions, and marketing slogans. Empty string if no readable text. Never invent text.",\n'
             '  "seal_verdict": "ACCREDITED | NON_ACCREDITED_OR_FAKE | UNREADABLE | NO_SEAL",\n'
             '  "seal_hcb_text": "Exact visible letters, acronym, or certifying body name printed inside or around the Halal seal rim. Empty string if none or unreadable.",\n'
             '  "seal_reason": "1 concise sentence explaining why the Halal logo is accredited, non-accredited/fake, or unreadable. Empty string if NO_SEAL.",\n'
@@ -587,9 +612,9 @@ def extract_label_and_seal_with_gemini(image_input) -> dict:
         ok, ans, model_name = _call_gemini_vision(
             prompt=prompt,
             raw_b64=raw_b64,
-            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"],
-            max_output_tokens=760,
-            timeout=10,
+            models=["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"],
+            max_output_tokens=680,
+            timeout=9,
             log_prefix="Gemini single-pass OCR+Seal",
             response_mime_type="application/json",
         )
@@ -687,7 +712,7 @@ def _extract_text_with_gemini_status(image_input) -> tuple[bool, str]:
                 "on the image. Output ONLY the exact visible text."
             ),
             raw_b64=raw_b64,
-            models=["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"],
+            models=["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-flash-latest"],
             max_output_tokens=600,
             timeout=12,
             log_prefix="Cloud Vision OCR",

@@ -336,15 +336,15 @@ _NUTRITION_LINE_PATTERNS = re.compile(
     r"\bamount\s+per\s+serving\b|"
     r"\bservings?\s+per\s+(?:container|pack)\b|"
     r"\bserving\s+size\b|"
-    r"\bcalories(?:\s+from\s+fat)?\s*\d*|"
+    r"\bcalories(?:\s+from\s+fat)?\s*\d+\b|"
     r"\b(?:total|saturated|trans|polyunsaturated|monounsaturated)\s+fat\b|"
-    r"\bcholesterol\s*\d*\s*m?g?\b|"
+    r"\bcholesterol\s+\d+\s*(?:mg|g|%)\b|"
     r"\b(?:sodium|potassium|calcium|iron|magnesium|zinc|phosphorus)\s+\d+\s*(?:mg|mcg|g|%)\b|"
-    r"\b(?:total\s+)?carbohydrate\s*\d*\s*g?\b|"
-    r"\bdietary\s+fiber\b|"
+    r"\b(?:total\s+)?carbohydrate\s+\d+\s*(?:g|%)\b|"
+    r"\bdietary\s+fiber\s+\d+\s*(?:g|%)\b|"
     r"\b(?:total\s+|added\s+)?sugars?\s+\d+\s*g\b|"
     r"\bprotein\s+\d+\s*g\b|"
-    r"\bvitamin\s+[a-z0-9]+\s+\d*|"
+    r"\bvitamin\s+[a-z0-9]+\s+\d+\s*(?:%|mg|mcg|iu)\b|"
     r"\bpercent\s+daily\s+values?\b|"
     r"\b%\s*(?:daily\s+value|reni|pdri|dv)\b"
     r")",
@@ -375,6 +375,10 @@ def _strip_nutrition_facts(text: str) -> str:
         ing_hdr = re.search(_INGREDIENT_SECTION_HEADERS, line, flags=re.IGNORECASE)
         if ing_hdr:
             kept_lines.append(line[ing_hdr.start():])
+            continue
+        # Never drop a comma-rich ingredient paragraph (e.g. lines containing Vitamin A Palmitate)
+        if line.count(",") >= 3:
+            kept_lines.append(line)
             continue
         if _NUTRITION_LINE_PATTERNS.search(line):
             continue
@@ -1754,6 +1758,7 @@ def build_logo_authenticity_and_steps(
         + statuses.count("mushbooh")
     )
     has_invalid_mark = bool(is_invalid_logo or seal_status == "COUNTERFEIT_OR_UNACCREDITED_SEAL")
+    has_screened_ingredients = bool(has_readable_ingredients or haram_count > 0 or doubtful_count > 0)
 
     # --- 1. Logo Authenticity Assessment ---
     if (logo_detected or has_invalid_mark) and haram_count > 0:
@@ -1832,14 +1837,18 @@ def build_logo_authenticity_and_steps(
             "name": "Logo-Ingredient Consistency",
             "passed": (
                 False if (haram_count > 0 and (logo_detected or has_invalid_mark))
-                else True if (has_readable_ingredients and haram_count == 0 and logo_detected and not has_invalid_mark)
+                else True if (has_screened_ingredients and haram_count == 0 and logo_detected and not has_invalid_mark)
                 else None
             ),
             "detail": (
                 "Contradiction detected: Haram ingredient(s) present alongside a Halal mark."
                 if (haram_count > 0 and (logo_detected or has_invalid_mark))
-                else "Consistent: Accredited logo and clean ingredient declaration agree."
-                if (has_readable_ingredients and haram_count == 0 and logo_detected and not has_invalid_mark)
+                else (
+                    f"No Haram contradiction found; {doubtful_count} doubtful additive(s) flagged for source verification."
+                    if doubtful_count > 0
+                    else "Consistent: Accredited logo and clean ingredient declaration agree."
+                )
+                if (has_screened_ingredients and haram_count == 0 and logo_detected and not has_invalid_mark)
                 else (
                     f"Matched catalog record: {matched_product.get('brand', '')} {matched_product.get('name', '')}".strip()
                     if matched_product and matched_product.get("name")

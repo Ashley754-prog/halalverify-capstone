@@ -9,7 +9,6 @@ import {
     AlertTriangle,
     ChevronRight,
     ScanSearch,
-    FileText,
     Layers,
     Zap,
     Info,
@@ -18,7 +17,6 @@ import {
 
 export const CameraViewfinder = ({
     scannerMode,
-    setScannerMode,
     isCapturing,
     isSnapping = false,
     cameraError = null,
@@ -186,41 +184,7 @@ export const CameraViewfinder = ({
 
     return (
         <div className="flex-1 flex flex-col min-h-0">
-            {/* Simple & Clean Mode Switcher */}
-            <div className="flex items-center justify-center mb-2 px-1 shrink-0">
-                <div className="inline-flex p-1 bg-slate-900/95 border border-slate-800 rounded-xl shadow-inner">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setScannerMode('label');
-                            if (selectedImage) onReset();
-                        }}
-                        className={`flex items-center gap-1.5 py-1.5 px-4 rounded-lg text-xs font-semibold transition-all ${
-                            scannerMode === 'label'
-                                ? 'bg-emerald-600 text-white shadow-sm'
-                                : 'text-slate-400 hover:text-white'
-                        }`}
-                    >
-                        <ScanSearch size={14} />
-                        <span>Product Label</span>
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setScannerMode('cert');
-                            if (selectedImage) onReset();
-                        }}
-                        className={`flex items-center gap-1.5 py-1.5 px-4 rounded-lg text-xs font-semibold transition-all ${
-                            scannerMode === 'cert'
-                                ? 'bg-emerald-600 text-white shadow-sm'
-                                : 'text-slate-400 hover:text-white'
-                        }`}
-                    >
-                        <FileText size={14} />
-                        <span>Certificate</span>
-                    </button>
-                </div>
-            </div>
+            {/* Certificate tab hidden for now — scanner operates directly in Product Label mode */}
 
             {/* Immersive Viewfinder Container */}
             <div

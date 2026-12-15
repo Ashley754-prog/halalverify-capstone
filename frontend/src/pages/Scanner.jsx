@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Toast from '../components/ui/Toast';
 import { analyzeImage, simulateFallback, API_BASE_URL, authFetch } from '../utils/api';
 import { validateUploadFile } from '../utils/security';
@@ -6,11 +6,10 @@ import { mergeLabelScans } from '../utils/scanFusion';
 import { useCameraStream } from '../hooks/useCameraStream';
 import CameraViewfinder from '../components/scanner/CameraViewfinder';
 import LabelResultsSheet from '../components/scanner/LabelResultsSheet';
-import CertResultsSheet from '../components/scanner/CertResultsSheet';
 
 export const Scanner = ({ onViewChange }) => {
-    // Mode state: 'label' (Logo & Ingredients) vs 'cert' (Certificate Analyzer)
-    const [scannerMode, setScannerMode] = useState('label');
+    // Certificate UI hidden for now — locked cleanly to Product Label scanner mode
+    const scannerMode = 'label';
     const [selectedImage, setSelectedImage] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [loadingStage, setLoadingStage] = useState('scanning');
@@ -22,11 +21,7 @@ export const Scanner = ({ onViewChange }) => {
 
     // Inspection Output
     const [scanResult, setScanResult] = useState(null);
-    const [certResult, setCertResult] = useState(null);
     const [showResultsSheet, setShowResultsSheet] = useState(false);
-
-    // Touch Swipe Gesture State
-    const touchStartRef = useRef({ x: 0, y: 0, time: 0 });
 
     // Keyboard Escape to dismiss results on desktop
     useEffect(() => {
@@ -122,8 +117,6 @@ export const Scanner = ({ onViewChange }) => {
                 } else {
                     setScanResult(result);
                 }
-            } else {
-                setCertResult(result);
             }
         } catch (err) {
             console.error('Backend scan failed:', err);
@@ -140,11 +133,7 @@ export const Scanner = ({ onViewChange }) => {
                 });
             } else {
                 const result = simulateFallback(scannerMode);
-                if (scannerMode === 'label') {
-                    setScanResult(result);
-                } else {
-                    setCertResult(result);
-                }
+                setScanResult(result);
             }
         } finally {
             setLoadingStage('scanning');
@@ -264,48 +253,14 @@ export const Scanner = ({ onViewChange }) => {
     const resetState = () => {
         setSelectedImage(null);
         setScanResult(null);
-        setCertResult(null);
         setErrorMsg(null);
         setFusionState(null);
         setShowResultsSheet(false);
         startCamera(actualFacing);
     };
 
-    /**
-     * Touch swipe gesture listeners for horizontal mode switching
-     */
-    const handleTouchStart = (e) => {
-        if (!e.touches || e.touches.length === 0) return;
-        touchStartRef.current = {
-            x: e.touches[0].clientX,
-            y: e.touches[0].clientY,
-            time: Date.now()
-        };
-    };
-
-    const handleTouchEnd = (e) => {
-        if (!e.changedTouches || e.changedTouches.length === 0) return;
-        const deltaX = e.changedTouches[0].clientX - touchStartRef.current.x;
-        const deltaY = e.changedTouches[0].clientY - touchStartRef.current.y;
-        const elapsed = Date.now() - touchStartRef.current.time;
-
-        if (elapsed < 400 && Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-            if (deltaX < 0 && scannerMode === 'label') {
-                setScannerMode('cert');
-                if (window.navigator?.vibrate) window.navigator.vibrate(25);
-                setToast({ visible: true, message: 'Switched to Halal Certificate Analyzer', type: 'info' });
-            } else if (deltaX > 0 && scannerMode === 'cert') {
-                setScannerMode('label');
-                if (window.navigator?.vibrate) window.navigator.vibrate(25);
-                setToast({ visible: true, message: 'Switched to Halal Logo & Label Scanner', type: 'info' });
-            }
-        }
-    };
-
     return (
         <div
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
             className="flex-1 flex flex-col h-full bg-slate-100 text-slate-950 p-2 sm:p-4 md:p-6 overflow-hidden relative"
         >
             {/* Page Header */}
@@ -330,7 +285,6 @@ export const Scanner = ({ onViewChange }) => {
                 <div className={`h-full min-h-0 flex flex-col ${showResultsSheet ? 'lg:col-span-5 xl:col-span-5' : 'w-full max-w-4xl mx-auto flex-1'}`}>
                     <CameraViewfinder
                         scannerMode={scannerMode}
-                        setScannerMode={setScannerMode}
                         isCapturing={isCapturing}
                         isSnapping={isSnapping}
                         cameraError={cameraError}
@@ -338,7 +292,6 @@ export const Scanner = ({ onViewChange }) => {
                         canvasRef={canvasRef}
                         selectedImage={selectedImage}
                         scanResult={scanResult}
-                        certResult={certResult}
                         showResultsSheet={showResultsSheet}
                         onOpenResultsSheet={() => setShowResultsSheet(true)}
                         isMirrored={isMirrored}
@@ -362,31 +315,17 @@ export const Scanner = ({ onViewChange }) => {
                 {/* Right Column on Desktop / Absolute Sheet on Mobile */}
                 {showResultsSheet && (
                     <div className="contents lg:block lg:col-span-7 xl:col-span-7 lg:h-full lg:min-h-0">
-                        {scannerMode === 'label' && (
-                            <LabelResultsSheet
-                                scanResult={scanResult}
-                                selectedImage={selectedImage}
-                                isLoading={isLoading}
-                                loadingStage={loadingStage}
-                                onReset={resetState}
-                                onRetry={() => selectedImage && triggerAIScan(selectedImage)}
-                                onClose={() => setShowResultsSheet(false)}
-                                onViewChange={onViewChange}
-                                onScanSecondary={handleScanSecondary}
-                            />
-                        )}
-
-                        {scannerMode === 'cert' && (
-                            <CertResultsSheet
-                                certResult={certResult}
-                                isLoading={isLoading}
-                                loadingStage={loadingStage}
-                                onReset={resetState}
-                                onRetry={() => selectedImage && triggerAIScan(selectedImage)}
-                                onClose={() => setShowResultsSheet(false)}
-                                onViewChange={onViewChange}
-                            />
-                        )}
+                        <LabelResultsSheet
+                            scanResult={scanResult}
+                            selectedImage={selectedImage}
+                            isLoading={isLoading}
+                            loadingStage={loadingStage}
+                            onReset={resetState}
+                            onRetry={() => selectedImage && triggerAIScan(selectedImage)}
+                            onClose={() => setShowResultsSheet(false)}
+                            onViewChange={onViewChange}
+                            onScanSecondary={handleScanSecondary}
+                        />
                     </div>
                 )}
             </div>
