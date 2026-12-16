@@ -664,52 +664,6 @@ def _has_only_explicit_halal_gelatin(raw_text: str) -> bool:
     return not bool(re.search(r"\b(?:gelatin|gelatine|geltin)\b", stripped, flags=re.IGNORECASE))
 
 
-def _reconcile_accredited_gelatin_flags(flagged_items: list, logo_result: dict, extracted_text: str) -> list:
-    """
-    When an accredited HCB Halal seal (e.g., HDIP, IDCP, JAKIM, MUIS, BPJPH) is visually verified
-    AND no pork/porcine/swine terms appear on the label, reclassifies source-unspecified Gelatin (E441)
-    from Haram -> Doubtful (advisory) rather than falsely accusing an accredited product of fraud.
-    Without an accredited seal—or if pork/porcine is declared—Gelatin (E441) strictly remains Haram.
-    """
-    if not flagged_items or not logo_result:
-        return flagged_items
-
-    logo_detected = bool(logo_result.get("logoDetected", False))
-    is_invalid = bool(logo_result.get("isInvalidLogo", False)) or (
-        logo_result.get("sealStatus") == "COUNTERFEIT_OR_UNACCREDITED_SEAL"
-    )
-    is_ambiguous = bool(logo_result.get("isAmbiguousHcb", False))
-    if not logo_detected or is_invalid or is_ambiguous:
-        return flagged_items
-
-    if re.search(r"\b(?:pork|porcine|swine|baboy|babi)\b", extracted_text or "", flags=re.IGNORECASE):
-        return flagged_items
-
-    logo_body = logo_result.get("logoBody") or "Accredited Halal Certifying Body"
-    reconciled = []
-    for item in flagged_items:
-        ing_low = str(item.get("ingredient") or "").lower()
-        match_low = str(item.get("matched_text") or "").lower()
-        st_low = str(item.get("status") or "").strip().lower()
-        is_unspecified_gelatin = (
-            st_low in ("haram", "prohibited")
-            and ("e441" in ing_low or "gelatin" in ing_low or "gelatin" in match_low)
-            and not any(k in ing_low or k in match_low for k in ("pork", "porcine", "swine", "baboy", "babi"))
-        )
-        if is_unspecified_gelatin:
-            updated = dict(item)
-            updated["status"] = "Doubtful"
-            updated["reason"] = (
-                f"Gelatin (E441) does not specify its animal source on the ingredient list. "
-                f"An accredited Halal seal ({logo_body}) is present, indicating audited Halal-sourced gelatin "
-                f"(e.g., Halal bovine or fish), though consumers may verify batch certification."
-            )
-            reconciled.append(updated)
-        else:
-            reconciled.append(item)
-    return reconciled
-
-
 def match_additives_from_text(extracted_text: str):
     if not extracted_text or not extracted_text.strip():
         return []
@@ -2233,7 +2187,6 @@ def analyze_label_image(image_base64: str) -> dict:
     t_match = time.time()
     section_info = parse_label_sections(extracted_text)
     flagged_items = match_additives_from_text(extracted_text)
-    flagged_items = _reconcile_accredited_gelatin_flags(flagged_items, logo_result, extracted_text)
     cleared_ingredients = extract_cleared_ingredients(section_info, flagged_items)
     match_time = round((time.time() - t_match) * 1000, 1)
 
