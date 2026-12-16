@@ -107,7 +107,28 @@ export function mergeLabelScans(firstScan, secondScan, firstImage, secondImage) 
             flagsMap.set(key, item);
         }
     });
-    const mergedFlaggedIngredients = Array.from(flagsMap.values());
+    const rawMergedFlagged = Array.from(flagsMap.values());
+
+    // Reconcile source-unspecified Gelatin (E441) from Haram -> Doubtful when an accredited HCB logo
+    // is verified across the fused panels and no pork/porcine/swine declaration is present
+    const hasAccreditedSeal = Boolean(logoDetected && !isInvalidLogo && !isAmbiguousHcb);
+    const hasSwineDeclaration = /\b(?:pork|porcine|swine|baboy|babi)\b/i.test(combinedOcrText);
+    const mergedFlaggedIngredients = rawMergedFlagged.map((item) => {
+        if (!hasAccreditedSeal || hasSwineDeclaration) return item;
+        const st = String(item.status || "").toLowerCase().trim();
+        const ing = String(item.ingredient || "").toLowerCase();
+        const matched = String(item.matched_text || "").toLowerCase();
+        const isUnspecifiedGelatin =
+            (st === "haram" || st === "prohibited") &&
+            (ing.includes("e441") || ing.includes("gelatin") || matched.includes("gelatin")) &&
+            !/(pork|porcine|swine|baboy|babi)/.test(`${ing} ${matched}`);
+        if (!isUnspecifiedGelatin) return item;
+        return {
+            ...item,
+            status: "Doubtful",
+            reason: `Gelatin (E441) does not specify its animal source on the ingredient list. An accredited Halal seal (${logoBody}) is present, indicating audited Halal-sourced gelatin (e.g., Halal bovine or fish), though consumers may verify batch certification.`,
+        };
+    });
 
     // 4B. Merge and deduplicate cleared/Halal ingredients, excluding anything flagged Haram/Doubtful
     const flaggedNormTerms = mergedFlaggedIngredients

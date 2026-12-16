@@ -208,23 +208,7 @@ def _get_gemini_api_keys() -> list[str]:
     return keys
 
 
-_GEMINI_HTTP_CLIENT = None
 _MINIMAL_THINKING_MODELS = frozenset({"gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview"})
-
-
-def _get_gemini_http_client():
-    """Returns a persistent keep-alive httpx.Client to avoid repeating TLS handshakes on every scan."""
-    global _GEMINI_HTTP_CLIENT
-    if _GEMINI_HTTP_CLIENT is None:
-        try:
-            import httpx
-            _GEMINI_HTTP_CLIENT = httpx.Client(
-                limits=httpx.Limits(max_keepalive_connections=6, max_connections=12),
-                follow_redirects=False,
-            )
-        except Exception:
-            _GEMINI_HTTP_CLIENT = False
-    return _GEMINI_HTTP_CLIENT if _GEMINI_HTTP_CLIENT else None
 
 
 def _call_gemini_vision(
@@ -240,8 +224,8 @@ def _call_gemini_vision(
     Calls Gemini generateContent across configured models and API keys.
     Tries the primary model across all keys first (so 429 rate limits fail over immediately
     to the backup key on the same primary model) before stepping down fallback models.
-    Uses keep-alive connection pooling and minimal thinking on supported flash-lite models
-    for low latency. Returns (succeeded, extracted_text, model_used).
+    Uses minimal thinking on supported flash-lite models for low latency and thread-safe
+    urllib requests. Returns (succeeded, extracted_text, model_used).
     """
     import json
     import urllib.request
@@ -250,7 +234,6 @@ def _call_gemini_vision(
     if not api_keys or not raw_b64:
         return False, "", ""
 
-    http_client = _get_gemini_http_client()
     base_parts = [
         {"text": prompt},
         {"inline_data": {"mime_type": "image/jpeg", "data": raw_b64}},
@@ -273,27 +256,25 @@ def _call_gemini_vision(
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
 
         for key_idx, api_key in enumerate(api_keys, start=1):
-            headers = {
-                "Content-Type": "application/json",
-                "x-goog-api-key": api_key,
-            }
+            req = urllib.request.Request(
+                url,
+                data=payload_bytes,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
+                method="POST",
+            )
             try:
-                if http_client is not None:
-                    resp = http_client.post(url, content=payload_bytes, headers=headers, timeout=timeout)
-                    resp.raise_for_status()
-                    data = resp.json()
-                else:
-                    req = urllib.request.Request(url, data=payload_bytes, headers=headers, method="POST")
-                    with urllib.request.urlopen(req, timeout=timeout) as resp:
-                        data = json.loads(resp.read().decode())
-
-                candidates = data.get("candidates", [])
-                if candidates:
-                    parts = candidates[0].get("content", {}).get("parts", [])
-                    extracted = parts[0].get("text", "").strip() if parts else ""
-                    if key_idx > 1:
-                        logger.info(f"{log_prefix} succeeded via backup key #{key_idx} ({model_name}).")
-                    return True, extracted, model_name
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode())
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        extracted = parts[0].get("text", "").strip() if parts else ""
+                        if key_idx > 1:
+                            logger.info(f"{log_prefix} succeeded via backup key #{key_idx} ({model_name}).")
+                        return True, extracted, model_name
             except Exception as model_err:
                 logger.warning(f"{log_prefix} attempt failed (model={model_name}, key=#{key_idx}): {model_err}")
                 continue
